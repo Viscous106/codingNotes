@@ -113,6 +113,30 @@ nav .navc.complete i { color:var(--ok); font-weight:700; }
 .var b { font-weight:700; }
 tr.grp td { background:var(--accent-soft); font:700 13px system-ui,sans-serif; padding:6px 10px; }
 @media (max-width: 860px) { .lhead { grid-template-columns:1fr; } .stat:first-child { border-left:0; padding-left:0; } }
+
+/* ---- recordings + videos ---- */
+.watch { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:0 0 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.watch.off { color:var(--muted); font:14px system-ui,sans-serif; }
+.solve.big { font-size:14px; padding:8px 16px; }
+.watch .chap { flex-basis:100%; margin-top:4px; }
+.chap table { margin:8px 0 0; font-size:13px; }
+.chap td.ts { font-family:ui-monospace,monospace; white-space:nowrap; color:var(--accent); width:64px; }
+.lect { font:600 12px system-ui,sans-serif; color:var(--accent); background:var(--accent-soft); text-decoration:none; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+.ytrow { margin-top:12px; }
+.ytgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.yt { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--bg); }
+.ytplay { all:unset; display:block; position:relative; width:100%; cursor:pointer; aspect-ratio:16/9; background:#000; }
+.ytplay img { width:100%; height:100%; object-fit:cover; display:block; opacity:.92; }
+.ytb { position:absolute; inset:0; margin:auto; width:52px; height:36px; line-height:36px; text-align:center; background:rgba(200,30,30,.92); color:#fff; border-radius:9px; font-size:18px; }
+.ytplay:focus-visible { outline:3px solid var(--accent); }
+.yt iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
+.ytm { padding:8px 10px; font:13px/1.35 system-ui,sans-serif; }
+.ytm b { display:block; font-weight:600; }
+.ytm small { color:var(--muted); }
+.bd { display:inline-block; font:700 10px system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:1px 7px; border-radius:20px; background:var(--line); color:var(--muted); margin-bottom:4px; }
+.bd.tuf { background:var(--ok); color:#fff; }
+:root[data-theme="dark"] .bd.tuf { color:#0b1a10; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bd.tuf { color:#0b1a10; } }
 </style>
 </head>
 <body>
@@ -159,8 +183,10 @@ tr.grp td { background:var(--accent-soft); font:700 13px system-ui,sans-serif; p
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/593722/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 6</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/593722/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (92 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><p class="muted small">The instructor added no chapter markers to this recording, so there are no per-topic timestamps.</p></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>The 3 steps</b>: (1) define what <code>f(args)</code> returns, in words; (2) <b>trust</b> it for smaller input and build the answer for the current input from it; (3) write the base case that stops the recursion.</li><li><b>Call stack</b>: every call gets its own frame (own copies of parameters and locals). Statements <i>before</i> the recursive call run on the way down; statements <i>after</i> it run on the way back up, in reverse order.</li><li><b>Draw the call tree</b> for any output question. Count nodes for the number of calls, and read the leaves left to right for the order of work.</li><li><b>Time</b> = (number of calls) × (work per call). <b>Space</b> = maximum depth of the stack.</li><li><b>Common recurrences</b>: T(n)=T(n-1)+1 → O(n); T(n)=T(n/2)+1 → O(log n); T(n)=2T(n-1)+1 → 2<sup>n</sup>−1 calls; T(n)=2T(n/2)+n → O(n log n); Fibonacci-style f(n-1)+f(n-2) → O(φ<sup>n</sup>) ≈ O(2<sup>n</sup>).</li><li><b>Short-circuit</b>: in <code>a &amp;&amp; f()</code>, f() is <i>not called</i> when a is false; in <code>a || f()</code> it is not called when a is true. That ends the recursion early.</li><li><b>Nested call</b> <code>f(f(x))</code>: evaluate the inner call fully first, then call f on that result.</li><li><b>Accumulator (tail) recursion</b>: pass the partial answer down as a parameter and return it at the base case. Example: reversing digits with <code>acc*10 + n%10</code>.</li><li><b>Tree recursion</b> = postorder: get the answers from the left and right subtrees, then combine them at the node. Height counted from the bottom gives "leaf layers".</li><li><b>Java stack limit</b>: about 10<sup>4</sup>–10<sup>5</sup> frames. For a skewed tree with 10<sup>5</sup> nodes, prefer an iterative version or keep frames small.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="un6PLygfXrA"><button class="ytplay" aria-label="Play Re 2. Problems on Recursion | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/un6PLygfXrA/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 2. Problems on Recursion | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=un6PLygfXrA" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">② Assignment problems <span class="muted small">(6) · same order as Scaler</span></h3>
 
 <article class="prob" id="leaves">
@@ -184,6 +210,7 @@ public ArrayList&lt;ArrayList&lt;Integer&gt;&gt; solve(TreeNode A) {
     for (List&lt;Integer&gt; g : res) { Collections.sort(g); ans.add(new ArrayList&lt;&gt;(g)); }
     return ans;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="eD3tmO66aBA"><button class="ytplay" aria-label="Play L14. Maximum Depth in Binary Tree | Height of Binary Tree | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/eD3tmO66aBA/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L14. Maximum Depth in Binary Tree | Height of Binary Tree | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=eD3tmO66aBA" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="roek0kVJWog"><button class="ytplay" aria-label="Play 366. Find Leaves of Binary Tree (LeetCode)"><img loading="lazy" src="https://i.ytimg.com/vi/roek0kVJWog/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>366. Find Leaves of Binary Tree (LeetCode)</b><small>hakunamatasq · <a href="https://www.youtube.com/watch?v=roek0kVJWog" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="hanoi">
@@ -204,6 +231,7 @@ void hanoi(int n, int src, int dst, int aux, List&lt;int[]&gt; moves) {
     moves.add(new int[]{n, src, dst});
     hanoi(n - 1, aux, dst, src, moves);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="rf6uf3jNjbo"><button class="ytplay" aria-label="Play Towers of Hanoi: A Complete Recursive Visualization"><img loading="lazy" src="https://i.ytimg.com/vi/rf6uf3jNjbo/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Towers of Hanoi: A Complete Recursive Visualization</b><small>Reducible · <a href="https://www.youtube.com/watch?v=rf6uf3jNjbo" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="gFjCOEI5Tyw"><button class="ytplay" aria-label="Play 28: Tower of Hanoi Call Stack Explained | Stack Frames &amp; Recursion Depth in Python"><img loading="lazy" src="https://i.ytimg.com/vi/gFjCOEI5Tyw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>28: Tower of Hanoi Call Stack Explained | Stack Frames &amp; Recursion Depth in Python</b><small>Amulya&#x27;s Academy · <a href="https://www.youtube.com/watch?v=gFjCOEI5Tyw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="pal">
@@ -219,6 +247,7 @@ int pal(String s, int l, int r) {
     if (s.charAt(l) != s.charAt(r)) return 0;
     return pal(s, l + 1, r - 1);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="un6PLygfXrA"><button class="ytplay" aria-label="Play Re 2. Problems on Recursion | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/un6PLygfXrA/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 2. Problems on Recursion | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=un6PLygfXrA" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_order">
@@ -237,6 +266,7 @@ int pal(String s, int l, int r) {
 fun(3);</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>3 2 1 1 2 3</code></p><p>The print before the call runs on the way down (3 2 1). The print after the call runs on the way back up (1 2 3).</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_nested">
@@ -253,6 +283,7 @@ fun(3);</code></pre>
 System.out.println(f(f(100)));</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>3</code></p><p>f(n) counts how many times n can be halved before reaching 0, which is the number of bits in n. f(100): 100→50→25→12→6→3→1→0 = 7. Then f(7): 7→3→1→0 = 3.</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_short">
@@ -271,6 +302,7 @@ static boolean check(int n) {
 check(8); System.out.println(count);</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>4</code></p><p>The calls are check(8), check(7), check(6) and check(5). In check(5), <code>5 &gt; 5</code> is false, so <code>&amp;&amp;</code> stops and check(4) is never called. count = 4.</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="AUtEIJbn-k4"><button class="ytplay" aria-label="Play Tracing a recursive function"><img loading="lazy" src="https://i.ytimg.com/vi/AUtEIJbn-k4/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Tracing a recursive function</b><small>HurrayBanana · <a href="https://www.youtube.com/watch?v=AUtEIJbn-k4" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <div class="vars"><h3 class="sub">Practice variations</h3><div class="var"><b>Print 1..n vs n..1:</b> print <i>after</i> the recursive call → 1..n (the lecture example <code>check(n-1); print(n)</code>); print <i>before</i> it → n..1.</div><div class="var"><b>Power a<sup>n</sup> recursively in O(log n):</b> compute half = pow(a, n/2), square it, and multiply by a once more if n is odd. Calls only <code>pow(n/2)</code> <b>once</b>. Calling it twice makes it O(n) again.<details><summary>code</summary><pre class="code"><code>long pow(long a, long n, long m) {
     if (n == 0) return 1 % m;
@@ -289,8 +321,10 @@ check(8); System.out.println(count);</code></pre>
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/593723/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 6</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/593723/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (44 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><p class="muted small">The instructor added no chapter markers to this recording, so there are no per-topic timestamps.</p></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Backtracking template</b>: choose → recurse → un-choose (remove the last element). Copy the list when you save an answer: <code>res.add(new ArrayList&lt;&gt;(cur))</code>.</li><li><b>Lexicographic rank</b>: for each position, count the strings that start with a smaller character at that position and match everything before it. Add 1 at the end.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="AxNNVECce8c"><button class="ytplay" aria-label="Play L6. Recursion on Subsequences | Printing Subsequences"><img loading="lazy" src="https://i.ytimg.com/vi/AxNNVECce8c/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L6. Recursion on Subsequences | Printing Subsequences</b><small>take U forward · <a href="https://www.youtube.com/watch?v=AxNNVECce8c" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="YK78FU5Ffjw"><button class="ytplay" aria-label="Play L12. Print all Permutations of a String/Array | Recursion | Approach - 1"><img loading="lazy" src="https://i.ytimg.com/vi/YK78FU5Ffjw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L12. Print all Permutations of a String/Array | Recursion | Approach - 1</b><small>take U forward · <a href="https://www.youtube.com/watch?v=YK78FU5Ffjw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">Backtracking template</h3><pre class="code"><code>void backtrack(int start, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; res) {
     if (/* cur is a complete answer */) { res.add(new ArrayList&lt;&gt;(cur)); return; }
     for (int choice = start; choice &lt;= LIMIT; choice++) {
@@ -314,6 +348,7 @@ check(8); System.out.println(count);</code></pre>
         if ((A - k * (k - 1) / 2) % k == 0) count++;
     return count;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="TEghowGhkw4"><button class="ytplay" aria-label="Play Leetcode 829. Consecutive Numbers Sum(divisors)"><img loading="lazy" src="https://i.ytimg.com/vi/TEghowGhkw4/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Leetcode 829. Consecutive Numbers Sum(divisors)</b><small>LetsCode · <a href="https://www.youtube.com/watch?v=TEghowGhkw4" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="_hrfB7WGo-0"><button class="ytplay" aria-label="Play Consecutive Numbers Sum Solution - LeetCode Problem 829"><img loading="lazy" src="https://i.ytimg.com/vi/_hrfB7WGo-0/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Consecutive Numbers Sum Solution - LeetCode Problem 829</b><small>SuperCode · <a href="https://www.youtube.com/watch?v=_hrfB7WGo-0" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="rank">
@@ -337,6 +372,7 @@ check(8); System.out.println(count);</code></pre>
     }
     return (int) ((rank + 1) % M);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="YK78FU5Ffjw"><button class="ytplay" aria-label="Play L12. Print all Permutations of a String/Array | Recursion | Approach - 1"><img loading="lazy" src="https://i.ytimg.com/vi/YK78FU5Ffjw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L12. Print all Permutations of a String/Array | Recursion | Approach - 1</b><small>take U forward · <a href="https://www.youtube.com/watch?v=YK78FU5Ffjw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="Yat41hRCKlE"><button class="ytplay" aria-label="Play Rank The Permutations | Problem of the day: 19/03/22 | Yash Dwivedi"><img loading="lazy" src="https://i.ytimg.com/vi/Yat41hRCKlE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Rank The Permutations | Problem of the day: 19/03/22 | Yash Dwivedi</b><small>School of AI  · <a href="https://www.youtube.com/watch?v=Yat41hRCKlE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="combine">
@@ -359,6 +395,7 @@ void go(int start, int A, int B, ArrayList&lt;Integer&gt; cur, ArrayList&lt;Arra
         cur.remove(cur.size() - 1);
     }
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="AxNNVECce8c"><button class="ytplay" aria-label="Play L6. Recursion on Subsequences | Printing Subsequences"><img loading="lazy" src="https://i.ytimg.com/vi/AxNNVECce8c/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L6. Recursion on Subsequences | Printing Subsequences</b><small>take U forward · <a href="https://www.youtube.com/watch?v=AxNNVECce8c" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="uvk_HvqCQNc"><button class="ytplay" aria-label="Play LeetCode 77 | Combinations | Backtracking Algorithm Explained (Java + Debugging)"><img loading="lazy" src="https://i.ytimg.com/vi/uvk_HvqCQNc/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>LeetCode 77 | Combinations | Backtracking Algorithm Explained (Java + Debugging)</b><small>Xavier Elon · <a href="https://www.youtube.com/watch?v=uvk_HvqCQNc" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="8FR2aoMOa24"><button class="ytplay" aria-label="Play Generate Combinations - Recursive Backtracking Explained | Coding Interview Tutorial"><img loading="lazy" src="https://i.ytimg.com/vi/8FR2aoMOa24/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Generate Combinations - Recursive Backtracking Explained | Coding Interview Tutorial</b><small>CodeLucky · <a href="https://www.youtube.com/watch?v=8FR2aoMOa24" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_exp">
@@ -379,6 +416,7 @@ static int fun(int n) {
 fun(5); System.out.println(count);</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>31</code></p><p>Calls C(n) = 1 + 2·C(n−1), C(1) = 1, so C(n) = 2<sup>n</sup> − 1 and C(5) = 31.</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="tyB0ztf0DNY"><button class="ytplay" aria-label="Play DP 1. Introduction to Dynamic Programming | Memoization | Tabulation | Space Optimization Techniques"><img loading="lazy" src="https://i.ytimg.com/vi/tyB0ztf0DNY/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>DP 1. Introduction to Dynamic Programming | Memoization | Tabulation | Space Optimization Techniques</b><small>take U forward · <a href="https://www.youtube.com/watch?v=tyB0ztf0DNY" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="0nKIr3kAt-k"><button class="ytplay" aria-label="Play Recursion Example of a Function with Multiple Recursive Calls"><img loading="lazy" src="https://i.ytimg.com/vi/0nKIr3kAt-k/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Recursion Example of a Function with Multiple Recursive Calls</b><small>Gina Sprint · <a href="https://www.youtube.com/watch?v=0nKIr3kAt-k" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_acc">
@@ -395,6 +433,7 @@ fun(5); System.out.println(count);</code></pre>
 System.out.println(mystery(1234, 0));</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>4321</code></p><p>Each call moves the last digit of n onto acc: (123, 4) → (12, 43) → (1, 432) → (0, 4321). The function reverses the digits.</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="yVdKa8dnKiE"><button class="ytplay" aria-label="Play Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/yVdKa8dnKiE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Re 1. Introduction to Recursion | Recursion Tree | Stack Space | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=yVdKa8dnKiE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="q_twist">
@@ -411,6 +450,7 @@ System.out.println(mystery(1234, 0));</code></pre>
 System.out.println(fun(4));</code></pre>
   <details><summary>Show answer (try it first; objective questions score only within 2 attempts)</summary>
     <p class="answer">Output: <code>9</code></p><p>Build it bottom-up: f(0) = f(1) = 1, f(2) = 1+1+1 = 3, f(3) = 3+1+1 = 5, f(4) = 5+3+1 = 9.</p></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="tyB0ztf0DNY"><button class="ytplay" aria-label="Play DP 1. Introduction to Dynamic Programming | Memoization | Tabulation | Space Optimization Techniques"><img loading="lazy" src="https://i.ytimg.com/vi/tyB0ztf0DNY/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>DP 1. Introduction to Dynamic Programming | Memoization | Tabulation | Space Optimization Techniques</b><small>take U forward · <a href="https://www.youtube.com/watch?v=tyB0ztf0DNY" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="0nKIr3kAt-k"><button class="ytplay" aria-label="Play Recursion Example of a Function with Multiple Recursive Calls"><img loading="lazy" src="https://i.ytimg.com/vi/0nKIr3kAt-k/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Recursion Example of a Function with Multiple Recursive Calls</b><small>Gina Sprint · <a href="https://www.youtube.com/watch?v=0nKIr3kAt-k" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <div class="vars"><h3 class="sub">Practice variations</h3><div class="var"><b>All subsets (power set):</b> for each element, either take it or skip it. That gives 2<sup>n</sup> leaves.<details><summary>code</summary><pre class="code"><code>void subsets(int[] a, int i, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; res) {
     if (i == a.length) { res.add(new ArrayList&lt;&gt;(cur)); return; }
@@ -438,8 +478,10 @@ System.out.println(fun(4));</code></pre>
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 4</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (89 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><details class="chap"><summary>Chapters by the instructor (6) · scrub the player to the time shown</summary><table><tr><td class="ts">1:35</td><td>Agenda</td><td></td></tr><tr><td class="ts">11:14</td><td>Permutation &amp; Combination Basics [nPr &amp; nCr]</td><td></td></tr><tr><td class="ts">37:04</td><td>Properties of nCr</td><td></td></tr><tr><td class="ts">45:20</td><td>Compute nCr % M [Pascal&#x27;s Triangle]</td><td>→ <a href="#ncrm">Compute nCr % m (m NOT prime)</a> <a href="#pascal">Pascal Triangle</a></td></tr><tr><td class="ts">69:16</td><td>Grid Unique Paths</td><td>→ <a href="#grid">Grid Unique Paths</a></td></tr><tr><td class="ts">89:02</td><td>Doubt Resolution</td><td></td></tr></table></details></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Rule of sum</b>: when you do one task OR another, add the counts. <b>Rule of product</b>: when you do one AND then another, multiply the counts.</li><li><b>Permutations</b> <code>nPr = n!/(n−r)!</code> (order matters). <b>Combinations</b> <code>nCr = n!/(r!(n−r)!)</code> (order does not matter).</li><li><b>Pascal's identity</b>: <code>nCr = (n−1)C(r−1) + (n−1)Cr</code> (either element n is chosen or it is not). Base cases: <code>nC0 = nCn = 1</code>. This needs only addition, so it works with <b>any</b> modulus m.</li><li><b>Symmetry</b>: nCr = nC(n−r). <b>Row sum</b>: Σ nCr = 2<sup>n</sup>, which is the number of subsets.</li><li><b>Arrangements with repeats</b>: <code>n! / (f₁! · f₂! · …)</code>.</li><li><b>Grid paths</b> (moving only right/down): you make (A−1) downs and (B−1) rights in some order, so paths = <code>C(A+B−2, A−1)</code>.</li><li><b>Independent choices per group</b>: if group g can be used in c<sub>g</sub> ways or skipped, the total is Π(1 + c<sub>g</sub>). Subtract 1 to drop the "skip everything" (empty) case.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="j33h8tPLDT8"><button class="ytplay" aria-label="Play Combinations &amp; Pascal’s Triangle Explained (Step-by-Step Guide)"><img loading="lazy" src="https://i.ytimg.com/vi/j33h8tPLDT8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Combinations &amp; Pascal’s Triangle Explained (Step-by-Step Guide)</b><small>Numerical Tutoring: Maths, Physics &amp; Chemistry  · <a href="https://www.youtube.com/watch?v=j33h8tPLDT8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="Cwo2ua3H1pE"><button class="ytplay" aria-label="Play Pascal&#x27;s Triangle and Pascal&#x27;s Identity in Combinatorics"><img loading="lazy" src="https://i.ytimg.com/vi/Cwo2ua3H1pE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Pascal&#x27;s Triangle and Pascal&#x27;s Identity in Combinatorics</b><small>Existsforall Academy · <a href="https://www.youtube.com/watch?v=Cwo2ua3H1pE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">② Assignment problems <span class="muted small">(4) · same order as Scaler</span></h3>
 
 <article class="prob" id="good">
@@ -475,10 +517,11 @@ public int solve(int[] A) {
     }
     return (int) ans;
 }</code></pre></details>
+  
 </article>
 
 <article class="prob" id="ncrm">
-  <header><label class="done"><input type="checkbox" data-id="ncrm"> done</label><span class="tag">Combinatorics · Q2</span><h3>Compute nCr % m (m NOT prime)</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/4111" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="ncrm"> done</label><span class="tag">Combinatorics · Q2</span><h3>Compute nCr % m (m NOT prime)</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 45:20.">▶ lecture @ 45:20</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/4111" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Return nCr % m, with A·B ≤ 10<sup>6</sup> and m ≤ 10<sup>6</sup> (any m, not necessarily prime).</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>m might not be prime, so <b>modular inverses may not exist</b> and the factorial formula cannot be used. Use Pascal's identity (only additions) with a 1-D row of size r+1, updated right-to-left. Cost O(n·r) ≤ 10<sup>6</sup>.</p></div>
@@ -492,10 +535,11 @@ public int solve(int[] A) {
             dp[j] = (dp[j] + dp[j - 1]) % C;
     return (int) dp[B];
 }</code></pre></details>
+  
 </article>
 
 <article class="prob" id="grid">
-  <header><label class="done"><input type="checkbox" data-id="grid"> done</label><span class="tag">Combinatorics · Q3</span><h3>Grid Unique Paths</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/78" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="grid"> done</label><span class="tag">Combinatorics · Q3</span><h3>Grid Unique Paths</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 69:16.">▶ lecture @ 69:16</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/78" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Count the paths from the top-left to the bottom-right of an A × B grid, moving only right or down.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>Every path is some ordering of (A−1) D's and (B−1) R's, so the answer is <code>C(A+B−2, A−1)</code>. Compute it as a running product <code>res = res · (n−r+i) / i</code>. Each intermediate value is itself a binomial coefficient, so the division is always exact.</p></div>
@@ -507,10 +551,11 @@ public int solve(int[] A) {
     for (int i = 1; i &lt;= r; i++) res = res * (n - r + i) / i;
     return (int) res;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="sdE0A2Oxofw"><button class="ytplay" aria-label="Play DP 8. Grid Unique Paths | Learn Everything about DP on Grids | ALL TECHNIQUES 🔥"><img loading="lazy" src="https://i.ytimg.com/vi/sdE0A2Oxofw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>DP 8. Grid Unique Paths | Learn Everything about DP on Grids | ALL TECHNIQUES 🔥</b><small>take U forward · <a href="https://www.youtube.com/watch?v=sdE0A2Oxofw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="Cx3pEMdhOUw"><button class="ytplay" aria-label="Play Grid Unique paths using Combinatorics"><img loading="lazy" src="https://i.ytimg.com/vi/Cx3pEMdhOUw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Grid Unique paths using Combinatorics</b><small>CP with Sundar · <a href="https://www.youtube.com/watch?v=Cx3pEMdhOUw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="pascal">
-  <header><label class="done"><input type="checkbox" data-id="pascal"> done</label><span class="tag">Combinatorics · Q4</span><h3>Pascal Triangle</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/68" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="pascal"> done</label><span class="tag">Combinatorics · Q4</span><h3>Pascal Triangle</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 45:20.">▶ lecture @ 45:20</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594057/assignment/problems/68" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Return an A × A matrix whose row i holds iC0 … iCi, padded with 0s.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p><code>t[i][0] = 1</code> and <code>t[i][j] = t[i−1][j−1] + t[i−1][j]</code>. Java zero-fills new arrays, so the padding is already there.</p></div>
@@ -524,6 +569,7 @@ public int solve(int[] A) {
     }
     return t;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="j33h8tPLDT8"><button class="ytplay" aria-label="Play Combinations &amp; Pascal’s Triangle Explained (Step-by-Step Guide)"><img loading="lazy" src="https://i.ytimg.com/vi/j33h8tPLDT8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Combinations &amp; Pascal’s Triangle Explained (Step-by-Step Guide)</b><small>Numerical Tutoring: Maths, Physics &amp; Chemistry  · <a href="https://www.youtube.com/watch?v=j33h8tPLDT8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="Cwo2ua3H1pE"><button class="ytplay" aria-label="Play Pascal&#x27;s Triangle and Pascal&#x27;s Identity in Combinatorics"><img loading="lazy" src="https://i.ytimg.com/vi/Cwo2ua3H1pE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Pascal&#x27;s Triangle and Pascal&#x27;s Identity in Combinatorics</b><small>Existsforall Academy · <a href="https://www.youtube.com/watch?v=Cwo2ua3H1pE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <div class="vars"><h3 class="sub">Worked examples from the lecture + practice variations</h3><div class="var"><b>Arrange 3 distinct (A,B,C):</b> 3! = 6. <b>Arrange 2 of 4:</b> 4P2 = 4!/2! = 12 (AB and BA both count). <b>Select 2 of 4:</b> 4C2 = 6 (AB = BA). <b>2×3 grid:</b> C(3,1) = 3 paths (RRD, RDR, DRR).</div><div class="var"><b>nPr mod p:</b> multiply n·(n−1)·…·(n−r+1). It needs no division, so it works for any modulus.<details><summary>code</summary><pre class="code"><code>long nPr(int n, int r, long p) {
     long res = 1;
@@ -541,8 +587,10 @@ public int solve(int[] A) {
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 4</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (82 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><details class="chap"><summary>Chapters by the instructor (7) · scrub the player to the time shown</summary><table><tr><td class="ts">0:00</td><td>Agenda</td><td></td></tr><tr><td class="ts">9:39</td><td>Inverse Mod &amp; Fermat Theorem</td><td>→ <a href="#modinv">Prime Modulo Inverse</a></td></tr><tr><td class="ts">31:18</td><td>Find nCr % P (using Fermat Theorem)</td><td>→ <a href="#ncrp">Compute nCr % p (p prime ≥ n)</a></td></tr><tr><td class="ts">42:40</td><td>Very Large Power</td><td>→ <a href="#bigpow">Very Large Power: A^(B!) mod 1e9+7</a></td></tr><tr><td class="ts">58:26</td><td>Excel Column Title</td><td>→ <a href="#coltitle">Excel Column Title</a></td></tr><tr><td class="ts">80:08</td><td>MCQ Quiz - 2 Explanation</td><td></td></tr><tr><td class="ts">81:35</td><td>MCQ Quiz - 4 Explanation</td><td></td></tr></table></details></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Congruence</b>: <code>a ≡ b (mod m)</code> means a and b leave the same remainder mod m, i.e. m divides (a − b). Example: 10 ≡ 15 (mod 5).</li><li><b>Modular inverse</b> of a (mod m) is the x with <code>a·x ≡ 1 (mod m)</code>.</li><li><b>Mod rules</b>: <code>(a+b)%m</code>, <code>(a·b)%m = ((a%m)·(b%m))%m</code>, <code>(a−b)%m = ((a−b)%m + m)%m</code>. <b>Division does not work this way</b>: multiply by the modular inverse instead.</li><li><b>Overflow</b>: two values below 10<sup>9</sup>+7 multiply to about 10<sup>18</sup>, which fits in a long (max ≈ 9.2·10<sup>18</sup>) but not an int. Cast to long <i>before</i> multiplying: <code>(long) a * b % MOD</code>.</li><li><b>Fast exponentiation</b>: a<sup>b</sup> in O(log b) by squaring a and multiplying it into the result whenever the current bit of b is 1.</li><li><b>Fermat's little theorem</b>: if p is prime and p ∤ a, then <code>a<sup>p−1</sup> ≡ 1 (mod p)</code>. Two consequences:</li><li>&nbsp;&nbsp;→ <b>Inverse</b>: <code>a<sup>−1</sup> ≡ a<sup>p−2</sup> (mod p)</code>.</li><li>&nbsp;&nbsp;→ <b>Reducing a huge exponent</b>: <code>a<sup>e</sup> ≡ a<sup>e mod (p−1)</sup> (mod p)</code>. The exponent is reduced mod <b>p−1</b>, not p.</li><li><b>An inverse exists only when gcd(a, m) = 1.</b> If m is not prime, Fermat does not apply: use Pascal DP or the extended Euclid algorithm.</li><li><b>Choosing an nCr method</b>: small n·r with any m → Pascal DP · n ≤ 10<sup>6</sup> with a prime p &gt; n → factorials + Fermat · many queries → precompute <code>fact[]</code> and <code>invFact[]</code> · p prime but small (p ≤ n) → Lucas' theorem.</li><li><b>Excel columns</b> are base 26 <i>without a zero digit</i> (A = 1 … Z = 26). Going number → title, do <code>A--</code> before each <code>% 26</code>.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="hFWckDXE-K8"><button class="ytplay" aria-label="Play L5. Power Exponentiation | Maths Playlist"><img loading="lazy" src="https://i.ytimg.com/vi/hFWckDXE-K8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L5. Power Exponentiation | Maths Playlist</b><small>take U forward · <a href="https://www.youtube.com/watch?v=hFWckDXE-K8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="l0YC3876qxg"><button class="ytplay" aria-label="Play POW(x,n) | Binary Exponentiation | Leetcode"><img loading="lazy" src="https://i.ytimg.com/vi/l0YC3876qxg/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>POW(x,n) | Binary Exponentiation | Leetcode</b><small>take U forward · <a href="https://www.youtube.com/watch?v=l0YC3876qxg" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="FMBW7m1Wap0"><button class="ytplay" aria-label="Play Modular nCr using Fermat’s Little Theorem | Beginner Friendly Explanation | Code | codestorywithMIK"><img loading="lazy" src="https://i.ytimg.com/vi/FMBW7m1Wap0/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Modular nCr using Fermat’s Little Theorem | Beginner Friendly Explanation | Code | codestorywithMIK</b><small>codestorywithMIK · <a href="https://www.youtube.com/watch?v=FMBW7m1Wap0" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">Templates to know by heart</h3><pre class="code"><code>static final long MOD = 1_000_000_007L;
 
 static long power(long a, long b, long m) {          // a^b % m, O(log b)
@@ -568,7 +616,7 @@ static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></p
 <h3 class="sub">② Assignment problems <span class="muted small">(4) · same order as Scaler</span></h3>
 
 <article class="prob" id="coltitle">
-  <header><label class="done"><input type="checkbox" data-id="coltitle"> done</label><span class="tag">Fermat · Q1</span><h3>Excel Column Title</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/76" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="coltitle"> done</label><span class="tag">Fermat · Q1</span><h3>Excel Column Title</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 58:26.">▶ lecture @ 58:26</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/76" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Convert a number (≤ 10<sup>9</sup>) to its Excel column title: 27 → "AA".</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>This is base 26 with digits 1..26 instead of 0..25. Decrement <b>before</b> each step: <code>A--; digit = A % 26; A /= 26;</code>. Build the string and reverse it.</p></div>
@@ -583,10 +631,11 @@ static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></p
     }
     return sb.reverse().toString();
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="Ztwr9ZFXxCw"><button class="ytplay" aria-label="Play Excel Sheet Column Title, Leetcode 168"><img loading="lazy" src="https://i.ytimg.com/vi/Ztwr9ZFXxCw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Excel Sheet Column Title, Leetcode 168</b><small>Hansraj Das · <a href="https://www.youtube.com/watch?v=Ztwr9ZFXxCw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="cz3j_RoKDVU"><button class="ytplay" aria-label="Play LEETCODE 168, 171:EXCEL COLUMN TO NUMBER, VICE VERSA, NUM2STR,STR2NUM PATTERNS"><img loading="lazy" src="https://i.ytimg.com/vi/cz3j_RoKDVU/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>LEETCODE 168, 171:EXCEL COLUMN TO NUMBER, VICE VERSA, NUM2STR,STR2NUM PATTERNS</b><small>leetcode blind 75 · <a href="https://www.youtube.com/watch?v=cz3j_RoKDVU" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="bigpow">
-  <header><label class="done"><input type="checkbox" data-id="bigpow"> done</label><span class="tag">Fermat · Q2</span><h3>Very Large Power: A^(B!) mod 1e9+7</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/1072" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="bigpow"> done</label><span class="tag">Fermat · Q2</span><h3>Very Large Power: A^(B!) mod 1e9+7</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 42:40.">▶ lecture @ 42:40</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/1072" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Compute A<sup>B!</sup> mod (10<sup>9</sup>+7) for A, B ≤ 5·10<sup>5</sup>.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>B! is far too large to compute directly. By Fermat, the exponent can be reduced <b>mod (p−1)</b>: <code>e = B! mod (10<sup>9</sup>+6)</code>, then the answer is <code>power(A, e, p)</code>.</p></div>
@@ -597,10 +646,11 @@ static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></p
     for (int i = 2; i &lt;= B; i++) e = e * i % (MOD - 1);   // B! mod (p-1)
     return (int) power(A, e, MOD);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="hFWckDXE-K8"><button class="ytplay" aria-label="Play L5. Power Exponentiation | Maths Playlist"><img loading="lazy" src="https://i.ytimg.com/vi/hFWckDXE-K8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L5. Power Exponentiation | Maths Playlist</b><small>take U forward · <a href="https://www.youtube.com/watch?v=hFWckDXE-K8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="l0YC3876qxg"><button class="ytplay" aria-label="Play POW(x,n) | Binary Exponentiation | Leetcode"><img loading="lazy" src="https://i.ytimg.com/vi/l0YC3876qxg/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>POW(x,n) | Binary Exponentiation | Leetcode</b><small>take U forward · <a href="https://www.youtube.com/watch?v=l0YC3876qxg" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="ncrp">
-  <header><label class="done"><input type="checkbox" data-id="ncrp"> done</label><span class="tag">Fermat · Q3</span><h3>Compute nCr % p (p prime ≥ n)</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/4112" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="ncrp"> done</label><span class="tag">Fermat · Q3</span><h3>Compute nCr % p (p prime ≥ n)</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 31:18.">▶ lecture @ 31:18</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/4112" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Return nCr mod p, where n ≤ 10<sup>6</sup> and p is prime with p ≥ n ("1 counts as prime" here).</p>
   <div class="grid2">
     <div><h4>Idea</h4><p><code>n! · inv(r!) · inv((n−r)!) mod p</code>, with inverses from Fermat (<code>x<sup>p−2</sup></code>). Valid because r! and (n−r)! contain no factor of p when r and n−r are below p.</p></div>
@@ -615,10 +665,11 @@ static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></p
     for (int i = 1; i &lt;= A - B; i++) den = den * i % C;
     return (int) (num * power(den, C - 2, C) % C);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="hFWckDXE-K8"><button class="ytplay" aria-label="Play L5. Power Exponentiation | Maths Playlist"><img loading="lazy" src="https://i.ytimg.com/vi/hFWckDXE-K8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L5. Power Exponentiation | Maths Playlist</b><small>take U forward · <a href="https://www.youtube.com/watch?v=hFWckDXE-K8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="FMBW7m1Wap0"><button class="ytplay" aria-label="Play Modular nCr using Fermat’s Little Theorem | Beginner Friendly Explanation | Code | codestorywithMIK"><img loading="lazy" src="https://i.ytimg.com/vi/FMBW7m1Wap0/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Modular nCr using Fermat’s Little Theorem | Beginner Friendly Explanation | Code | codestorywithMIK</b><small>codestorywithMIK · <a href="https://www.youtube.com/watch?v=FMBW7m1Wap0" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="modinv">
-  <header><label class="done"><input type="checkbox" data-id="modinv"> done</label><span class="tag">Fermat · Q4</span><h3>Prime Modulo Inverse</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/9314" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="modinv"> done</label><span class="tag">Fermat · Q4</span><h3>Prime Modulo Inverse</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 9:39.">▶ lecture @ 9:39</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594055/assignment/problems/9314" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Return A<sup>−1</sup> mod B, where B is prime and gcd(A, B) = 1.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>By Fermat, <code>A<sup>−1</sup> ≡ A<sup>B−2</sup> (mod B)</code>. Use fast power.</p></div>
@@ -627,6 +678,7 @@ static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></p
   <details><summary>Show solution <span class="cx">O(log B)</span></summary><pre class="code"><code>public int solve(int A, int B) {
     return (int) power(A, B - 2, B);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="hFWckDXE-K8"><button class="ytplay" aria-label="Play L5. Power Exponentiation | Maths Playlist"><img loading="lazy" src="https://i.ytimg.com/vi/hFWckDXE-K8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L5. Power Exponentiation | Maths Playlist</b><small>take U forward · <a href="https://www.youtube.com/watch?v=hFWckDXE-K8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="EXfOF7VCr2k"><button class="ytplay" aria-label="Play Modular Inverse - Fermats Little Theorem [Python] Math"><img loading="lazy" src="https://i.ytimg.com/vi/EXfOF7VCr2k/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Modular Inverse - Fermats Little Theorem [Python] Math</b><small>FasterCoding · <a href="https://www.youtube.com/watch?v=EXfOF7VCr2k" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="vaTlSINdvY0"><button class="ytplay" aria-label="Play Modular Multiplicative Inverse || Fermat&#x27;s little theorem || (a/b) % mod || (1/a)%mod || C++"><img loading="lazy" src="https://i.ytimg.com/vi/vaTlSINdvY0/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Modular Multiplicative Inverse || Fermat&#x27;s little theorem || (a/b) % mod || (1/a)%mod || C++</b><small>AhmedBeruny-Coding · <a href="https://www.youtube.com/watch?v=vaTlSINdvY0" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <div class="vars"><h3 class="sub">Worked examples from the lecture + practice variations</h3><div class="var"><b>5<sup>−1</sup> mod 7:</b> 5<sup>7−2</sup> = 5<sup>5</sup> = 3125, and 3125 mod 7 = <b>3</b>. Check: 5·3 = 15 ≡ 1 (mod 7) ✓</div><div class="var"><b>5C2 mod 11:</b> numerator 5·4 = 20; inverse of 2! = 2<sup>9</sup> mod 11 = 6; 20·6 = 120, and 120 mod 11 = <b>10</b>.</div><div class="var"><b>Excel title of 1000:</b> 999 % 26 = 11 → L, 999/26 = 38 → 37 % 26 = 11 → L, 37/26 = 1 → 0 % 26 = 0 → A. Reversed: <b>"ALL"</b>.</div><div class="var"><b>(a / b) mod p:</b> <code>a · b<sup>p−2</sup> mod p</code>. Never compute <code>(a % p) / (b % p)</code>.</div><div class="var"><b>A<sup>B<sup>C</sup></sup> mod p:</b> compute the exponent as <code>power(B, C, p−1)</code>, then <code>power(A, that, p)</code>. This is the same idea as Very Large Power.</div><div class="var"><b>Inverses of all 1..n in O(n):</b> <code>inv[i] = −(p/i) · inv[p % i] mod p</code>. Useful when you need many inverses.<details><summary>code</summary><pre class="code"><code>long[] inv = new long[n + 1];
 inv[1] = 1;
@@ -642,12 +694,14 @@ for (int i = 2; i &lt;= n; i++) inv[i] = (p - (p / i) * inv[(int) (p % i)] % p) 
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 3</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (88 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><details class="chap"><summary>Chapters by the instructor (12) · scrub the player to the time shown</summary><table><tr><td class="ts">0:55</td><td>Agenda</td><td></td></tr><tr><td class="ts">9:12</td><td>Binary Search Tree (BST) — Introduction &amp; Applications</td><td></td></tr><tr><td class="ts">22:21</td><td>Searching in BST</td><td>→ <a href="#search">Search in BST</a></td></tr><tr><td class="ts">29:39</td><td>Insertion in BST</td><td>→ <a href="#bst_ins">Insert, Min & Max in a BST</a></td></tr><tr><td class="ts">44:01</td><td>Find Smallest</td><td>→ <a href="#bst_ins">Insert, Min & Max in a BST</a></td></tr><tr><td class="ts">51:07</td><td>Find Largest</td><td>→ <a href="#bst_ins">Insert, Min & Max in a BST</a></td></tr><tr><td class="ts">51:09</td><td>Construct Balanced BST from Sorted Array</td><td>→ <a href="#sorted2bst">Sorted Array To Balanced BST</a></td></tr><tr><td class="ts">77:12</td><td>MCQ Quiz - 1 Explanation</td><td></td></tr><tr><td class="ts">82:30</td><td>MCQ Quiz - 2 Explanation</td><td></td></tr><tr><td class="ts">86:08</td><td>MCQ Quiz - 3 Explanation</td><td></td></tr><tr><td class="ts">87:02</td><td>MCQ Quiz - 4 Explanation</td><td></td></tr><tr><td class="ts">87:26</td><td>Doubt Resolution</td><td></td></tr></table></details></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Terms</b>: root (topmost node), leaf (no children), parent/child, siblings (same parent), height (longest root-to-leaf path).</li><li><b>Where BSTs are used</b> (from BST 1): <b>AVL tree</b> = strictly balanced BST, always O(log n) height · <b>Red-Black tree</b> = slightly relaxed self-balancing BST, used by Java's TreeMap/TreeSet · <b>B+ tree</b> = multi-way search tree used in databases and file systems for disk indexing.</li><li><b>Insert</b>: follow the search path and attach the new node at the first null child. <b>Duplicates</b>: decide up front whether they go left or right. <b>Min</b> = keep going left, <b>max</b> = keep going right.</li><li><b>Height decides speed</b>: inserting already-sorted data makes a skewed tree (a linked list), so h = n and every operation is O(n). Building from the middle of a sorted array keeps h = log n.</li><li><b>BST property</b>: <i>every</i> node in the left subtree is less than the node, and <i>every</i> node in the right subtree is greater. Comparing only with direct children is not enough.</li><li><b>Inorder traversal of a BST is sorted.</b> Most BST problems reduce to "process the sorted sequence" (two-sum, merging two BSTs, validation).</li><li><b>Search / insert / delete</b> take O(h): h = log n when balanced and n when skewed. Go left if the key is smaller than the node, otherwise go right. These loops can be iterative, so they need no stack.</li><li><b>Balanced BST from sorted data</b>: the middle element becomes the root; recurse on both halves.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="p7-9UvDQZ3w"><button class="ytplay" aria-label="Play L39. Introduction to Binary Search Tree | BST"><img loading="lazy" src="https://i.ytimg.com/vi/p7-9UvDQZ3w/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L39. Introduction to Binary Search Tree | BST</b><small>take U forward · <a href="https://www.youtube.com/watch?v=p7-9UvDQZ3w" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="KcNt6v_56cc"><button class="ytplay" aria-label="Play L40. Search in a Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/KcNt6v_56cc/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L40. Search in a Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=KcNt6v_56cc" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="FiFiNvM29ps"><button class="ytplay" aria-label="Play L43. Insert a given Node in Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/FiFiNvM29ps/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L43. Insert a given Node in Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=FiFiNvM29ps" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">② Assignment problems <span class="muted small">(3) · same order as Scaler</span></h3>
 
 <article class="prob" id="sorted2bst">
-  <header><label class="done"><input type="checkbox" data-id="sorted2bst"> done</label><span class="tag">BST 1 · Q1</span><h3>Sorted Array To Balanced BST</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/assignment/problems/226" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="sorted2bst"> done</label><span class="tag">BST 1 · Q1</span><h3>Sorted Array To Balanced BST</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 51:09.">▶ lecture @ 51:09</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/assignment/problems/226" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Build a height-balanced BST from a sorted array.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>Root = <code>a[mid]</code>. Build the left subtree from <code>a[l..mid−1]</code> and the right subtree from <code>a[mid+1..r]</code>.</p></div>
@@ -662,6 +716,7 @@ TreeNode build(int[] a, int l, int r) {
     root.right = build(a, mid + 1, r);
     return root;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="zBUFWGfz07E"><button class="ytplay" aria-label="Play Convert Sorted Array to Binary Search Tree - Leetcode 108 - Java"><img loading="lazy" src="https://i.ytimg.com/vi/zBUFWGfz07E/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Convert Sorted Array to Binary Search Tree - Leetcode 108 - Java</b><small>Code With K5KC · <a href="https://www.youtube.com/watch?v=zBUFWGfz07E" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="-FfprfvY4IQ"><button class="ytplay" aria-label="Play Convert Sorted Array To Balanced Binary Search Tree | Sorted Array to BST"><img loading="lazy" src="https://i.ytimg.com/vi/-FfprfvY4IQ/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Convert Sorted Array To Balanced Binary Search Tree | Sorted Array to BST</b><small>Fit Coder · <a href="https://www.youtube.com/watch?v=-FfprfvY4IQ" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="onechild">
@@ -679,10 +734,11 @@ TreeNode build(int[] a, int l, int r) {
     }
     return &quot;YES&quot;;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="UmJT3j26t1I"><button class="ytplay" aria-label="Play L48. Construct a BST from a preorder traversal | 3 Methods"><img loading="lazy" src="https://i.ytimg.com/vi/UmJT3j26t1I/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L48. Construct a BST from a preorder traversal | 3 Methods</b><small>take U forward · <a href="https://www.youtube.com/watch?v=UmJT3j26t1I" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="search">
-  <header><label class="done"><input type="checkbox" data-id="search"> done</label><span class="tag">BST 1 · Q3</span><h3>Search in BST</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/assignment/problems/35476" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="search"> done</label><span class="tag">BST 1 · Q3</span><h3>Search in BST</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 22:21.">▶ lecture @ 22:21</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/594056/assignment/problems/35476" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Return 1 if value B exists in the BST, else 0.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>Walk down from the root: equal → found; smaller → go left; greater → go right.</p></div>
@@ -695,6 +751,7 @@ TreeNode build(int[] a, int l, int r) {
     }
     return 0;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="KcNt6v_56cc"><button class="ytplay" aria-label="Play L40. Search in a Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/KcNt6v_56cc/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L40. Search in a Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=KcNt6v_56cc" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <h3 class="sub">Also taught in this lecture</h3>
 
@@ -713,6 +770,7 @@ TreeNode build(int[] a, int l, int r) {
 }
 int min(TreeNode r) { while (r.left != null) r = r.left; return r.val; }
 int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="FiFiNvM29ps"><button class="ytplay" aria-label="Play L43. Insert a given Node in Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/FiFiNvM29ps/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L43. Insert a given Node in Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=FiFiNvM29ps" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 </section>
 
@@ -725,7 +783,8 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/594054/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 4</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/594054/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (18 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><p class="muted small">The instructor added no chapter markers to this recording, so there are no per-topic timestamps.</p></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>gcd / lcm</b>: <code>gcd(a,b) = gcd(b, a%b)</code>; <code>lcm = a / gcd · b</code> (divide first to avoid overflow).</li><li><b>Inclusion–exclusion</b>: the count of numbers ≤ x divisible by B or C is <code>x/B + x/C − x/lcm(B,C)</code>.</li><li><b>Binary search on the answer</b>: when count(x) is monotonic, find the smallest x with count(x) ≥ A.</li><li><b>Excel columns</b> (Q1): base 26 with digits 1..26. Full explanation is in the <b>Fermat Theorem</b> class above.</li><li><b>Rank with repeats</b> (Q2): the same idea as the rank problem in <b>LAB 1</b>, except the count of arrangements is divided by the factorial of each letter's frequency. That is why it needs modular inverses.</li><li><b>Independent choices multiply</b> (Q4): columns don't affect each other, so the answer is (ways for one column)<sup>columns</sup>. See the rule of product in <b>Combinatorics Basics</b>.</li></ul></div>
 <h3 class="sub">② Assignment problems <span class="muted small">(4) · same order as Scaler</span></h3>
 
@@ -741,6 +800,7 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
     for (char c : A.toCharArray()) res = res * 26 + (c - &#x27;A&#x27; + 1);
     return res;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="8fT6Vzn_lFU"><button class="ytplay" aria-label="Play Excel Sheet Column Number | Leet code 171 | Theory explained + Python code"><img loading="lazy" src="https://i.ytimg.com/vi/8fT6Vzn_lFU/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Excel Sheet Column Number | Leet code 171 | Theory explained + Python code</b><small>Sai Anish Malla · <a href="https://www.youtube.com/watch?v=8fT6Vzn_lFU" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="cz3j_RoKDVU"><button class="ytplay" aria-label="Play LEETCODE 168, 171:EXCEL COLUMN TO NUMBER, VICE VERSA, NUM2STR,STR2NUM PATTERNS"><img loading="lazy" src="https://i.ytimg.com/vi/cz3j_RoKDVU/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>LEETCODE 168, 171:EXCEL COLUMN TO NUMBER, VICE VERSA, NUM2STR,STR2NUM PATTERNS</b><small>leetcode blind 75 · <a href="https://www.youtube.com/watch?v=cz3j_RoKDVU" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="rankrep">
@@ -771,6 +831,7 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
     }
     return (int) ((rank + 1) % M);
 }</code></pre></details>
+  
 </article>
 
 <article class="prob" id="magic">
@@ -791,6 +852,7 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
     }
     return (int) (ans % 1_000_000_007L);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="qyfekrNni90"><button class="ytplay" aria-label="Play BS-12. Koko Eating Bananas"><img loading="lazy" src="https://i.ytimg.com/vi/qyfekrNni90/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>BS-12. Koko Eating Bananas</b><small>take U forward · <a href="https://www.youtube.com/watch?v=qyfekrNni90" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="UvBKTVaG6U8"><button class="ytplay" aria-label="Play BS-14. Find the Smallest Divisor Given a Threshold | Binary Search"><img loading="lazy" src="https://i.ytimg.com/vi/UvBKTVaG6U8/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>BS-14. Find the Smallest Divisor Given a Threshold | Binary Search</b><small>take U forward · <a href="https://www.youtube.com/watch?v=UvBKTVaG6U8" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="1xNbjMdbjug"><button class="ytplay" aria-label="Play Basic Maths for DSA | Euclidean Algorithm | Strivers A2Z DSA Course"><img loading="lazy" src="https://i.ytimg.com/vi/1xNbjMdbjug/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>Basic Maths for DSA | Euclidean Algorithm | Strivers A2Z DSA Course</b><small>take U forward · <a href="https://www.youtube.com/watch?v=1xNbjMdbjug" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="0Usk6jez8uw"><button class="ytplay" aria-label="Play Nth Magical Number [Leetcode 878: HARD] FASTER Solution using Binary Search"><img loading="lazy" src="https://i.ytimg.com/vi/0Usk6jez8uw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Nth Magical Number [Leetcode 878: HARD] FASTER Solution using Binary Search</b><small>VS Code · <a href="https://www.youtube.com/watch?v=0Usk6jez8uw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="matrix">
@@ -808,6 +870,7 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
     long c = num * power(den * den % MOD, MOD - 2, MOD) % MOD;   // C(A, A/2)
     return (int) power(c, B, MOD);
 }</code></pre></details>
+  
 </article>
 </section>
 
@@ -820,12 +883,14 @@ int max(TreeNode r) { while (r.right != null) r = r.right; return r.val; }</code
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 3</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch"><a class="solve big" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/session?joinSession=1" target="_blank" rel="noopener">▶ Watch the class recording (93 min)</a><span class="muted small">Opens in Scaler and needs your login. It plays from a signed stream, so it cannot be embedded here.</span><details class="chap"><summary>Chapters by the instructor (6) · scrub the player to the time shown</summary><table><tr><td class="ts">0:00</td><td>Agenda</td><td></td></tr><tr><td class="ts">8:53</td><td>Deletion in BST — Problem Setup</td><td></td></tr><tr><td class="ts">13:59</td><td>Deletion in BST — The Three Cases</td><td>→ <a href="#delete">Delete a node in BST</a></td></tr><tr><td class="ts">32:37</td><td>Deletion in BST — Algorithm, Code &amp; Dry Run</td><td>→ <a href="#delete">Delete a node in BST</a></td></tr><tr><td class="ts">58:52</td><td>Check if a Binary Tree is a Valid BST — Why Local Checks Fail</td><td>→ <a href="#valid">Valid Binary Search Tree</a> <a href="#valid_bu">Valid BST: bottom-up method</a></td></tr><tr><td class="ts">92:29</td><td>Valid BST — Range-Based Solution, Code &amp; Dry Run</td><td>→ <a href="#valid">Valid Binary Search Tree</a> <a href="#valid_bu">Valid BST: bottom-up method</a></td></tr></table></details></div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Validate with a range</b>: pass (lo, hi) down the tree. The left child gets (lo, node), the right child gets (node, hi). Use long bounds.</li><li><b>Delete has 3 cases</b>: leaf → return null; one child → return that child; two children → copy in the <i>in-order predecessor</i> (max of the left subtree, as this assignment asks) or successor (min of the right), then delete that node from its subtree.</li><li><b>Predecessor</b> = rightmost node of the left subtree. <b>Successor</b> = leftmost node of the right subtree.</li><li><b>Bottom-up info</b> (postorder): return a tuple such as {isBST, size, min, max} from each subtree and combine at the parent. This is O(n) instead of O(n²).</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="xm_W1ub-K-w"><button class="ytplay" aria-label="Play L42. Floor in a Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/xm_W1ub-K-w/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L42. Floor in a Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=xm_W1ub-K-w" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="SXKAD2svfmI"><button class="ytplay" aria-label="Play L49. Inorder Successor/Predecessor in BST | 3 Methods"><img loading="lazy" src="https://i.ytimg.com/vi/SXKAD2svfmI/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L49. Inorder Successor/Predecessor in BST | 3 Methods</b><small>take U forward · <a href="https://www.youtube.com/watch?v=SXKAD2svfmI" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="UmJT3j26t1I"><button class="ytplay" aria-label="Play L48. Construct a BST from a preorder traversal | 3 Methods"><img loading="lazy" src="https://i.ytimg.com/vi/UmJT3j26t1I/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L48. Construct a BST from a preorder traversal | 3 Methods</b><small>take U forward · <a href="https://www.youtube.com/watch?v=UmJT3j26t1I" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="9TJYWh0adfk"><button class="ytplay" aria-label="Play L45. K-th Smallest/Largest Element in BST"><img loading="lazy" src="https://i.ytimg.com/vi/9TJYWh0adfk/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L45. K-th Smallest/Largest Element in BST</b><small>take U forward · <a href="https://www.youtube.com/watch?v=9TJYWh0adfk" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">② Assignment problems <span class="muted small">(3) · same order as Scaler</span></h3>
 
 <article class="prob" id="valid">
-  <header><label class="done"><input type="checkbox" data-id="valid"> done</label><span class="tag">BST 2 · Q1</span><h3>Valid Binary Search Tree</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/assignment/problems/221" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="valid"> done</label><span class="tag">BST 2 · Q1</span><h3>Valid Binary Search Tree</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 58:52.">▶ lecture @ 58:52</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/assignment/problems/221" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Check whether a binary tree is a BST (strict: left &lt; node &lt; right).</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>Recurse with an allowed range: <code>valid(n, lo, hi)</code> requires lo &lt; n.val &lt; hi. The left child gets (lo, n.val) and the right child gets (n.val, hi).</p></div>
@@ -837,6 +902,7 @@ boolean valid(TreeNode n, long lo, long hi) {
     if (n.val &lt;= lo || n.val &gt;= hi) return false;
     return valid(n.left, lo, n.val) &amp;&amp; valid(n.right, n.val, hi);
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="f-sj7I5oXEI"><button class="ytplay" aria-label="Play L46. Check if a tree is a BST or BT | Validate a BST"><img loading="lazy" src="https://i.ytimg.com/vi/f-sj7I5oXEI/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L46. Check if a tree is a BST or BT | Validate a BST</b><small>take U forward · <a href="https://www.youtube.com/watch?v=f-sj7I5oXEI" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="largest">
@@ -858,10 +924,11 @@ long[] go(TreeNode n) {                       // {isBST, size, min, max}
     }
     return new long[]{0, 0, 0, 0};
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="X0oXMdtUDwo"><button class="ytplay" aria-label="Play L53. Largest BST in Binary Tree"><img loading="lazy" src="https://i.ytimg.com/vi/X0oXMdtUDwo/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L53. Largest BST in Binary Tree</b><small>take U forward · <a href="https://www.youtube.com/watch?v=X0oXMdtUDwo" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="delete">
-  <header><label class="done"><input type="checkbox" data-id="delete"> done</label><span class="tag">BST 2 · Q3</span><h3>Delete a node in BST</h3><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/assignment/problems/18384" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
+  <header><label class="done"><input type="checkbox" data-id="delete"> done</label><span class="tag">BST 2 · Q3</span><h3>Delete a node in BST</h3><a class="lect" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/session?joinSession=1" target="_blank" rel="noopener" title="Opens the class recording in Scaler. Scrub to 13:59.">▶ lecture @ 13:59</a><a class="solve" href="https://www.scaler.com/academy/mentee-dashboard/class/599564/assignment/problems/18384" target="_blank" rel="noopener">Solve on Scaler ↗</a></header>
   <p class="stmt">Delete value B. When the node has two children, replace it with its <b>in-order predecessor</b>.</p>
   <div class="grid2">
     <div><h4>Idea</h4><p>Search recursively, re-attaching the returned child at each step. At the target: no left child → return the right; no right child → return the left; two children → copy the predecessor's value (max of the left subtree) and delete that value from the left subtree.</p></div>
@@ -881,6 +948,7 @@ long[] go(TreeNode n) {                       // {isBST, size, min, max}
     }
     return root;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="kouxiP_H5WE"><button class="ytplay" aria-label="Play L44. Delete a Node in Binary Search Tree | BST | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/kouxiP_H5WE/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L44. Delete a Node in Binary Search Tree | BST | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=kouxiP_H5WE" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <h3 class="sub">Also taught in this lecture</h3>
 
@@ -901,6 +969,7 @@ long[] go(TreeNode n) {                       // {isBST, size, min, max}
     return new long[]{Math.min(L[0], n.val), Math.max(R[1], n.val)};
 }
 public int isValidBST(TreeNode A) { return check(A) != null ? 1 : 0; }</code></pre></details>
+  
 </article>
 <div class="vars"><h3 class="sub">Practice variations</h3><div class="var"><b>Floor / ceil in BST</b> (largest ≤ x / smallest ≥ x): walk down the tree, remembering the best candidate seen so far.<details><summary>code</summary><pre class="code"><code>int floor(TreeNode r, int x) {
     int ans = -1;
@@ -938,8 +1007,10 @@ int ceil(TreeNode r, int x) {
       <a class="stat" href="https://www.scaler.com/academy/mentee-dashboard/class/599578/assignment" target="_blank" rel="noopener"><small>Assignment</small><b class="prog">0 / 4</b></a>
     </div>
   </div>
-  <ol class="flow"><li>Read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <ol class="flow"><li>Watch / read the notes below</li><li>Click <b>Solve on Scaler</b> on a problem and try it</li><li>Open the solution only after you've tried</li></ol>
+  <div class="watch off"><b>Class recording:</b> not published on Scaler yet (as of 22 Nov), so there is nothing to link.</div>
   <div class="concept"><h3>① Notes for this lecture</h3><ul><li><b>Range pruning</b>: if node &lt; low, only the right subtree can contain answers; if node &gt; high, only the left.</li><li><b>BST iterator</b> (a stack of left-spine nodes) gives the next inorder value in amortised O(1) with O(h) memory. Running one forward and one reverse iterator gives two pointers on a BST.</li><li><b>Distance between two keys</b> (Q4): walk down while both keys are on the same side of the node. The first node where they split (or equal one of them) is the meeting point. Distance = depth of each key below that node, added together.</li></ul></div>
+<div class="ytrow"><h4>Videos for this lecture · Striver first</h4><div class="ytgrid"><div class="yt" data-id="lxTGsVXjwvM"><button class="ytplay" aria-label="Play L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack"><img loading="lazy" src="https://i.ytimg.com/vi/lxTGsVXjwvM/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack</b><small>take U forward · <a href="https://www.youtube.com/watch?v=lxTGsVXjwvM" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="ssL3sHwPeb4"><button class="ytplay" aria-label="Play L51. Two Sum In BST | Check if there exists a pair with Sum K"><img loading="lazy" src="https://i.ytimg.com/vi/ssL3sHwPeb4/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L51. Two Sum In BST | Check if there exists a pair with Sum K</b><small>take U forward · <a href="https://www.youtube.com/watch?v=ssL3sHwPeb4" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 <h3 class="sub">Iterative inorder (memorise this)</h3><pre class="code"><code>Deque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
 TreeNode cur = root;
 while (cur != null || !st.isEmpty()) {
@@ -969,6 +1040,7 @@ while (cur != null || !st.isEmpty()) {
     }
     return 0;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="ssL3sHwPeb4"><button class="ytplay" aria-label="Play L51. Two Sum In BST | Check if there exists a pair with Sum K"><img loading="lazy" src="https://i.ytimg.com/vi/ssL3sHwPeb4/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L51. Two Sum In BST | Check if there exists a pair with Sum K</b><small>take U forward · <a href="https://www.youtube.com/watch?v=ssL3sHwPeb4" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="lxTGsVXjwvM"><button class="ytplay" aria-label="Play L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack"><img loading="lazy" src="https://i.ytimg.com/vi/lxTGsVXjwvM/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack</b><small>take U forward · <a href="https://www.youtube.com/watch?v=lxTGsVXjwvM" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="common">
@@ -993,6 +1065,7 @@ while (cur != null || !st.isEmpty()) {
     }
     return (int) sum;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="lxTGsVXjwvM"><button class="ytplay" aria-label="Play L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack"><img loading="lazy" src="https://i.ytimg.com/vi/lxTGsVXjwvM/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L10. iterative Inorder Traversal in Binary Tree | C++ | Java | Stack</b><small>take U forward · <a href="https://www.youtube.com/watch?v=lxTGsVXjwvM" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="1yvzhj3BfW4"><button class="ytplay" aria-label="Play Find Common Nodes in Two BSTs 🌳| Simple Recursion | ❌ Sorting | 🧑‍💻 C++, Java &amp; Python | POTD | GFG"><img loading="lazy" src="https://i.ytimg.com/vi/1yvzhj3BfW4/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Find Common Nodes in Two BSTs 🌳| Simple Recursion | ❌ Sorting | 🧑‍💻 C++, Java &amp; Python | POTD | GFG</b><small>Kattamuri Kowshiq · <a href="https://www.youtube.com/watch?v=1yvzhj3BfW4" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="g4DwrMNTdvw"><button class="ytplay" aria-label="Play 3.f) Merge 2 bst with O(h1+h2) space || Binary Search Tree"><img loading="lazy" src="https://i.ytimg.com/vi/g4DwrMNTdvw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>3.f) Merge 2 bst with O(h1+h2) space || Binary Search Tree</b><small>Kashish Mehndiratta · <a href="https://www.youtube.com/watch?v=g4DwrMNTdvw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 
 <article class="prob" id="range">
@@ -1008,6 +1081,7 @@ while (cur != null || !st.isEmpty()) {
     if (A.val &gt; C) return solve(A.left, B, C);
     return 1 + solve(A.left, B, C) + solve(A.right, B, C);
 }</code></pre></details>
+  
 </article>
 
 <article class="prob" id="dist">
@@ -1031,6 +1105,7 @@ int depth(TreeNode from, int key) {
     while (from.val != key) { from = key &lt; from.val ? from.left : from.right; d++; }
     return d;
 }</code></pre></details>
+  <div class="ytrow"><h4>Video help</h4><div class="ytgrid"><div class="yt" data-id="cX_kPV_foZc"><button class="ytplay" aria-label="Play L47. LCA in Binary Search Tree"><img loading="lazy" src="https://i.ytimg.com/vi/cX_kPV_foZc/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L47. LCA in Binary Search Tree</b><small>take U forward · <a href="https://www.youtube.com/watch?v=cX_kPV_foZc" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="_-QHfMDde90"><button class="ytplay" aria-label="Play L27. Lowest Common Ancestor in Binary Tree | LCA | C++ | Java"><img loading="lazy" src="https://i.ytimg.com/vi/_-QHfMDde90/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd tuf">Striver</span><b>L27. Lowest Common Ancestor in Binary Tree | LCA | C++ | Java</b><small>take U forward · <a href="https://www.youtube.com/watch?v=_-QHfMDde90" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div><div class="yt" data-id="zBBkIliYYcw"><button class="ytplay" aria-label="Play Find the Distance Between Two Nodes in Binary Search Tree || C++ Code"><img loading="lazy" src="https://i.ytimg.com/vi/zBBkIliYYcw/mqdefault.jpg" alt=""><span class="ytb">▶</span></button><div class="ytm"><span class="bd">other channel</span><b>Find the Distance Between Two Nodes in Binary Search Tree || C++ Code</b><small>Varteta Learning Platform · <a href="https://www.youtube.com/watch?v=zBBkIliYYcw" target="_blank" rel="noopener">open on YouTube ↗</a></small></div></div></div></div>
 </article>
 <div class="vars"><h3 class="sub">Practice variations</h3><div class="var"><b>Do two BSTs contain the same values?</b> Compare their inorder sequences, or merge them as in "Common Nodes in Two BST".</div></div>
 </section>
@@ -1067,6 +1142,16 @@ int depth(TreeNode from, int key) {
       try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
       render();
     });
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.ytplay');
+    if (!btn) return;
+    var box = btn.closest('.yt'), id = box.dataset.id;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'YouTube video player';
+    btn.replaceWith(f);
   });
   render();
   var root = document.documentElement;
