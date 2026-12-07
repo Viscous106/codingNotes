@@ -1,0 +1,910 @@
+<section class="module" id="m2" data-nav="2 · Counting">
+  <div class="kicker">Module 2 · covers Combinatorics Basics, LAB 1, LAB 2</div>
+  <h2>Counting &amp; Combinatorics</h2>
+  <p class="from">"In how many ways…" and "sum over all subarrays / pairs / subsets" questions are all counting. A handful of rules solve almost all of them.</p>
+  <div class="meta"><span>Study time <b>45 min</b></span><span>Templates <b>2</b></span><span>Exam weight <b>medium–high</b></span></div>
+
+  <div class="big">Counting means <b>breaking one big choice into small steps</b> and combining the steps with two rules: <b>OR → add</b>, <b>AND / then → multiply</b>. Everything else in this module (factorial, nCr, grid paths, stars and bars) is those two rules used cleverly. The last idea, the <b>contribution technique</b>, flips a sum: instead of visiting every subarray, ask "how many subarrays contain <code>a[i]</code>?".
+    <ul>
+      <li>Answers grow huge very fast, so the question says "return it mod 10<sup>9</sup>+7". Module 3 explains how to do maths under mod.</li>
+      <li>Always check a formula on a tiny case (n = 3) by listing everything by hand.</li>
+    </ul>
+  </div>
+
+  <h3 id="m2-rules" data-nav="Sum vs product rule">Rule of sum vs rule of product</h3>
+  <p><b>Rule of sum (OR → add).</b> Lunch is <em>either</em> a pizza (3 kinds) <em>or</em> a burger (4 kinds). You pick one thing, so the choices are 3 + 4 = <b>7</b>.</p>
+  <p><b>Rule of product (AND / then → multiply).</b> An outfit is a shirt (3 kinds) <em>and</em> a pair of pants (4 kinds). For every shirt there are 4 pants, so 3 × 4 = <b>12</b> outfits.</p>
+<pre class="diagram">Shirts S1 S2 S3, pants P1 P2 P3 P4
+
+        P1     P2     P3     P4
+  S1  S1P1   S1P2   S1P3   S1P4
+  S2  S2P1   S2P2   S2P3   S2P4      3 rows x 4 columns = 12
+  S3  S3P1   S3P2   S3P3   S3P4</pre>
+  <div class="concept"><h4>How to decide</h4><ul>
+    <li>Read the task as a sentence. "Do step 1, <b>then</b> step 2" → multiply. "Do this <b>or</b> that (cases that never overlap)" → add.</li>
+    <li>A 4-digit PIN: digit 1 <em>and</em> digit 2 <em>and</em> digit 3 <em>and</em> digit 4 → 10 × 10 × 10 × 10 = 10<sup>4</sup>.</li>
+    <li>Adding is only correct if the cases <b>do not overlap</b>. If they overlap, use inclusion–exclusion (below).</li>
+  </ul></div>
+
+  <h3 id="m2-perm" data-nav="Factorial &amp; arrangements">Factorial, nPr and arrangements with repeats</h3>
+  <p><b>Factorial.</b> Arrange 3 books A, B, C on a shelf. Slot 1 has 3 choices, <em>then</em> slot 2 has 2 left, <em>then</em> slot 3 has 1 left: 3 × 2 × 1 = 6 (ABC, ACB, BAC, BCA, CAB, CBA). In general, n different things can be lined up in <b>n! = n × (n−1) × … × 1</b> ways. By definition 0! = 1.</p>
+  <p><b>Permutations nPr (order matters, pick only r).</b> Choose a captain <em>and then</em> a vice-captain from 5 players: 5 × 4 = 20. In general nPr = n × (n−1) × … (r terms) = <b>n! / (n−r)!</b>. Here 5!/3! = 120/6 = 20.</p>
+  <p><b>Arrangements with repeated items.</b> How many different words can you make from "AAB"? If the two A's were different (A₁ A₂ B) there would be 3! = 6. But swapping A₁ and A₂ gives the same word, so every word was counted 2! = 2 times: 6 / 2 = <b>3</b> (AAB, ABA, BAA).</p>
+  <div class="concept"><h4>Formula for repeats</h4><ul>
+    <li>n items where one kind repeats a times, another b times, another c times: <b>n! / (a! · b! · c!)</b>.</li>
+    <li>"BANANA": 6 letters, A×3, N×2, B×1 → 720 / (6 · 2 · 1) = <b>60</b>.</li>
+    <li>Same answer without division: choose positions for the A's: C(6,3) = 20, <em>then</em> for the N's from the 3 free spots: C(3,2) = 3, <em>then</em> B: C(1,1) = 1 → 20 × 3 × 1 = 60. This version works under mod with only a Pascal table (worked example 4).</li>
+  </ul></div>
+
+  <h3 id="m2-ncr" data-nav="Combinations nCr">Combinations nCr: choose a team</h3>
+  <p>Choose a team of 2 from 4 friends A, B, C, D. Ordered picks (first, then second) give 4 × 3 = 12. But "A then B" and "B then A" are the same team, and every team appears 2! = 2 times. So there are 12 / 2 = <b>6</b> teams: AB, AC, AD, BC, BD, CD.</p>
+  <div class="concept"><h4>The formula, and its friends</h4><ul>
+    <li><b>C(n, r) = n! / (r! · (n−r)!)</b>, also written nCr or <sup>n</sup>C<sub>r</sub>. Order does <b>not</b> matter. (nPr = C(n, r) × r!.)</li>
+    <li><b>C(n, r) = C(n, n−r)</b>: choosing 2 people to be <em>in</em> the team is the same as choosing the 2 who stay <em>out</em>. C(4,1) = C(4,3) = 4.</li>
+    <li><b>Pascal's rule C(n, r) = C(n−1, r−1) + C(n−1, r)</b>: look at friend D. Either D is in the team (choose the other r−1 from 3 people) <em>or</em> D is not (choose all r from 3 people). C(4,2) = C(3,1) + C(3,2) = 3 + 3 = 6.</li>
+    <li><b>C(n, 0) + C(n, 1) + … + C(n, n) = 2<sup>n</sup></b>: every subset has some size, so adding all sizes counts every subset once. Row 4: 1+4+6+4+1 = 16 = 2<sup>4</sup>.</li>
+    <li>Edge values: C(n, 0) = C(n, n) = 1, C(n, 1) = n, C(n, 2) = n(n−1)/2 (number of pairs / handshakes), and C(n, r) = 0 if r &gt; n.</li>
+  </ul></div>
+<pre class="diagram">Pascal's triangle: each number = the two numbers above it added
+
+row 0:            1
+row 1:          1   1
+row 2:        1   2   1
+row 3:      1   3   3   1
+row 4:    1   4   6   4   1          C(4,2) = 3 + 3 = 6
+row 5:  1   5  10  10   5   1        C(5,2) = 4 + 6 = 10</pre>
+  <p>Why not just compute <code>n! / (r! (n−r)!)</code> in code? Two problems: 13! does not fit in <code>int</code> and 21! does not fit in <code>long</code>; and under mod you are <b>not allowed to divide</b> (module 3). Pascal's rule uses only addition, so it works for <b>any</b> modulus, prime or not.</p>
+
+  <div class="tpl"><h4>Pascal table for nCr % M</h4>
+    <p>Use when n ≤ ~1000–5000 (table is (n+1)² numbers), or when the modulus is <b>not prime</b> (Fermat cannot be used). Time and memory O(n²). You saw this in class as "nCr % m".</p>
+<pre class="code"><code>// C[i][j] = number of ways to choose j items from i items, % M
+static long[][] pascal(int n, long M) {
+    long[][] C = new long[n + 1][n + 1];
+    for (int i = 0; i &lt;= n; i++) {
+        C[i][0] = 1 % M;                                   // choose nothing: exactly 1 way
+        for (int j = 1; j &lt;= i; j++) {
+            // item i is either picked (choose j-1 from the rest) or not picked (choose j from the rest)
+            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % M;
+        }
+    }
+    return C;
+}</code></pre>
+    <p>How to adapt it: build it once with the largest n you need, then read <code>C[n][r]</code> in O(1). <code>C[i-1][i]</code> is 0 automatically (Java fills arrays with 0), which is correct because you cannot choose i items from i−1. <code>1 % M</code> handles the silly case M = 1.</p>
+  </div>
+
+  <h3 id="m2-subsets" data-nav="Subsets &amp; at least one">Subsets, groups and "at least one"</h3>
+  <p><b>Subsets.</b> For the set {a, b, c}, each element is either <em>in</em> or <em>out</em>: 2 × 2 × 2 = 8 subsets (including the empty one {}). In general <b>2<sup>n</sup></b> subsets, <b>2<sup>n</sup> − 1</b> non-empty.</p>
+  <p><b>Picking independently from groups: product of (1 + choices).</b> A menu has 3 starters, 4 mains, 2 desserts. You may skip any course but take at most one item per course. For starters you have 1 + 3 = 4 options ("skip" or one of 3). So the total is (1+3)(1+4)(1+2) = 60, and 59 if the empty order is not allowed.</p>
+  <div class="concept"><h4>Same idea, other disguises</h4><ul>
+    <li><b>Number of divisors.</b> 72 = 2<sup>3</sup> · 3<sup>2</sup>. A divisor uses 0, 1, 2 or 3 twos (4 options) <em>and</em> 0, 1 or 2 threes (3 options): 4 × 3 = <b>12</b> divisors.</li>
+    <li><b>Subsequences from letter counts.</b> If a string has 3 'a' and 2 'b' and you may pick at most one copy of each letter (any copy), the count is (1+3)(1+2) − 1.</li>
+  </ul></div>
+  <p><b>Complementary counting ("at least one" = total − none).</b> 4-digit PINs with at least one 7: counting "exactly one 7, exactly two 7s, …" is painful. Instead: all PINs 10<sup>4</sup> = 10000, PINs with <em>no</em> 7 = 9<sup>4</sup> = 6561, so the answer is 10000 − 6561 = <b>3439</b>.</p>
+
+  <h3 id="m2-grid" data-nav="Grid paths &amp; stars and bars">Grid paths and stars and bars</h3>
+  <p><b>Grid paths.</b> Walk from (0,0) to (2,3) moving only Down or Right. Every path uses exactly 2 D's and 3 R's, for example <code>DDRRR</code>, <code>RDRDR</code>. A path is just a 5-letter word with 2 D's, so pick which 2 of the 5 moves are D: <b>C(5, 2) = 10</b>.</p>
+<pre class="diagram">(0,0) . . . .          D = down, R = right
+      . . . .          downs needed  = 2 (rows)
+      . . . (2,3)      rights needed = 3 (columns)
+paths = C(downs + rights, downs) = C(5,2) = 10
+
+Grid of m x n CELLS, top-left cell to bottom-right cell:
+downs = m-1, rights = n-1  ->  C(m+n-2, m-1)   (class: Grid Unique Paths)</pre>
+  <p><b>Stars and bars (identical items into different boxes).</b> Give 5 identical candies to 3 kids; a kid may get 0. Write the candies as 5 stars and use 2 bars to cut them into 3 groups:</p>
+<pre class="diagram">**|*|**   ->  kid1 = 2, kid2 = 1, kid3 = 2
+*****||   ->  kid1 = 5, kid2 = 0, kid3 = 0
+|***|**   ->  kid1 = 0, kid2 = 3, kid3 = 2
+
+7 symbols in a row, choose where the 2 bars go: C(7, 2) = 21</pre>
+  <div class="concept"><h4>Stars and bars facts</h4><ul>
+    <li>n identical items into k boxes (empty allowed) = <b>C(n + k − 1, k − 1)</b>. Same as the number of solutions of x<sub>1</sub> + … + x<sub>k</sub> = n with every x ≥ 0.</li>
+    <li>Every box must get at least 1: first give 1 to each box, then share the remaining n − k freely: <b>C(n − 1, k − 1)</b>.</li>
+    <li>Items <b>different</b> (not identical)? Then each item picks a box: k × k × … = <b>k<sup>n</sup></b>. Not stars and bars.</li>
+  </ul></div>
+
+  <h3 id="m2-ie" data-nav="Inclusion–exclusion">Inclusion–exclusion</h3>
+  <p>How many numbers in 1..20 are divisible by 2 or 3? Multiples of 2: 20/2 = 10. Multiples of 3: 20/3 = 6. But 6, 12, 18 are in both lists, so 10 + 6 counts them twice. Subtract the numbers divisible by both, which are the multiples of lcm(2,3) = 6: 20/6 = 3. Answer 10 + 6 − 3 = <b>13</b>.</p>
+<pre class="diagram">   multiples of 2          multiples of 3
+  (  2 4 8 10 14 16 20 ( 6 12 18 )  3 9 15  )
+                         ^ counted twice -> subtract once
+
+|A or B|       = |A| + |B| - |A and B|
+|A or B or C|  = |A| + |B| + |C| - |AB| - |AC| - |BC| + |ABC|
+count of multiples of d in [1, N] = N / d   (integer division)</pre>
+  <p>Why "+ |ABC|" at the end? A number in all three sets is added 3 times, then removed 3 times (once per pair), so it is at 0 and must be added back once.</p>
+
+  <h3 id="m2-contrib" data-nav="Contribution technique">The contribution technique</h3>
+  <p>"Find the sum of the sums of all subarrays" looks like it needs every subarray: there are n(n+1)/2 of them, O(n²) or O(n³) work. Instead turn the sum around: <b>each element adds its value once for every subarray that contains it</b>. So answer = Σ a[i] × (number of subarrays containing i).</p>
+  <p>A subarray [L..R] contains index i when L ≤ i ≤ R. L can be any of 0..i (<b>i+1</b> choices) <em>and</em> R any of i..n−1 (<b>n−i</b> choices). Product rule: a[i] is in <b>(i+1)·(n−i)</b> subarrays.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>i</th><th>a[i]</th><th>starts (i+1)</th><th>ends (n−i)</th><th>times</th><th>contribution</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td></tr>
+      <tr><td>1</td><td>2</td><td>2</td><td>2</td><td>4</td><td>8</td></tr>
+      <tr><td>2</td><td>3</td><td>3</td><td>1</td><td>3</td><td>9</td></tr>
+      <tr><td colspan="5">total for [1, 2, 3]</td><td><b>20</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Check by listing: [1]=1, [2]=2, [3]=3, [1,2]=3, [2,3]=5, [1,2,3]=6 → 20.</p>
+  <div class="concept"><h4>Contribution counts to remember</h4><ul>
+    <li><b>All subarrays:</b> a[i] appears in (i+1)(n−i) of them.</li>
+    <li><b>All pairs i &lt; j:</b> each element is in n−1 pairs, so Σ over pairs of (a[i] + a[j]) = (n−1) · total.</li>
+    <li><b>All subsets:</b> fix element x "in"; the other n−1 elements are free: x is in <b>2<sup>n−1</sup></b> subsets. Sum of all subset sums = total · 2<sup>n−1</sup>. For {1,2,3}: 6 × 4 = 24.</li>
+    <li><b>Bits (XOR / AND / OR over pairs):</b> handle each bit b separately. If c numbers have bit b set, then c(c−1)/2 pairs have it in AND, c·(n−c) pairs have it in XOR. Each such pair adds 2<sup>b</sup>.</li>
+  </ul></div>
+
+  <div class="tpl"><h4>Contribution loop</h4>
+    <p>Use when the question says "sum over all subarrays / pairs / subsets" and n is up to 10<sup>5</sup>. O(n) time, O(1) space.</p>
+<pre class="code"><code>static final long MOD = 1_000_000_007L;
+
+static long sumOfAllSubarraySums(int[] a) {
+    int n = a.length;
+    long total = 0;
+    for (int i = 0; i &lt; n; i++) {
+        long left = i + 1;                                 // choices for the start: 0..i
+        long right = n - i;                                // choices for the end:   i..n-1
+        long times = left * right % MOD;                   // subarrays that contain a[i]
+        long value = ((a[i] % MOD) + MOD) % MOD;           // make negatives safe
+        total = (total + value * times) % MOD;
+    }
+    return total;
+}</code></pre>
+    <p>How to adapt it: only the line computing <code>times</code> changes. Pairs → <code>n - 1</code>. Subsets → 2<sup>n−1</sup>. Subarrays of length exactly k, or "subarrays where a[i] is the maximum" → count the valid starts and ends for i and multiply. Keep <code>left</code> and <code>right</code> as <code>long</code>: (i+1)(n−i) can reach 2.5 × 10<sup>9</sup> for n = 10<sup>5</sup>, more than an <code>int</code> holds.</p>
+  </div>
+
+  <div class="spot"><ul>
+    <li>"In how many ways", "number of distinct strings / teams / arrangements", answer mod 10<sup>9</sup>+7 → counting. Decide: does order matter (P) or not (C)?</li>
+    <li>"At least one", "not all the same", "contains a…" → total − none.</li>
+    <li>"Divisible by A or B", "not divisible by any of" → inclusion–exclusion with <b>lcm</b>.</li>
+    <li>"Identical balls into boxes", "x<sub>1</sub>+…+x<sub>k</sub> = n", "non-decreasing sequences" → stars and bars.</li>
+    <li>"Only right or down", "shortest paths in a grid" → C(downs + rights, downs). "Must pass a cell" → multiply two legs. "Must avoid a cell" → total − through it.</li>
+    <li>"Sum over all subarrays / all pairs / all subsets", n up to 10<sup>5</sup> → contribution. "XOR/AND over all pairs" → contribution per bit.</li>
+    <li>"nCr mod M" where M may not be prime, n ≤ a few thousand → Pascal table.</li>
+  </ul></div>
+
+  <div class="trap"><ul>
+    <li>Team (order does not matter) vs captain + vice-captain (order matters). Ask yourself: "is AB different from BA?"</li>
+    <li>Inclusion–exclusion uses <b>lcm, not the product</b>: numbers divisible by 4 and 6 are multiples of 12, not 24.</li>
+    <li>13! already overflows <code>int</code>, 21! overflows <code>long</code>. Never compute big factorials and then divide.</li>
+    <li>After a subtraction under mod, add M: <code>((x - y) % M + M) % M</code>. Java's <code>%</code> can return a negative number.</li>
+    <li>2<sup>n</sup> includes the empty subset. Subtract 1 if the question says non-empty.</li>
+    <li>Stars and bars is only for <b>identical</b> items. Different items into k boxes = k<sup>n</sup>.</li>
+  </ul></div>
+
+  <div class="tip">Before you code a formula, test it on the smallest interesting input by listing every case on paper (n = 3 or a 2×2 grid). If your formula gives the same number, you are safe. This takes one minute and catches most "off by one" mistakes.</div>
+
+  <h3 id="m2-examples" data-nav="Worked examples">Worked examples</h3>
+
+  <article class="ex" id="m2-ex1">
+    <header><h3>Worked example: Total sweetness of all boxes in a row</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">N boxes of sweets stand in a row; box i has sweetness A[i] (may be negative, |A[i]| ≤ 10<sup>9</sup>, N ≤ 10<sup>5</sup>). For every continuous block of boxes, add up its sweetness. Return the grand total mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: A = [1, 2, 3]
+Output: 20</div>
+    <ol class="think">
+      <li><b>Ask:</b> "continuous block" = subarray. So this is the sum of all subarray sums.</li>
+      <li><b>Brute force:</b> loop over every (L, R), add the block: O(n³), or O(n²) with a running sum. 10<sup>10</sup> steps for n = 10<sup>5</sup>: too slow.</li>
+      <li><b>Key observation:</b> box i is inside (i+1)(n−i) blocks, so it adds A[i] × (i+1)(n−i) to the total.</li>
+      <li><b>Template:</b> the contribution loop, unchanged.</li>
+      <li><b>Edge cases:</b> negative A[i] → make it positive mod first; n = 1 → just A[0]; empty → 0; use <code>long</code> for the counts.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(1) space</span></summary>
+<pre class="code"><code>static long sumOfAllSubarraySums(int[] a) {
+    int n = a.length;
+    long total = 0;
+    for (int i = 0; i &lt; n; i++) {
+        long left = i + 1;                                 // choices for the start: 0..i
+        long right = n - i;                                // choices for the end:   i..n-1
+        long times = left * right % MOD;                   // subarrays that contain a[i]
+        long value = ((a[i] % MOD) + MOD) % MOD;           // make negatives safe
+        total = (total + value * times) % MOD;
+    }
+    return total;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m2-ex2">
+    <header><h3>Worked example: Committee with at least one woman</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">A club has M men and W women (M + W ≤ 1000). In how many ways can you form a committee of exactly K people that has at least one woman? Return the answer mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: M = 4, W = 3, K = 3
+Output: 31          (C(7,3) = 35 committees in total, C(4,3) = 4 are all-men)</div>
+    <ol class="think">
+      <li><b>Ask:</b> choose K people, order does not matter (a committee) → combinations. Condition: at least one woman.</li>
+      <li><b>Brute force:</b> add up "exactly 1 woman" + "exactly 2 women" + … = Σ C(W, j)·C(M, K−j). It works but has more chances for mistakes.</li>
+      <li><b>Key observation:</b> "at least one" → total − none. None = committee of only men = C(M, K).</li>
+      <li><b>Template:</b> Pascal table up to M + W, then <code>C[M+W][K] − C[M][K]</code> with the +MOD fix.</li>
+      <li><b>Edge cases:</b> K &gt; M → no all-men committee (the table gives 0 anyway, but guard the index); W = 0 → answer 0.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O((M+W)²) time</span></summary>
+<pre class="code"><code>static long committeeWithWoman(int men, int women, int k) {
+    long[][] C = pascal(men + women, MOD);
+    long all = C[men + women][k];                          // any k people
+    long noWoman = (k &lt;= men) ? C[men][k] : 0;             // only men
+    return ((all - noWoman) % MOD + MOD) % MOD;            // subtract, keep it positive
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m2-ex3">
+    <header><h3>Worked example: Numbers divisible by A, B or C</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given N (≤ 10<sup>18</sup>) and A, B, C (≤ 10<sup>6</sup>), count the integers in [1, N] divisible by at least one of A, B, C.</p>
+    <div class="io">Input: N = 100, A = 2, B = 3, C = 5
+Output: 74          (50 + 33 + 20 - 16 - 10 - 6 + 3)</div>
+    <ol class="think">
+      <li><b>Ask:</b> size of the union of three sets "multiples of A", "multiples of B", "multiples of C".</li>
+      <li><b>Brute force:</b> test every number 1..N: O(N), impossible for N = 10<sup>18</sup>.</li>
+      <li><b>Key observation:</b> the multiples of d in [1, N] number exactly N / d. Overlaps are multiples of the lcm.</li>
+      <li><b>Template:</b> the 3-set inclusion–exclusion formula; lcm from gcd (module 3).</li>
+      <li><b>Edge cases:</b> A = B (lcm handles it: lcm(A, A) = A); lcm of three numbers ≤ 10<sup>6</sup> is ≤ 10<sup>18</sup>, which fits in <code>long</code>. With bigger inputs the lcm could overflow, so read the constraints.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log) time</span></summary>
+<pre class="code"><code>static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }
+static long lcm(long a, long b) { return a / gcd(a, b) * b; }   // divide first, then multiply
+
+static long countDivisibleByAny(long N, long A, long B, long C) {
+    long ab = lcm(A, B), ac = lcm(A, C), bc = lcm(B, C), abc = lcm(ab, C);
+    return N / A + N / B + N / C          // add singles
+         - N / ab - N / ac - N / bc        // remove pairs (counted twice)
+         + N / abc;                        // add back the triple (removed once too often)
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m2-ex4">
+    <header><h3>Worked example: Distinct rearrangements of a word</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given a lowercase string S (length ≤ 1000), count the distinct strings you can make by rearranging its letters. Return the answer mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: S = "banana"
+Output: 60
+Input: S = "mississippi"
+Output: 34650</div>
+    <ol class="think">
+      <li><b>Ask:</b> arrangements with repeated items: n! / (count<sub>a</sub>! · count<sub>b</sub>! · …).</li>
+      <li><b>Brute force:</b> generate all n! orders and put them in a set: hopeless beyond n ≈ 10.</li>
+      <li><b>Key observation:</b> the formula divides, and under mod you cannot divide (without module 3). Rewrite it as choices made one letter at a time: choose positions for the a's from n free spots, <em>then</em> for the b's from the spots left, … and multiply.</li>
+      <li><b>Template:</b> Pascal table up to n, then a product of <code>C[free][count]</code>.</li>
+      <li><b>Edge cases:</b> empty string or all letters equal → 1. (With module 3 you could also do fact[n] · invFact[a] · invFact[b] ….)</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n²) time for the table</span></summary>
+<pre class="code"><code>static long distinctArrangements(String s) {
+    int n = s.length();
+    long[][] C = pascal(n, MOD);
+    int[] cnt = new int[26];
+    for (char ch : s.toCharArray()) cnt[ch - 'a']++;
+    long ways = 1;
+    int free = n;                                          // empty positions left
+    for (int c = 0; c &lt; 26; c++) {
+        if (cnt[c] == 0) continue;
+        ways = ways * C[free][cnt[c]] % MOD;               // pick positions for this letter
+        free -= cnt[c];
+    }
+    return ways;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m2-ex5">
+    <header><h3>Worked example: Delivery robot with a checkpoint</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A robot starts at (0, 0) and must reach (R, C) using only moves "down" (row + 1) and "right" (column + 1). It must pass through the checkpoint (x, y). Count the paths mod 10<sup>9</sup>+7 (R, C ≤ 1000).</p>
+    <div class="io">Input: R = 2, C = 3, checkpoint (1, 1)
+Output: 6           (2 ways to reach (1,1), then 3 ways to finish)</div>
+    <ol class="think">
+      <li><b>Ask:</b> a path through the checkpoint = (a path from start to checkpoint) <em>then</em> (a path from checkpoint to end).</li>
+      <li><b>Brute force:</b> recursion over every path: exponential. A DP grid works in O(R·C) but you need two of them.</li>
+      <li><b>Key observation:</b> each leg is a plain grid path, C(downs + rights, downs). The two legs are independent → product rule.</li>
+      <li><b>Template:</b> Pascal table up to R + C; answer = C(x+y, x) · C((R−x)+(C−y), R−x).</li>
+      <li><b>Edge cases:</b> checkpoint outside the rectangle → 0. "Must <b>avoid</b> the cell" is the same idea: total − through.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O((R+C)²) time</span></summary>
+<pre class="code"><code>static long pathsThrough(int R, int Cc, int x, int y) {
+    if (x &lt; 0 || y &lt; 0 || x &gt; R || y &gt; Cc) return 0;
+    long[][] C = pascal(R + Cc, MOD);
+    long firstLeg = C[x + y][x];                           // (0,0) -&gt; (x,y): choose which moves are downs
+    long secondLeg = C[(R - x) + (Cc - y)][R - x];         // (x,y) -&gt; (R,Cc)
+    return firstLeg * secondLeg % MOD;                     // first leg AND second leg -&gt; multiply
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m2-ex6">
+    <header><h3>Worked example: Sum of XOR over all pairs</h3><span class="tag hard">hard</span></header>
+    <p class="stmt">Given N (≤ 10<sup>5</sup>) non-negative integers, return Σ (A[i] XOR A[j]) over all pairs i &lt; j, mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: A = [1, 2, 3]
+Output: 6           ((1^2) + (1^3) + (2^3) = 3 + 2 + 1)</div>
+    <ol class="think">
+      <li><b>Ask:</b> a sum over all pairs → think contribution.</li>
+      <li><b>Brute force:</b> two loops over pairs: O(n²) = 10<sup>10</sup>, too slow.</li>
+      <li><b>Key observation:</b> XOR works bit by bit. Bit b of (x XOR y) is 1 exactly when one of x, y has the bit and the other does not. If c numbers have bit b set, that happens for c · (n − c) pairs, and each adds 2<sup>b</sup>.</li>
+      <li><b>Template:</b> contribution loop, but over the 31 bits instead of over elements. For AND use c(c−1)/2 pairs; for OR use (all pairs − pairs with both 0).</li>
+      <li><b>Edge cases:</b> n = 0 or 1 → 0; c·(n−c) can be 2.5 × 10<sup>9</sup>, so use <code>long</code>.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(31·n) time · O(1) space</span></summary>
+<pre class="code"><code>static long sumXorAllPairs(int[] a) {
+    int n = a.length;
+    long total = 0;
+    for (int b = 0; b &lt; 31; b++) {
+        long ones = 0;
+        for (int v : a) if (((v &gt;&gt; b) &amp; 1) == 1) ones++;
+        long zeros = n - ones;
+        long pairs = ones * zeros % MOD;                   // pairs whose XOR has bit b set
+        total = (total + pairs * ((1L &lt;&lt; b) % MOD)) % MOD;
+    }
+    return total;
+}</code></pre></details>
+  </article>
+
+  <details class="recall"><summary>When do you add and when do you multiply?</summary><div>OR (separate, non-overlapping cases) → add. AND / "then" (steps done one after another) → multiply.</div></details>
+  <details class="recall"><summary>Why is C(4,2) = 6 and not 12?</summary><div>4 × 3 = 12 counts ordered picks. Each team appears twice (AB and BA), so divide by 2! → 6.</div></details>
+  <details class="recall"><summary>State Pascal's rule and explain it in one sentence.</summary><div>C(n, r) = C(n−1, r−1) + C(n−1, r): the last item is either in the chosen group (choose r−1 from the rest) or not (choose r from the rest).</div></details>
+  <details class="recall"><summary>Number of paths from (0,0) to (a,b) with only down/right moves?</summary><div>C(a + b, a): the path is a word of a+b moves; choose which a of them are "down".</div></details>
+  <details class="recall"><summary>5 identical candies, 3 kids, each kid may get 0. How many ways? With each kid ≥ 1?</summary><div>C(5+3−1, 3−1) = C(7,2) = 21. With each ≥ 1: C(5−1, 3−1) = C(4,2) = 6.</div></details>
+  <details class="recall"><summary>In how many subarrays does a[i] appear? In how many subsets?</summary><div>(i+1)(n−i) subarrays (0-indexed). 2<sup>n−1</sup> subsets.</div></details>
+  <details class="recall"><summary>Count of numbers ≤ N divisible by a or b?</summary><div>N/a + N/b − N/lcm(a, b).</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <div class="quiz" id="m2-q1">
+      <p class="q">A tea stall sells 3 kinds of tea and 4 kinds of snacks. A "combo" is one tea and one snack. How many combos?</p>
+      <div class="opts">
+        <button class="opt" data-ok>12</button>
+        <button class="opt">7</button>
+        <button class="opt">24</button>
+        <button class="opt">35</button>
+      </div>
+      <p class="why" hidden>One tea AND one snack → multiply: 3 × 4 = 12. 7 would be "a tea OR a snack".</p>
+    </div>
+    <div class="quiz" id="m2-q2">
+      <p class="q">How many distinct words can be made from the letters of "BANANA"?</p>
+      <div class="opts">
+        <button class="opt" data-ok>60</button>
+        <button class="opt">720</button>
+        <button class="opt">120</button>
+        <button class="opt">20</button>
+      </div>
+      <p class="why" hidden>6! / (3! · 2! · 1!) = 720 / 12 = 60. 720 forgets that equal letters can swap without making a new word.</p>
+    </div>
+    <div class="quiz" id="m2-q3">
+      <p class="q">6 people each shake hands once with every other person. How many handshakes?</p>
+      <div class="opts">
+        <button class="opt" data-ok>15</button>
+        <button class="opt">30</button>
+        <button class="opt">36</button>
+        <button class="opt">12</button>
+      </div>
+      <p class="why" hidden>A handshake is an unordered pair: C(6, 2) = 6·5/2 = 15. 30 counts A–B and B–A separately.</p>
+    </div>
+    <div class="quiz" id="m2-q4">
+      <p class="q">Share 5 identical chocolates among 3 children (a child may get none). Number of ways?</p>
+      <div class="opts">
+        <button class="opt" data-ok>21</button>
+        <button class="opt">243</button>
+        <button class="opt">6</button>
+        <button class="opt">10</button>
+      </div>
+      <p class="why" hidden>Stars and bars: C(5+3−1, 3−1) = C(7,2) = 21. 243 = 3<sup>5</sup> would be for 5 <em>different</em> chocolates. 6 is the "each child ≥ 1" answer.</p>
+    </div>
+    <div class="quiz" id="m2-q5">
+      <p class="q">How many numbers in [1, 100] are divisible by 2 or 3?</p>
+      <div class="opts">
+        <button class="opt" data-ok>67</button>
+        <button class="opt">83</button>
+        <button class="opt">50</button>
+        <button class="opt">66</button>
+      </div>
+      <p class="why" hidden>100/2 + 100/3 − 100/6 = 50 + 33 − 16 = 67. 83 forgets to remove the numbers counted twice.</p>
+    </div>
+    <div class="quiz" id="m2-q6">
+      <p class="q">What is the sum of all subarray sums of <code>[2, 4]</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>12</button>
+        <button class="opt">6</button>
+        <button class="opt">8</button>
+        <button class="opt">16</button>
+      </div>
+      <p class="why" hidden>Subarrays: [2], [4], [2,4] → 2 + 4 + 6 = 12. By contribution: 2·(1·2) + 4·(2·1) = 4 + 8 = 12.</p>
+    </div>
+    <div class="quiz" id="m2-q7">
+      <p class="q">From (0,0) to (2,3), moving only down or right. How many paths?</p>
+      <div class="opts">
+        <button class="opt" data-ok>10</button>
+        <button class="opt">6</button>
+        <button class="opt">20</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>2 downs and 3 rights in some order: C(5, 2) = 10.</p>
+    </div>
+    <div class="quiz" id="m2-q8">
+      <p class="q">What is the sum of the sums of all subsets of {1, 2, 3} (the empty subset has sum 0)?</p>
+      <div class="opts">
+        <button class="opt" data-ok>24</button>
+        <button class="opt">48</button>
+        <button class="opt">18</button>
+        <button class="opt">12</button>
+      </div>
+      <p class="why" hidden>Each element is in 2<sup>n−1</sup> = 4 subsets, so the total is (1+2+3) × 4 = 24.</p>
+    </div>
+    <div class="quiz" id="m2-q9">
+      <p class="q">A menu has 3 starters, 4 mains and 2 desserts. You take at most one item per course and must order at least one item. How many different orders?</p>
+      <div class="opts">
+        <button class="opt" data-ok>59</button>
+        <button class="opt">24</button>
+        <button class="opt">60</button>
+        <button class="opt">9</button>
+      </div>
+      <p class="why" hidden>Each course: skip or pick one → (1+3)(1+4)(1+2) = 60. Remove the empty order: 59.</p>
+    </div>
+    <div class="quiz" id="m2-q10">
+      <p class="q">You need C(n, r) mod 10<sup>9</sup>+7 for n ≤ 2000, but the modulus in a follow-up is 10<sup>6</sup> (not prime). Which method works for both?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Pascal table: C[i][j] = C[i−1][j−1] + C[i−1][j]</button>
+        <button class="opt">fact[n] / (fact[r] · fact[n−r]) with long division</button>
+        <button class="opt">fact[n] · inverse(fact[r]) · inverse(fact[n−r]) by Fermat</button>
+        <button class="opt">Multiply n · (n−1) · … and divide by r! at the end</button>
+      </div>
+      <p class="why" hidden>Pascal uses only addition, so it works for any modulus. Fermat inverses need a prime modulus; plain division after taking mod gives wrong answers.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>
+
+<section class="module" id="m3" data-nav="3 · Modular &amp; Fermat">
+  <div class="kicker">Module 3 · covers Fermat Theorem, LAB 2</div>
+  <h2>Modular Arithmetic, Fermat &amp; Maths Tools</h2>
+  <p class="from">Almost every counting answer must be printed "mod 10<sup>9</sup>+7". These tools let you add, multiply, power and even divide without overflow.</p>
+  <div class="meta"><span>Study time <b>45 min</b></span><span>Templates <b>3</b></span><span>Exam weight <b>high</b></span></div>
+
+  <div class="big">Taking "mod M" means keeping only the remainder after dividing by M, like a clock that wraps around after M. You may take the remainder <b>after every +, − and ×</b> and the final answer stays correct. Division is the exception: to divide by b you multiply by its <b>modular inverse</b>, which Fermat's little theorem gives as b<sup>p−2</sup> when p is prime. Fast power computes that in about 30 steps.</div>
+
+  <h3 id="m3-why" data-nav="Why mod 1e9+7">Why answers are taken mod 10<sup>9</sup>+7</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>type</th><th>largest value</th><th>roughly</th></tr></thead>
+    <tbody>
+      <tr><td><code>int</code></td><td>2 147 483 647</td><td>2.1 × 10<sup>9</sup></td></tr>
+      <tr><td><code>long</code></td><td>9 223 372 036 854 775 807</td><td>9.2 × 10<sup>18</sup></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Counting answers like 2<sup>1000</sup> or 1000! have hundreds of digits. The question asks for the remainder instead.</li>
+    <li>10<sup>9</sup>+7 is <b>prime</b> (needed for Fermat) and less than 2<sup>30</sup>. Two remainders are each &lt; 10<sup>9</sup>+7, so their product is &lt; about 10<sup>18</sup>: it fits in a <code>long</code>. That is why you store remainders in <code>long</code> and take <code>% MOD</code> after every multiplication.</li>
+    <li>Overflow does not crash. It silently wraps: <code>int x = 100000; int y = x * x;</code> gives <code>1410065408</code>, not 10<sup>10</sup>. Write <code>(long) x * x</code> instead.</li>
+  </ul>
+
+  <h3 id="m3-rules" data-nav="The mod rules">The mod rules (and why ÷ is not allowed)</h3>
+  <div class="concept"><h4>Allowed</h4><ul>
+    <li><b>Add:</b> (a + b) % M = ((a % M) + (b % M)) % M. Example M = 7: (10 + 12) % 7 = 1, and (3 + 5) % 7 = 1. ✓</li>
+    <li><b>Multiply:</b> (a × b) % M = ((a % M) × (b % M)) % M. (10 × 12) % 7 = 1, and (3 × 5) % 7 = 15 % 7 = 1. ✓</li>
+    <li><b>Subtract:</b> (a − b) % M = ((a % M) − (b % M) + M) % M. In Java <code>(2 - 5) % 7</code> is <code>-3</code>, not 4. Adding M first fixes it: (−3 + 7) % 7 = 4.</li>
+  </ul></div>
+  <div class="concept"><h4>Not allowed: division</h4><ul>
+    <li>(12 / 4) % 5 = 3. But (12 % 5) / (4 % 5) = 2 / 4 = 0 in integer division. Wrong.</li>
+    <li>Fix: a / b (mod p) = a × b<sup>−1</sup> (mod p), where b<sup>−1</sup> is the number that gives b × b<sup>−1</sup> % p = 1. Mod 5: 4 × 4 = 16 = 1 (mod 5), so 4<sup>−1</sup> = 4, and 12 × 4 = 48 → 48 % 5 = 3. ✓</li>
+  </ul></div>
+
+  <h3 id="m3-pow" data-nav="Fast power">Fast power (binary exponentiation)</h3>
+  <p>Computing 3<sup>1000000000</sup> by multiplying one at a time takes 10<sup>9</sup> steps. Fast power uses the bits of the exponent. 13 in binary is 1101, so 3<sup>13</sup> = 3<sup>8</sup> · 3<sup>4</sup> · 3<sup>1</sup>. Keep squaring the base (3, 3<sup>2</sup>, 3<sup>4</sup>, 3<sup>8</sup>, …) and multiply it into the result whenever the current bit is 1. About log<sub>2</sub> b steps: 60 at most for a <code>long</code> exponent.</p>
+  <p>Dry run: 3<sup>13</sup> mod 7 (start with result = 1, a = 3, b = 13).</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>b</th><th>last bit of b</th><th>a (= 3<sup>1</sup>, 3<sup>2</sup>, 3<sup>4</sup>, 3<sup>8</sup> mod 7)</th><th>result after this step</th></tr></thead>
+    <tbody>
+      <tr><td>13 (1101)</td><td>1 → multiply</td><td>3</td><td>1 × 3 = 3</td></tr>
+      <tr><td>6 (110)</td><td>0 → skip</td><td>9 % 7 = 2</td><td>3</td></tr>
+      <tr><td>3 (11)</td><td>1 → multiply</td><td>4 % 7 = 4</td><td>3 × 4 = 12 % 7 = 5</td></tr>
+      <tr><td>1 (1)</td><td>1 → multiply</td><td>16 % 7 = 2</td><td>5 × 2 = 10 % 7 = <b>3</b></td></tr>
+      <tr><td>0</td><td colspan="3">stop. 3<sup>13</sup> mod 7 = 3</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tpl"><h4>Fast power a<sup>b</sup> % M</h4>
+    <p>Use for any big power, for modular inverses (b = p − 2) and for 2<sup>n</sup> counts. O(log b) time, O(1) space.</p>
+<pre class="code"><code>static long power(long a, long b, long M) {
+    long result = 1 % M;
+    a %= M;
+    if (a &lt; 0) a += M;
+    while (b &gt; 0) {
+        if ((b &amp; 1) == 1) result = result * a % M;         // this bit is 1: multiply it in
+        a = a * a % M;                                     // a, a^2, a^4, a^8, ...
+        b &gt;&gt;= 1;                                           // move to the next bit
+    }
+    return result;
+}</code></pre>
+    <p>How to adapt it: nothing to change; just call it. <code>a % M</code> first keeps <code>a * a</code> below 10<sup>18</sup>. M must be below about 3 × 10<sup>9</sup> so that <code>a * a</code> fits in <code>long</code>. Avoid <code>Math.pow</code>: it returns a <code>double</code> and loses digits.</p>
+  </div>
+
+  <h3 id="m3-fermat" data-nav="Fermat &amp; inverse">Fermat's little theorem and the modular inverse</h3>
+  <p><b>The theorem in plain words:</b> if p is a prime and a is not a multiple of p, then a<sup>p−1</sup> leaves remainder 1 when divided by p.</p>
+  <p>Check with a = 3, p = 7: 3<sup>6</sup> = 729 = 7 × 104 + 1. Remainder 1. ✓</p>
+  <p><b>Why it gives an inverse:</b> a<sup>p−1</sup> = a × a<sup>p−2</sup>, and that is 1 (mod p). So a<sup>p−2</sup> is exactly the number that "undoes" a. With a = 3, p = 7: 3<sup>5</sup> = 243, 243 % 7 = 5, and 3 × 5 = 15 = 2·7 + 1. ✓ So 3<sup>−1</sup> = 5 (mod 7).</p>
+<pre class="code"><code>// inverse of a mod p, when p is prime and a % p != 0 (Fermat)
+static long modInverse(long a, long p) {
+    return power(a, p - 2, p);
+}
+// (x / y) mod p  =  x % p * modInverse(y, p) % p</code></pre>
+  <div class="concept"><h4>Fraction answers ("print P · Q<sup>−1</sup> mod 10<sup>9</sup>+7")</h4><ul>
+    <li>Expected values and probabilities are fractions. The question asks for P × Q<sup>−1</sup> mod p. Compute P and Q mod p, then multiply P by <code>modInverse(Q)</code>.</li>
+    <li>1/2 mod 10<sup>9</sup>+7 = 500000004, because 2 × 500000004 = 1000000008 = (10<sup>9</sup>+7) + 1.</li>
+    <li>The expected value of a dice roll is 7/2 → 7 × 500000004 % (10<sup>9</sup>+7) = 500000007.</li>
+  </ul></div>
+  <div class="concept"><h4>Huge exponents: reduce mod (p − 1)</h4><ul>
+    <li>Since a<sup>p−1</sup> = 1 (mod p), every block of p−1 in the exponent does nothing. So a<sup>e</sup> mod p = a<sup>e mod (p−1)</sup> mod p. Example: 2<sup>100</sup> mod 13: 100 mod 12 = 4, so it equals 2<sup>4</sup> = 16 → <b>3</b>.</li>
+    <li>Use it when the exponent itself is huge, e.g. a<sup>(b<sup>c</sup>)</sup> or a<sup>(b!)</sup>: compute the exponent mod (p − 1) (not mod p!). You saw this in class as "A^(B!) mod p".</li>
+    <li><b>Trap:</b> only valid when a % p ≠ 0. If a is a multiple of p, the answer is 0 (for exponent ≥ 1), but the reduced exponent might be 0, giving a<sup>0</sup> = 1. Check <code>a % p == 0</code> first.</li>
+  </ul></div>
+
+  <h3 id="m3-ncr" data-nav="nCr mod prime">nCr mod a prime, for big n and many queries</h3>
+  <p>C(n, r) = n! / (r! (n−r)!). Under a prime modulus, "divide by r!" becomes "multiply by the inverse of r!". Precompute <code>fact[i]</code> and <code>invFact[i]</code> (the inverse of i!) once; then each C(n, r) is two multiplications.</p>
+  <p>Computing each <code>invFact[i]</code> with its own fast power is O(n log p). The faster trick: compute only <code>invFact[N]</code> with Fermat, then walk backwards using 1/(i−1)! = i × 1/i!.</p>
+<pre class="diagram">fact:     0!=1  1!=1  2!=2  3!=6  4!=24  5!=120  ...
+invFact[N] = power(fact[N], p-2)          (one Fermat call)
+invFact[i-1] = invFact[i] * i             because  1/(i-1)!  =  i / i!</pre>
+
+  <div class="tpl"><h4>nCr % prime with fact[] and invFact[]</h4>
+    <p>Use when the modulus is a prime p (like 10<sup>9</sup>+7), n up to ~10<sup>6</sup>, many queries. O(N) precompute, O(1) per query. You saw this in class as "nCr % p".</p>
+<pre class="code"><code>static final long MOD = 1_000_000_007L;
+static long[] fact, invFact;
+
+static void precompute(int N) {
+    fact = new long[N + 1];
+    invFact = new long[N + 1];
+    fact[0] = 1;
+    for (int i = 1; i &lt;= N; i++) fact[i] = fact[i - 1] * i % MOD;
+    invFact[N] = power(fact[N], MOD - 2, MOD);             // one Fermat call
+    for (int i = N; i &gt;= 1; i--) invFact[i - 1] = invFact[i] * i % MOD;   // walk backwards
+}
+
+static long nCr(int n, int r) {
+    if (r &lt; 0 || r &gt; n) return 0;
+    return fact[n] * invFact[r] % MOD * invFact[n - r] % MOD;
+}</code></pre>
+    <p>How to adapt it: call <code>precompute</code> once with the largest n of all queries (not once per query). nPr = <code>fact[n] * invFact[n-r] % MOD</code>. Arrangements with repeats = <code>fact[n]</code> × <code>invFact</code> of every count. Note the <code>% MOD</code> between the two multiplications; without it the product overflows.</p>
+  </div>
+  <div class="concept"><h4>When Fermat FAILS</h4><ul>
+    <li><b>Modulus is not prime</b> (e.g. 10<sup>6</sup>, or any M given in the input): inverses may not exist. Use the Pascal table from module 2 (n ≤ a few thousand).</li>
+    <li><b>n ≥ p</b> (e.g. p = 13, n = 20): fact[n] contains the factor p, so it is 0 mod p and everything breaks. A method called <b>Lucas's theorem</b> handles this; you only need to know it exists. With p = 10<sup>9</sup>+7 and n ≤ 10<sup>6</sup> this never happens.</li>
+    <li><b>a % p == 0</b>: a has no inverse (you would be dividing by 0).</li>
+  </ul></div>
+
+  <h3 id="m3-tools" data-nav="gcd, divisors, sieve">gcd, lcm, divisors, sieve, trailing zeros</h3>
+  <p><b>gcd by Euclid:</b> gcd(a, b) = gcd(b, a % b), stop when b = 0. gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) = <b>6</b>. O(log) steps.</p>
+  <p><b>lcm:</b> lcm(a, b) = a × b / gcd(a, b). Write it as <code>a / gcd(a, b) * b</code>: divide first so the middle value stays small. lcm(4, 6) = 4 / 2 × 6 = 12.</p>
+  <p><b>Divisors in O(√n):</b> divisors come in pairs (i, n/i) with i ≤ √n. For 36: (1,36) (2,18) (3,12) (4,9) (6,6). Loop i while i·i ≤ n; when i = n/i, add it only once.</p>
+  <p><b>Sieve of Eratosthenes:</b> to find all primes up to n, start with every number marked prime, and for each prime i cross out i·i, i·i+i, …. O(n log log n), fine for n = 10<sup>7</sup>.</p>
+  <p><b>Trailing zeros of n!:</b> each zero needs a factor 10 = 2 × 5, and there are always more 2s than 5s, so count the 5s: n/5 + n/25 + n/125 + …. For 100!: 20 + 4 = <b>24</b>.</p>
+<pre class="code"><code>static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }
+static long lcm(long a, long b) { return a / gcd(a, b) * b; }   // divide first, then multiply
+
+static List&lt;Long&gt; divisors(long n) {
+    List&lt;Long&gt; small = new ArrayList&lt;&gt;(), big = new ArrayList&lt;&gt;();
+    for (long i = 1; i * i &lt;= n; i++) {
+        if (n % i == 0) {
+            small.add(i);
+            if (i != n / i) big.add(n / i);                // the partner divisor
+        }
+    }
+    Collections.reverse(big);
+    small.addAll(big);
+    return small;                                          // sorted
+}
+
+static boolean[] sieve(int n) {
+    boolean[] isPrime = new boolean[n + 1];
+    Arrays.fill(isPrime, true);
+    isPrime[0] = false;
+    if (n &gt;= 1) isPrime[1] = false;
+    for (int i = 2; (long) i * i &lt;= n; i++) {
+        if (!isPrime[i]) continue;
+        for (int j = i * i; j &lt;= n; j += i) isPrime[j] = false;   // cross out multiples
+    }
+    return isPrime;
+}
+
+static long trailingZeros(long n) {
+    long count = 0;
+    while (n &gt; 0) {
+        n /= 5;
+        count += n;
+    }
+    return count;
+}</code></pre>
+
+  <h3 id="m3-base" data-nav="Base conversion">Base conversion and the Excel trick</h3>
+  <p><b>Number → base k:</b> the last digit is n % k; drop it with n / k; repeat; read the digits backwards. 100 in base 7: 100 % 7 = 2 (n = 14), 14 % 7 = 0 (n = 2), 2 % 7 = 2 (n = 0) → "202". Check: 2·49 + 0·7 + 2 = 100. ✓</p>
+  <p><b>Base k → number:</b> go left to right, n = n × k + digit. "202" in base 7: 0·7+2 = 2, 2·7+0 = 14, 14·7+2 = 100.</p>
+<pre class="code"><code>static String toBase(long n, int k) {
+    if (n == 0) return "0";
+    StringBuilder sb = new StringBuilder();
+    while (n &gt; 0) {
+        sb.append(n % k);                                  // last digit
+        n /= k;                                            // drop it
+    }
+    return sb.reverse().toString();
+}
+
+static long fromBase(String digits, int k) {
+    long n = 0;
+    for (char ch : digits.toCharArray()) n = n * k + (ch - '0');
+    return n;
+}</code></pre>
+  <p><b>The 1-indexed (Excel) trick.</b> Excel columns A..Z, AA, AB, … are "base 26 with no zero digit": A = 1, Z = 26. Normal base conversion expects digits 0..25, so do <code>n--</code> <b>before</b> each <code>% 26</code>. Any "n-th string over an alphabet, shortest first" (worked example 5) is the same trick. You saw this in class as "Excel Column Title".</p>
+
+  <h3 id="m3-bs" data-nav="Binary search on answer">Binary search on the answer</h3>
+  <p>Sometimes you cannot compute "the K-th number with property X" directly, but you <b>can count</b> how many such numbers are ≤ x. That count only grows as x grows (it is <b>monotonic</b>). So binary search for the <b>smallest x with count(x) ≥ K</b>; that x is the K-th number.</p>
+  <p>Example: the 7th number divisible by 4 or 6. count(x) = x/4 + x/6 − x/12 (inclusion–exclusion). The list is 4, 6, 8, 12, 16, 18, <b>20</b>.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>lo</th><th>hi</th><th>mid</th><th>count(mid)</th><th>decision</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>28</td><td>14</td><td>3 + 2 − 1 = 4</td><td>4 &lt; 7 → lo = 15</td></tr>
+      <tr><td>15</td><td>28</td><td>21</td><td>5 + 3 − 1 = 7</td><td>≥ 7 → hi = 21</td></tr>
+      <tr><td>15</td><td>21</td><td>18</td><td>4 + 3 − 1 = 6</td><td>6 &lt; 7 → lo = 19</td></tr>
+      <tr><td>19</td><td>21</td><td>20</td><td>5 + 3 − 1 = 7</td><td>≥ 7 → hi = 20</td></tr>
+      <tr><td>19</td><td>20</td><td>19</td><td>4 + 3 − 1 = 6</td><td>6 &lt; 7 → lo = 20</td></tr>
+      <tr><td colspan="5">lo == hi == <b>20</b> → answer</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tpl"><h4>Binary search on the answer (smallest x with count(x) ≥ K)</h4>
+    <p>Use for "K-th smallest number that…", "minimum time / capacity so that…", whenever a yes/no check gets easier as x grows. O(log(range) × cost of count).</p>
+<pre class="code"><code>// time of the K-th blink of lamps blinking every A and every B seconds
+static long kthBlink(long A, long B, long K) {
+    long L = lcm(A, B);
+    long lo = 1, hi = K * Math.min(A, B);                  // the K-th multiple of the smaller one is enough
+    while (lo &lt; hi) {
+        long mid = lo + (hi - lo) / 2;
+        long count = mid / A + mid / B - mid / L;          // blinks in [1, mid]
+        if (count &gt;= K) hi = mid;                          // mid works, try smaller
+        else lo = mid + 1;                                 // too few blinks, go right
+    }
+    return lo;
+}</code></pre>
+    <p>How to adapt it: (1) write <code>count(x)</code> for the new question; (2) choose <code>hi</code> so that it surely works; (3) keep the loop exactly as is. <code>lo + (hi - lo) / 2</code> avoids overflow. If the question wants the answer mod 10<sup>9</sup>+7, take the mod only at the very end, never inside the search.</p>
+  </div>
+
+  <div class="spot"><ul>
+    <li>"Return the answer modulo 10<sup>9</sup>+7" → <code>long</code> everywhere, <code>% MOD</code> after every × and +, +MOD after −.</li>
+    <li>"a<sup>b</sup>" with b up to 10<sup>18</sup> → fast power. Exponent is itself huge (b<sup>c</sup>, b!) → reduce it mod (p − 1).</li>
+    <li>"Print P · Q<sup>−1</sup> mod p", "expected value", "probability", any division under mod → modular inverse with Fermat.</li>
+    <li>"nCr for many queries", n up to 10<sup>6</sup>, prime modulus → fact[] + invFact[]. Modulus not prime → Pascal.</li>
+    <li>"K-th smallest number that is …" and counting "how many ≤ x" is easy → binary search on the answer.</li>
+    <li>"Column title", "n-th string made of these letters" → base conversion with <code>n--</code>.</li>
+  </ul></div>
+
+  <div class="trap"><ul>
+    <li><code>int * int</code> overflows before you assign to <code>long</code>: <code>long x = a * b;</code> is still wrong. Write <code>(long) a * b</code>.</li>
+    <li><code>fact[n] * invFact[r] * invFact[n-r] % MOD</code> overflows. Take <code>% MOD</code> after <b>each</b> multiplication.</li>
+    <li>Negative results from <code>%</code> in Java after subtraction: always add MOD.</li>
+    <li>Reducing an exponent mod p instead of mod (p − 1). And forgetting the a % p == 0 case.</li>
+    <li>Fermat inverse with a non-prime modulus gives a wrong number silently.</li>
+    <li>Recursive gcd is fine (depth ≈ 90 at most), but a recursive fast power is unnecessary; the loop is safer.</li>
+    <li><code>Math.pow(a, b) % M</code> uses doubles and is wrong for big values.</li>
+  </ul></div>
+
+  <div class="tip">Two numbers worth memorising: <b>MOD = 1_000_000_007L</b> (write the <code>L</code>), and <b>inverse of 2 = 500000004</b>. If your fraction answer comes out as 500000004, it means "one half". When unsure about a mod formula, test it on a small case with a tiny prime like 7, where you can check by hand.</div>
+
+  <h3 id="m3-examples" data-nav="Worked examples">Worked examples</h3>
+
+  <article class="ex" id="m3-ex1">
+    <header><h3>Worked example: Probability that both cards are red</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A deck has R red and B black cards (R, B ≤ 10<sup>5</sup>, R + B ≥ 2). You draw 2 cards at random. The probability that both are red is P/Q. Return P · Q<sup>−1</sup> mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: R = 3, B = 1
+Output: 500000004    (C(3,2)/C(4,2) = 3/6 = 1/2)</div>
+    <ol class="think">
+      <li><b>Ask:</b> probability = (ways to pick 2 red) / (ways to pick any 2) = C(R, 2) / C(R+B, 2).</li>
+      <li><b>Brute force:</b> a <code>double</code> like 0.5 is not accepted; the judge wants the modular form.</li>
+      <li><b>Key observation:</b> "/" under mod = multiply by the Fermat inverse of the bottom.</li>
+      <li><b>Template:</b> C(x, 2) = x(x−1)/2 is computed exactly as a <code>long</code> first (that /2 is real division of a real number, which is fine), then P × modInverse(Q).</li>
+      <li><b>Edge cases:</b> R &lt; 2 → P = 0 → answer 0. B = 0 → 1. No need to reduce the fraction first; the modular answer is the same.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log MOD) time</span></summary>
+<pre class="code"><code>static long bothRedProbability(int red, int black) {
+    long P = (long) red * (red - 1) / 2 % MOD;             // C(red, 2)
+    long total = red + black;
+    long Q = total * (total - 1) / 2 % MOD;                // C(red+black, 2)
+    return P * modInverse(Q, MOD) % MOD;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m3-ex2">
+    <header><h3>Worked example: Many queries on binary strings</h3><span class="tag med">medium</span></header>
+    <p class="stmt">You get Q ≤ 10<sup>5</sup> queries (n, k) with n ≤ 10<sup>6</sup>. For each, return the number of binary strings of length n with exactly k ones, mod 10<sup>9</sup>+7.</p>
+    <div class="io">Input: queries = [(4, 2), (5, 0), (3, 4)]
+Output: [6, 1, 0]</div>
+    <ol class="think">
+      <li><b>Ask:</b> a string with k ones = choosing which k of the n positions hold a 1 → C(n, k). The disguise is "binary strings" instead of "choose".</li>
+      <li><b>Brute force:</b> Pascal table needs n² = 10<sup>12</sup> cells. Computing each answer from scratch is O(n) per query → 10<sup>11</sup>.</li>
+      <li><b>Key observation:</b> prime modulus and big n → precompute fact and invFact once up to the max n; each query is O(1).</li>
+      <li><b>Template:</b> nCr % prime, unchanged.</li>
+      <li><b>Edge cases:</b> k &gt; n → 0 (handled in <code>nCr</code>); k = 0 → 1; precompute only <b>once</b>, outside the query loop.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(maxN + Q) time</span></summary>
+<pre class="code"><code>static long[] binaryStringQueries(int[][] queries) {
+    int maxN = 0;
+    for (int[] q : queries) maxN = Math.max(maxN, q[0]);
+    precompute(maxN);                                      // once, O(maxN)
+    long[] ans = new long[queries.length];
+    for (int i = 0; i &lt; queries.length; i++) ans[i] = nCr(queries[i][0], queries[i][1]);   // O(1) each
+    return ans;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m3-ex3">
+    <header><h3>Worked example: The K-th blink of two lamps</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Lamp 1 blinks at times A, 2A, 3A, …; lamp 2 at B, 2B, 3B, …. If both blink at the same moment, you see one blink. At what time do you see the K-th blink? (A, B ≤ 4 × 10<sup>4</sup>, K ≤ 10<sup>9</sup>.)</p>
+    <div class="io">Input: A = 4, B = 6, K = 7
+Output: 20           (blinks at 4, 6, 8, 12, 16, 18, 20)</div>
+    <ol class="think">
+      <li><b>Ask:</b> the K-th smallest number divisible by A or B. (Same as the class problem "Ath magical number", in new clothes.)</li>
+      <li><b>Brute force:</b> walk time 1, 2, 3 … and count blinks: up to 4 × 10<sup>13</sup> steps.</li>
+      <li><b>Key observation:</b> "blinks up to time x" = x/A + x/B − x/lcm(A, B), and it never decreases as x grows → binary search for the smallest x with count ≥ K.</li>
+      <li><b>Template:</b> binary search on the answer, with the inclusion–exclusion count from module 2. hi = K · min(A, B) surely has ≥ K blinks.</li>
+      <li><b>Edge cases:</b> A = B (lcm = A, still correct); hi up to 4 × 10<sup>13</sup> needs <code>long</code>; if asked "mod 10<sup>9</sup>+7", apply it only to the final answer.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log(K·min(A,B))) time</span></summary>
+<pre class="code"><code>static long kthBlink(long A, long B, long K) {
+    long L = lcm(A, B);
+    long lo = 1, hi = K * Math.min(A, B);                  // the K-th multiple of the smaller one is enough
+    while (lo &lt; hi) {
+        long mid = lo + (hi - lo) / 2;
+        long count = mid / A + mid / B - mid / L;          // blinks in [1, mid]
+        if (count &gt;= K) hi = mid;                          // mid works, try smaller
+        else lo = mid + 1;                                 // too few blinks, go right
+    }
+    return lo;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m3-ex4">
+    <header><h3>Worked example: Total bacteria over n days (geometric series)</h3><span class="tag med">medium</span></header>
+    <p class="stmt">On day 0 one bacterium is born; each day, r times as many are born as the day before. Return the total born over days 0..n−1, i.e. 1 + r + r<sup>2</sup> + … + r<sup>n−1</sup>, mod 10<sup>9</sup>+7 (r, n ≤ 10<sup>18</sup>).</p>
+    <div class="io">Input: r = 2, n = 4
+Output: 15           (1 + 2 + 4 + 8)</div>
+    <ol class="think">
+      <li><b>Ask:</b> a geometric series. The school formula is (r<sup>n</sup> − 1) / (r − 1).</li>
+      <li><b>Brute force:</b> add n terms: O(n), too slow for n = 10<sup>18</sup>.</li>
+      <li><b>Key observation:</b> r<sup>n</sup> by fast power; "/ (r − 1)" becomes "× inverse of (r − 1)".</li>
+      <li><b>Template:</b> fast power + Fermat inverse, with the subtraction fix for r<sup>n</sup> − 1.</li>
+      <li><b>Edge cases:</b> r % p == 1 → r − 1 is 0 mod p, no inverse; but then every term is 1, so the sum is n % p. n = 0 → 0.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log n) time</span></summary>
+<pre class="code"><code>static long geometricSum(long r, long n) {
+    r %= MOD;
+    if (r &lt; 0) r += MOD;
+    if (r == 1) return n % MOD;                            // every term is 1; formula would divide by 0
+    long top = (power(r, n, MOD) - 1 + MOD) % MOD;         // r^n - 1
+    long bottom = (r - 1 + MOD) % MOD;                     // r - 1
+    return top * modInverse(bottom, MOD) % MOD;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m3-ex5">
+    <header><h3>Worked example: The n-th lucky number</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Lucky numbers use only the digits 4 and 7, listed shortest first, then in increasing order: 4, 7, 44, 47, 74, 77, 444, …. Return the n-th one (1-indexed) as a string, n ≤ 10<sup>18</sup>.</p>
+    <div class="io">Input: n = 3       Output: "44"
+Input: n = 7       Output: "444"</div>
+    <ol class="think">
+      <li><b>Ask:</b> the n-th string over a 2-letter alphabet {4, 7}, shortest first. Exactly like Excel columns, but with 2 "letters" instead of 26.</li>
+      <li><b>Brute force:</b> generate them in order with a queue: O(n), too slow for n = 10<sup>18</sup>.</li>
+      <li><b>Key observation:</b> it is base 2 with digits "4" and "7" and <b>no zero</b> (1-indexed). So do <code>n--</code> before each <code>% 2</code>.</li>
+      <li><b>Template:</b> base conversion with the Excel trick. Dry run n = 3: n-- → 2, 2 % 2 = 0 → '4', n = 1; n-- → 0, 0 % 2 = 0 → '4', n = 0. Reverse "44".</li>
+      <li><b>Edge cases:</b> forgetting <code>n--</code> gives wrong lengths; for 3 letters use % 3 and / 3.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log n) time</span></summary>
+<pre class="code"><code>static String nthLucky(long n) {
+    StringBuilder sb = new StringBuilder();
+    while (n &gt; 0) {
+        n--;                                               // shift to 0-indexed (the Excel trick)
+        sb.append(n % 2 == 0 ? '4' : '7');
+        n /= 2;
+    }
+    return sb.reverse().toString();
+}</code></pre></details>
+  </article>
+
+  <details class="recall"><summary>Which operations can you do "inside" mod, and how do you divide?</summary><div>+, − (then add M) and × are fine after every step. Division is not; multiply by the modular inverse instead: b<sup>−1</sup> = b<sup>p−2</sup> mod p when p is prime.</div></details>
+  <details class="recall"><summary>State Fermat's little theorem in plain words.</summary><div>If p is prime and a is not a multiple of p, then a<sup>p−1</sup> % p = 1. So a × a<sup>p−2</sup> = 1 and a<sup>p−2</sup> is the inverse of a.</div></details>
+  <details class="recall"><summary>Write the loop of fast power from memory.</summary><div><code>while (b &gt; 0) { if ((b &amp; 1) == 1) res = res * a % M; a = a * a % M; b &gt;&gt;= 1; }</code> with res starting at 1 and a reduced mod M first.</div></details>
+  <details class="recall"><summary>How do you fill invFact[] with only one Fermat call?</summary><div>invFact[N] = power(fact[N], p−2); then for i from N down to 1: invFact[i−1] = invFact[i] × i % p.</div></details>
+  <details class="recall"><summary>When can you NOT use the Fermat nCr template?</summary><div>When the modulus is not prime (use Pascal), or when n ≥ p (Lucas's theorem).</div></details>
+  <details class="recall"><summary>How do you find the K-th smallest number divisible by A or B?</summary><div>Binary search the smallest x with x/A + x/B − x/lcm(A,B) ≥ K, between 1 and K·min(A,B).</div></details>
+  <details class="recall"><summary>Why lcm = a / gcd(a, b) * b and not a * b / gcd(a, b)?</summary><div>a * b may overflow before the division. Dividing first keeps the numbers small; the result is the same because gcd divides a exactly.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <div class="quiz" id="m3-q1">
+      <p class="q">What is 3<sup>5</sup> mod 7?</p>
+      <div class="opts">
+        <button class="opt" data-ok>5</button>
+        <button class="opt">1</button>
+        <button class="opt">3</button>
+        <button class="opt">6</button>
+      </div>
+      <p class="why" hidden>3<sup>5</sup> = 243 = 7 × 34 + 5. Fast power gives the same: 5 = 101 in binary, so 3<sup>5</sup> = 3<sup>4</sup> · 3<sup>1</sup>; 3<sup>4</sup> = 81 → 4 (mod 7), and 4 × 3 = 12 → 5.</p>
+    </div>
+    <div class="quiz" id="m3-q2">
+      <p class="q">What is the modular inverse of 3 mod 7?</p>
+      <div class="opts">
+        <button class="opt" data-ok>5</button>
+        <button class="opt">2</button>
+        <button class="opt">4</button>
+        <button class="opt">3</button>
+      </div>
+      <p class="why" hidden>3 × 5 = 15 = 2·7 + 1. By Fermat it is 3<sup>7−2</sup> = 3<sup>5</sup> mod 7 = 5, the same number as the previous question.</p>
+    </div>
+    <div class="quiz" id="m3-q3">
+      <p class="q">What does this print?</p>
+<pre class="code"><code>int x = 100000;
+int y = x * x;
+System.out.println(y);</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>1410065408</button>
+        <button class="opt">10000000000</button>
+        <button class="opt">It throws an ArithmeticException</button>
+        <button class="opt">2147483647</button>
+      </div>
+      <p class="why" hidden>10<sup>10</sup> does not fit in an <code>int</code> (max ≈ 2.1 × 10<sup>9</sup>). Java does not throw; it silently wraps around to 1410065408. Use <code>(long) x * x</code>.</p>
+    </div>
+    <div class="quiz" id="m3-q4">
+      <p class="q">In Java, what is <code>(2 - 5) % 7</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>-3</button>
+        <button class="opt">4</button>
+        <button class="opt">3</button>
+        <button class="opt">0</button>
+      </div>
+      <p class="why" hidden>Java's <code>%</code> keeps the sign of the left side, so you get −3. The mathematical answer 4 needs <code>((2 - 5) % 7 + 7) % 7</code>.</p>
+    </div>
+    <div class="quiz" id="m3-q5">
+      <p class="q">What is 2<sup>100</sup> mod 13? (13 is prime.)</p>
+      <div class="opts">
+        <button class="opt" data-ok>3</button>
+        <button class="opt">1</button>
+        <button class="opt">9</button>
+        <button class="opt">12</button>
+      </div>
+      <p class="why" hidden>By Fermat 2<sup>12</sup> = 1 (mod 13), so reduce the exponent mod 12: 100 mod 12 = 4. 2<sup>4</sup> = 16 = 13 + 3.</p>
+    </div>
+    <div class="quiz" id="m3-q6">
+      <p class="q">Which of these is NOT safe to do directly under mod?</p>
+      <div class="opts">
+        <button class="opt" data-ok>(a / b) % M = ((a % M) / (b % M)) % M</button>
+        <button class="opt">(a + b) % M = ((a % M) + (b % M)) % M</button>
+        <button class="opt">(a · b) % M = ((a % M) · (b % M)) % M</button>
+        <button class="opt">(a − b) % M = ((a % M) − (b % M) + M) % M</button>
+      </div>
+      <p class="why" hidden>Division breaks: (12 / 4) % 5 = 3 but (12 % 5) / (4 % 5) = 2 / 4 = 0. Use the modular inverse instead.</p>
+    </div>
+    <div class="quiz" id="m3-q7">
+      <p class="q">You must answer 10<sup>5</sup> queries of C(n, r) mod 10<sup>9</sup>+7 with n ≤ 10<sup>6</sup>. Best approach?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Precompute fact[] and invFact[] once, O(1) per query</button>
+        <button class="opt">Build a Pascal table of size 10<sup>6</sup> × 10<sup>6</sup></button>
+        <button class="opt">Recompute n! and r! for each query, then divide</button>
+        <button class="opt">Recursion C(n, r) = C(n−1, r−1) + C(n−1, r) per query</button>
+      </div>
+      <p class="why" hidden>The prime modulus allows Fermat inverses. A 10<sup>6</sup> × 10<sup>6</sup> table needs 10<sup>12</sup> cells, and plain recursion is exponential.</p>
+    </div>
+    <div class="quiz" id="m3-q8">
+      <p class="q">What is the time complexity of fast power for a<sup>b</sup> mod M?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(log b)</button>
+        <button class="opt">O(b)</button>
+        <button class="opt">O(√b)</button>
+        <button class="opt">O(log M)</button>
+      </div>
+      <p class="why" hidden>Each loop step removes one bit of b, and b has about log<sub>2</sub> b bits.</p>
+    </div>
+    <div class="quiz" id="m3-q9">
+      <p class="q">How many trailing zeros does 100! have?</p>
+      <div class="opts">
+        <button class="opt" data-ok>24</button>
+        <button class="opt">20</button>
+        <button class="opt">25</button>
+        <button class="opt">11</button>
+      </div>
+      <p class="why" hidden>Count factors of 5: 100/5 = 20, 100/25 = 4, 100/125 = 0 → 24. 20 forgets that 25, 50, 75, 100 have two 5s each.</p>
+    </div>
+    <div class="quiz" id="m3-q10">
+      <p class="q">To find the K-th smallest number divisible by A or B, you binary search on x. What must the check be?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Smallest x with x/A + x/B − x/lcm(A,B) ≥ K</button>
+        <button class="opt">Smallest x with x/A + x/B ≥ K</button>
+        <button class="opt">Largest x with x/A + x/B − x/lcm(A,B) ≤ K</button>
+        <button class="opt">Smallest x with x/(A·B) ≥ K</button>
+      </div>
+      <p class="why" hidden>count(x) must not double-count common multiples (subtract x/lcm), and the K-th number is the first x where the count reaches K. The "largest x with count ≤ K" can land on a number that is not divisible by A or B.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>

@@ -1,0 +1,929 @@
+<section class="module" id="mock" data-nav="Practice|Mock test">
+  <div class="kicker">Mixed practice · do this after the modules, timed</div>
+  <h2>Mock test</h2>
+  <p class="from">The real exam will not tell you which topic a question is from. This test trains exactly that: read a story, name the template, then code.</p>
+  <div class="meta"><span>Part A <b>90 min · 12 problems</b></span><span>Part B <b>20 min · 20 MCQs</b></span><span>Review <b>30 min</b></span></div>
+
+  <div class="big">In the modules every question sat under its own heading, so you always knew the tool. Here the problems are <b>shuffled on purpose</b> (this is called interleaving). The hard part of a new exam question is not the code. It is the first 60 seconds: <i>"which of my seven templates is this?"</i> Practise that step out loud on every problem.</div>
+
+  <h3 id="mock-how" data-nav="How to take it">How to take it</h3>
+  <ol class="steps">
+    <li><b>Set a timer for 90 minutes</b> for Part A. Close the notes and the problem bank. Keep only a blank editor or paper.</li>
+    <li><b>Before writing any code, write one line:</b> <code>module + template + why</code>. Example: <i>"BST, floor walk, because it says largest value not more than B"</i>. If you cannot write this line in 2 minutes, open <b>Hint 1</b> only.</li>
+    <li><b>Easy ones first.</b> Each problem has a difficulty tag. Budget about 5 min for easy, 8 min for medium, 12 min for hard. Do not stay stuck for more than 10 minutes on one problem.</li>
+    <li><b>Stuck? Bank partial marks.</b> The exam gives marks per hidden test case. A correct slow solution passes the small tests. Write the brute force, then improve it if time is left.</li>
+    <li><b>Open hints in order</b> (1 → 2 → 3) and only after a real try. Each hint you open, note it down: those are the topics to revise tonight.</li>
+    <li><b>Then do Part B</b> (20 quick MCQs, about 1 minute each), then read <a href="#mock-after">After the mock</a>.</li>
+  </ol>
+  <div class="tip">Use the same habit in the real exam: read the constraints first. <code>n ≤ 20</code> means 2<sup>n</sup> backtracking is fine. <code>n ≤ 10<sup>5</sup></code> means you need O(n log n) or better. "mod 10<sup>9</sup>+7" means counting with factorials or fast power.</div>
+
+  <h3 id="mock-a" data-nav="Part A · 12 problems">Part A · coding (90 min)</h3>
+  <p>All tree problems use <code>class TreeNode { int val; TreeNode left, right; TreeNode(int x){ val = x; } }</code>. Every full solution and brute force below was compiled and checked against the other on hundreds of random inputs.</p>
+
+  <!-- ===================== A1 ===================== -->
+  <article class="ex" id="mock-p1">
+    <header><h3>A1 · Parking garage</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">A parking garage keeps the numbers of its free slots in a binary search tree (all numbers distinct). A driver holds a ticket with number <code>B</code> and may park only in a slot whose number is <b>not more than</b> <code>B</code>. The guard wants to give the highest such free slot. Return its number, or <code>-1</code> if no free slot is allowed.</p>
+    <p><b>Function:</b> <code>public int solve(TreeNode A, int B)</code></p>
+    <ul><li>1 ≤ number of nodes ≤ 10<sup>5</sup> (the tree may be very unbalanced)</li><li>1 ≤ node values, B ≤ 10<sup>9</sup></li></ul>
+    <pre class="diagram">        20
+       /  \
+     10    30
+    /  \     \
+   5   15    40</pre>
+    <div class="io">Input: tree above, B = 17     Output: 15
+Explanation: allowed slots are 5, 10, 15. The highest is 15.
+Input: tree above, B = 3      Output: -1   (every slot is bigger than 3)</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 4, BST. "Highest value not more than B" is the <b>floor</b> of B. Use the floor walk, not a full traversal.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>At a node with value ≤ B: it is a candidate, and a better (bigger) candidate can only be on its <b>right</b>. At a node with value &gt; B: everything on its right is even bigger, so only the <b>left</b> can help. You follow one root-to-leaf path: O(h).</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>ans = -1; cur = root; while cur != null: if cur.val == B return B; if cur.val &lt; B { ans = cur.val; cur = cur.right } else cur = cur.left; return ans</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n)</span></summary>
+      <p>Look at every node and keep the best allowed value. It ignores the BST property but is correct.</p>
+<pre class="code"><code>public int brute(TreeNode A, int B) {  // visit every node, keep the best allowed value
+    if (A == null) return -1;
+    int here = (A.val &lt;= B) ? A.val : -1;
+    return Math.max(here, Math.max(brute(A.left, B), brute(A.right, B)));
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(h) time · O(1) space</span></summary>
+<pre class="code"><code>public int solve(TreeNode A, int B) {
+    int ans = -1;                      // best slot found so far (-1 = none yet)
+    TreeNode cur = A;
+    while (cur != null) {
+        if (cur.val == B) return B;    // exact match: cannot do better
+        if (cur.val &lt; B) {             // allowed: remember it, then look for a bigger one
+            ans = cur.val;
+            cur = cur.right;
+        } else {                       // too big: only the left side can help
+            cur = cur.left;
+        }
+    }
+    return ans;
+}</code></pre>
+      <p>Each step throws away one whole subtree, so the walk is one path long. The answer is the <b>last candidate you saved</b>, not the node where the loop stops.</p>
+      <div class="trap"><ul><li>Returning <code>cur.val</code> of the last visited node instead of the saved <code>ans</code>.</li><li>Using <code>&lt;</code> where the question says "not more than" (equal is allowed). Read ≤ vs &lt; twice.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A2 ===================== -->
+  <article class="ex" id="mock-p2">
+    <header><h3>A2 · Festival bulbs</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">A street has <code>A</code> bulbs numbered 1 to A. Every bulb whose number is a multiple of <code>B</code> is painted red. Every bulb whose number is a multiple of <code>C</code> gets a small bell. How many bulbs are red, or have a bell, or both?</p>
+    <p><b>Function:</b> <code>public long solve(long A, int B, int C)</code></p>
+    <ul><li>1 ≤ A ≤ 10<sup>18</sup></li><li>1 ≤ B, C ≤ 10<sup>9</sup></li></ul>
+    <div class="io">Input: A = 20, B = 4, C = 6     Output: 7
+Explanation: multiples of 4: 4 8 12 16 20 (5 bulbs). Multiples of 6: 6 12 18 (3 bulbs).
+Bulb 12 is in both lists, so it was counted twice: 5 + 3 - 1 = 7.
+Input: A = 10^18, B = 10^9, C = 10^9     Output: 1000000000</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 2 (inclusion–exclusion: |X ∪ Y| = |X| + |Y| − |X ∩ Y|) together with Module 3 (gcd / lcm). A up to 10<sup>18</sup> means no loop: you need a formula.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>The count of multiples of k in 1..A is <code>A / k</code>. A number is a multiple of both B and C exactly when it is a multiple of <b>lcm(B, C)</b>, which is <i>not</i> always B·C. For 4 and 6 the lcm is 12, not 24.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>g = gcd(B, C); lcm = (long) B / g * C; return A/B + A/C - A/lcm;</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(A)</span></summary>
+      <p>Passes only the tests with small A, but those are still marks.</p>
+<pre class="code"><code>public long brute(long A, int B, int C) {   // O(A): fine only for small A
+    long count = 0;
+    for (long i = 1; i &lt;= A; i++) if (i % B == 0 || i % C == 0) count++;
+    return count;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(log min(B, C)) time</span></summary>
+<pre class="code"><code>public long solve(long A, int B, int C) {
+    long g = gcd(B, C);
+    long lcm = (long) B / g * C;       // divide first, multiply in long
+    return A / B + A / C - A / lcm;    // inclusion-exclusion
+}
+long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }</code></pre>
+      <p>Add the two groups, then subtract the overlap once because it was added twice. The overlap is the multiples of the lcm.</p>
+      <div class="trap"><ul><li>Using <code>B * C</code> as the overlap: on example 1 that gives 20/24 = 0 and the answer 8 (wrong).</li><li><code>B * C</code> in <code>int</code> overflows (10<sup>18</sup>). Cast to <code>long</code> before multiplying.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A3 ===================== -->
+  <article class="ex" id="mock-p3">
+    <header><h3>A3 · Price watcher</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">You are given the price of a stock on each day, <code>A[0..n-1]</code>. For every day <code>i</code>, a trader wants the <b>lowest earlier price that was strictly higher</b> than today's price (look only at days <code>0..i-1</code>). Output <code>-1</code> for a day where no such earlier price exists.</p>
+    <p><b>Function:</b> <code>public ArrayList&lt;Integer&gt; solve(ArrayList&lt;Integer&gt; A)</code></p>
+    <ul><li>1 ≤ n ≤ 10<sup>5</sup></li><li>1 ≤ A[i] ≤ 10<sup>9</sup></li></ul>
+    <div class="io">Input: A = [5, 1, 8, 3, 8, 6]     Output: [-1, 5, -1, 5, -1, 8]
+Explanation: day 4 has price 8. Earlier prices are {5, 1, 8, 3}. Nothing is strictly above 8
+(the earlier 8 is equal, not higher), so -1. Day 5 has price 6: earlier {1, 3, 5, 8}, answer 8.</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 6, TreeSet. You keep a sorted collection of "what I have seen so far" and ask a nearest-element question for each new item.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>"Smallest value strictly greater than x" is exactly <code>higher(x)</code>. <code>ceiling(x)</code> would also accept a value <i>equal</i> to x, which is wrong here (see day 4).</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>seen = new TreeSet; for x in A: up = seen.higher(x); ans.add(up == null ? -1 : up); seen.add(x);</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n²)</span></summary>
+<pre class="code"><code>public ArrayList&lt;Integer&gt; brute(ArrayList&lt;Integer&gt; A) {   // O(n^2)
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; A.size(); i++) {
+        int best = -1;
+        for (int j = 0; j &lt; i; j++)
+            if (A.get(j) &gt; A.get(i) &amp;&amp; (best == -1 || A.get(j) &lt; best)) best = A.get(j);
+        ans.add(best);
+    }
+    return ans;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n log n) time · O(n) space</span></summary>
+<pre class="code"><code>public ArrayList&lt;Integer&gt; solve(ArrayList&lt;Integer&gt; A) {
+    TreeSet&lt;Integer&gt; seen = new TreeSet&lt;&gt;();     // all earlier prices, sorted
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (int x : A) {
+        Integer up = seen.higher(x);             // smallest earlier price strictly &gt; x
+        ans.add(up == null ? -1 : up);           // null means "none"
+        seen.add(x);                             // now x is an earlier price too
+    }
+    return ans;
+}</code></pre>
+      <p>Query first, then insert, so the set always holds only earlier days. Each operation is O(log n).</p>
+      <div class="trap"><ul><li><code>ceiling</code> instead of <code>higher</code> (gives 8 on day 4).</li><li><code>int up = seen.higher(x);</code> crashes with NullPointerException when the answer is null. Store it in an <code>Integer</code> first.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A4 ===================== -->
+  <article class="ex" id="mock-p4">
+    <header><h3>A4 · Office message route</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A company's reporting chart is a binary tree (not a BST). Each node value is that employee's security level, and all levels are different. A message from employee <code>B</code> to employee <code>C</code> goes up the chart to their lowest common manager and then down to C. The message is as secure as the <b>highest level on its route</b> (both ends included). Return that highest level.</p>
+    <p><b>Function:</b> <code>public int solve(TreeNode A, int B, int C)</code></p>
+    <ul><li>1 ≤ number of nodes ≤ 10<sup>5</sup>, values distinct, 1 ≤ value ≤ 10<sup>9</sup></li><li>B and C are present in the tree; B may equal C</li></ul>
+    <pre class="diagram">         5
+        / \
+       3   8
+      / \   \
+     9   1   2
+        /
+       7</pre>
+    <div class="io">Input: tree above, B = 7, C = 2     Output: 8
+Explanation: route 7 → 1 → 3 → 5 → 8 → 2. The highest level on it is 8.
+Input: tree above, B = 9, C = 1     Output: 9   (route 9 → 3 → 1)</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 5, LCA, the <b>path-based</b> version: find the root-to-node path for B and for C (the backtracking "choose / un-choose" path template from Module 1).</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>The two root paths are the same at the start and then split. The <b>last shared node is the LCA</b>. The route is: the LCA, plus everything after the shared part on B's path, plus everything after it on C's path.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>pb = path(root, B); pc = path(root, C); i = 0; while (i &lt; both sizes &amp;&amp; pb[i] == pc[i]) i++; best = pb[i-1].val; best = max over pb[i..] and pc[i..];</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n + h²)</span></summary>
+      <p>If you forget the path template: store each node's parent in a HashMap, then climb from C until you reach a node on B's chain of ancestors.</p>
+<pre class="code"><code>public int brute(TreeNode A, int B, int C) {     // parent pointers, O(n + h*h)
+    HashMap&lt;Integer, TreeNode&gt; parent = new HashMap&lt;&gt;(), byVal = new HashMap&lt;&gt;();
+    fill(A, null, parent, byVal);
+    ArrayList&lt;Integer&gt; upFromB = new ArrayList&lt;&gt;();          // B, parent(B), ..., root
+    for (TreeNode x = byVal.get(B); x != null; x = parent.get(x.val)) upFromB.add(x.val);
+    int best = Integer.MIN_VALUE;
+    TreeNode y = byVal.get(C);
+    while (!upFromB.contains(y.val)) {                       // climb from C until we meet B's chain
+        best = Math.max(best, y.val);
+        y = parent.get(y.val);
+    }
+    for (int v : upFromB) {                                  // B's side, up to the meeting node
+        best = Math.max(best, v);
+        if (v == y.val) break;
+    }
+    return best;
+}
+void fill(TreeNode node, TreeNode par, HashMap&lt;Integer, TreeNode&gt; parent, HashMap&lt;Integer, TreeNode&gt; byVal) {
+    if (node == null) return;
+    parent.put(node.val, par);
+    byVal.put(node.val, node);
+    fill(node.left, node, parent, byVal);
+    fill(node.right, node, parent, byVal);
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n) time · O(h) space</span></summary>
+<pre class="code"><code>public int solve(TreeNode A, int B, int C) {
+    ArrayList&lt;TreeNode&gt; pb = new ArrayList&lt;&gt;(), pc = new ArrayList&lt;&gt;();
+    findPath(A, B, pb);                          // root ... B
+    findPath(A, C, pc);                          // root ... C
+    int i = 0;                                   // walk the common part
+    while (i &lt; pb.size() &amp;&amp; i &lt; pc.size() &amp;&amp; pb.get(i) == pc.get(i)) i++;
+    int best = pb.get(i - 1).val;                // last common node = LCA
+    for (int j = i; j &lt; pb.size(); j++) best = Math.max(best, pb.get(j).val);
+    for (int j = i; j &lt; pc.size(); j++) best = Math.max(best, pc.get(j).val);
+    return best;
+}
+boolean findPath(TreeNode node, int target, ArrayList&lt;TreeNode&gt; path) {
+    if (node == null) return false;
+    path.add(node);                              // choose
+    if (node.val == target) return true;
+    if (findPath(node.left, target, path) || findPath(node.right, target, path)) return true;
+    path.remove(path.size() - 1);                // dead end: un-choose
+    return false;
+}</code></pre>
+      <p>Two DFS passes give the two paths. Comparing with <code>==</code> is correct here because we compare the same node objects. When B is an ancestor of C (or B = C), the common part ends at B itself and the code still works.</p>
+      <div class="trap"><ul><li>Forgetting the LCA node itself: it is on the route and may be the maximum.</li><li>Using the BST "split point" LCA trick. This tree is <b>not</b> a BST.</li><li>A skewed tree with 10<sup>5</sup> nodes can overflow Java's recursion stack. Mention it; most judges keep trees shallow enough.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A5 ===================== -->
+  <article class="ex" id="mock-p5">
+    <header><h3>A5 · Lamp patterns</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">A row has <code>A</code> lamps. Each lamp is off (<code>0</code>) or on (<code>1</code>). Two <b>neighbouring</b> lamps may not both be on, or the fuse blows. Return every safe pattern as a string, in increasing dictionary order.</p>
+    <p><b>Function:</b> <code>public ArrayList&lt;String&gt; solve(int A)</code></p>
+    <ul><li>1 ≤ A ≤ 20</li></ul>
+    <div class="io">Input: A = 3     Output: ["000", "001", "010", "100", "101"]
+Explanation: of the 8 patterns, "011", "110" and "111" have two neighbouring 1s.
+Input: A = 1     Output: ["0", "1"]</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 1, backtracking: build the string one position at a time (choose, explore, un-choose). "Return all ..." with a small n is the signal.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>At each position, <code>0</code> is always safe. <code>1</code> is safe only if the string is empty or its last character is <code>0</code>. Checking <i>while</i> building means a bad string is never created. Trying <code>0</code> before <code>1</code> gives dictionary order for free.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>build(cur): if cur.length == A { add cur.toString(); return } append '0'; build; delete last; if (empty or last == '0') { append '1'; build; delete last }</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(2^A · A)</span></summary>
+      <p>Try all 2<sup>A</sup> bit patterns, keep those with no two neighbouring 1 bits. With A ≤ 20 this one may even pass fully, so it is a fine fallback.</p>
+<pre class="code"><code>public ArrayList&lt;String&gt; brute(int A) {          // try all 2^A patterns, keep the good ones
+    ArrayList&lt;String&gt; out = new ArrayList&lt;&gt;();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; A); mask++) {
+        if ((mask &amp; (mask &gt;&gt; 1)) != 0) continue; // two neighbouring 1 bits
+        StringBuilder sb = new StringBuilder();
+        for (int b = A - 1; b &gt;= 0; b--) sb.append((mask &gt;&gt; b) &amp; 1);
+        out.add(sb.toString());
+    }
+    return out;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(answers · A) time</span></summary>
+<pre class="code"><code>public ArrayList&lt;String&gt; solve(int A) {
+    ArrayList&lt;String&gt; out = new ArrayList&lt;&gt;();
+    build(new StringBuilder(), A, out);
+    return out;
+}
+void build(StringBuilder cur, int n, ArrayList&lt;String&gt; out) {
+    if (cur.length() == n) { out.add(cur.toString()); return; }   // full pattern
+    cur.append('0');                                              // '0' is always allowed
+    build(cur, n, out);
+    cur.deleteCharAt(cur.length() - 1);                           // undo
+    if (cur.length() == 0 || cur.charAt(cur.length() - 1) == '0') { // '1' only after a '0' (or at start)
+        cur.append('1');
+        build(cur, n, out);
+        cur.deleteCharAt(cur.length() - 1);                       // undo
+    }
+}</code></pre>
+      <p>Pruning means the recursion only walks safe prefixes. The number of answers is a Fibonacci number (17711 for A = 20), much less than 2<sup>20</sup>.</p>
+      <div class="trap"><ul><li>Forgetting <code>deleteCharAt</code> (undo): strings keep growing.</li><li><code>out.add(cur)</code> without <code>toString()</code> stores the same changing object.</li><li>Trying <code>1</code> before <code>0</code> breaks the required order.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A6 ===================== -->
+  <article class="ex" id="mock-p6">
+    <header><h3>A6 · Sensor spread</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A temperature sensor records readings <code>A[0..n-1]</code>. For every block of <code>B</code> consecutive readings (a sliding window), the engineer wants the <b>spread</b> = largest reading − smallest reading in that block. Return the spreads of all <code>n − B + 1</code> windows, left to right. Readings can repeat.</p>
+    <p><b>Function:</b> <code>public ArrayList&lt;Integer&gt; solve(ArrayList&lt;Integer&gt; A, int B)</code></p>
+    <ul><li>1 ≤ B ≤ n ≤ 10<sup>5</sup></li><li>1 ≤ A[i] ≤ 10<sup>9</sup></li></ul>
+    <div class="io">Input: A = [4, 2, 12, 3, 8], B = 3     Output: [10, 10, 9]
+Explanation: [4,2,12] → 12-2 = 10, [2,12,3] → 10, [12,3,8] → 12-3 = 9.
+Input: A = [5, 5, 1, 5], B = 2     Output: [0, 4, 4]</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 6: a sorted <b>multiset</b> built from <code>TreeMap&lt;value, count&gt;</code>. The window needs add, remove, min and max, all fast.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>Duplicates! In example 2, when the first 5 leaves the window, a <code>TreeSet</code> would delete <i>every</i> 5, but another 5 is still inside. Keep a count per value and remove the key only when its count reaches 0. Then <code>firstKey()</code> = min and <code>lastKey()</code> = max.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>for i: add A[i] (count+1); if i ≥ B: remove A[i-B] (count-1, delete key at 0); if i ≥ B-1: ans.add(lastKey - firstKey)</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n · B)</span></summary>
+<pre class="code"><code>public ArrayList&lt;Integer&gt; brute(ArrayList&lt;Integer&gt; A, int B) {     // O(n*B)
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (int s = 0; s + B &lt;= A.size(); s++) {
+        int mx = Integer.MIN_VALUE, mn = Integer.MAX_VALUE;
+        for (int i = s; i &lt; s + B; i++) { mx = Math.max(mx, A.get(i)); mn = Math.min(mn, A.get(i)); }
+        ans.add(mx - mn);
+    }
+    return ans;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n log B) time · O(B) space</span></summary>
+<pre class="code"><code>public ArrayList&lt;Integer&gt; solve(ArrayList&lt;Integer&gt; A, int B) {
+    TreeMap&lt;Integer, Integer&gt; count = new TreeMap&lt;&gt;();     // value -&gt; copies in the window
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; A.size(); i++) {
+        int x = A.get(i);
+        count.put(x, count.getOrDefault(x, 0) + 1);        // reading enters
+        if (i &gt;= B) {                                      // reading A[i-B] leaves
+            int old = A.get(i - B);
+            if (count.get(old) == 1) count.remove(old);    // last copy: remove the key
+            else count.put(old, count.get(old) - 1);
+        }
+        if (i &gt;= B - 1) ans.add(count.lastKey() - count.firstKey()); // full window
+    }
+    return ans;
+}</code></pre>
+      <p>The TreeMap always holds exactly the current window, sorted. Each step is one put, at most one remove, and two O(log B) lookups.</p>
+      <div class="trap"><ul><li>Using <code>TreeSet</code>: example 2 returns <code>[0, 0, 0]</code> instead of <code>[0, 4, 4]</code> (we ran it).</li><li>Setting the count to 0 but leaving the key: <code>firstKey()</code> then returns a value that is no longer in the window.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A7 ===================== -->
+  <article class="ex" id="mock-p7">
+    <header><h3>A7 · Closest ratings</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A film website stores the ratings of its films (all different) in a binary search tree. The editor wants to know how close the two most similar ratings are: return the <b>minimum difference between any two values</b> in the tree.</p>
+    <p><b>Function:</b> <code>public int solve(TreeNode A)</code></p>
+    <ul><li>2 ≤ number of nodes ≤ 10<sup>5</sup></li><li>0 ≤ value ≤ 10<sup>9</sup>, all distinct</li></ul>
+    <pre class="diagram">      40
+     /  \
+   20    70
+     \   /
+     35 50</pre>
+    <div class="io">Input: tree above     Output: 5
+Explanation: sorted values are 20 35 40 50 70. Neighbour gaps: 15, 5, 10, 20. Smallest is 5 (35 and 40).
+Note: 35 and 40 are NOT parent and child.</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 4, BST: <b>inorder traversal of a BST is sorted</b>.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>In a sorted list the two closest numbers are always <b>next to each other</b>. So you only need to compare each value with the one just before it in inorder. Keep a <code>prev</code> variable.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>inorder(node): if null return; inorder(left); if (hasPrev) best = min(best, node.val - prev); prev = node.val; hasPrev = true; inorder(right);</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n²)</span></summary>
+<pre class="code"><code>public int brute(TreeNode A) {           // all pairs, O(n^2)
+    ArrayList&lt;Integer&gt; all = new ArrayList&lt;&gt;();
+    collect(A, all);
+    int best = Integer.MAX_VALUE;
+    for (int i = 0; i &lt; all.size(); i++)
+        for (int j = i + 1; j &lt; all.size(); j++)
+            best = Math.min(best, Math.abs(all.get(i) - all.get(j)));
+    return best;
+}
+void collect(TreeNode node, ArrayList&lt;Integer&gt; all) {
+    if (node == null) return;
+    all.add(node.val);
+    collect(node.left, all);
+    collect(node.right, all);
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n) time · O(h) space</span></summary>
+<pre class="code"><code>int prev, best;
+boolean hasPrev;
+public int solve(TreeNode A) {
+    hasPrev = false;                     // reset fields: the judge may reuse this object
+    best = Integer.MAX_VALUE;
+    inorder(A);
+    return best;
+}
+void inorder(TreeNode node) {
+    if (node == null) return;
+    inorder(node.left);
+    if (hasPrev) best = Math.min(best, node.val - prev);  // sorted order: node.val &gt; prev
+    prev = node.val;
+    hasPrev = true;
+    inorder(node.right);
+}</code></pre>
+      <p>Inorder hands you the values in sorted order one by one; you only remember the previous one. No list is needed.</p>
+      <div class="trap"><ul><li>Comparing only a node with its children: misses 35 and 40 in the example.</li><li>Not resetting fields inside <code>solve</code>. Scaler's judge often calls <code>solve</code> many times on the same object, so old values leak into the next test.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A8 ===================== -->
+  <article class="ex" id="mock-p8">
+    <header><h3>A8 · Banned stems</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A chat filter has a list <code>A</code> of banned word stems (the same stem may appear more than once; count every copy). For each incoming word in <code>B</code>, report <b>how many stems in A are a prefix of that word</b>. A stem equal to the whole word also counts. All strings use lowercase <code>a–z</code>.</p>
+    <p><b>Function:</b> <code>public ArrayList&lt;Integer&gt; solve(ArrayList&lt;String&gt; A, ArrayList&lt;String&gt; B)</code></p>
+    <ul><li>1 ≤ |A|, |B| ≤ 10<sup>5</sup></li><li>total characters in A, and in B, ≤ 10<sup>6</sup></li></ul>
+    <div class="io">Input: A = ["a", "ab", "abc", "b", "ab"], B = ["abcd", "ab", "ba", "c"]
+Output: [4, 3, 1, 0]
+Explanation: "abcd" starts with "a", "ab" (two copies) and "abc" → 4. "ab" → "a" + two "ab" = 3.
+"ba" → only "b" = 1. "c" → 0.
+Input: A = ["cat"], B = ["ca", "cat", "cats"]     Output: [0, 1, 1]</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 7, Trie. Insert all stems, then walk each query word down the trie.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>A stem is a prefix of the word <b>exactly when the stem's last node lies on the word's walk</b>. So store at each node how many stems <b>end</b> there, and add these <code>end</code> counts while walking. This is the reverse of "count words that start with a prefix" (that one uses the <i>pass</i> counter at the last node).</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>insert: walk/create nodes, then cur.end++. query: cur = root; total = 0; for ch: cur = cur.next[ch]; if cur == null break; total += cur.end;</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(|B| · |A| · L)</span></summary>
+<pre class="code"><code>public ArrayList&lt;Integer&gt; brute(ArrayList&lt;String&gt; A, ArrayList&lt;String&gt; B) {  // O(Q * N * L)
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (String q : B) {
+        int total = 0;
+        for (String w : A) if (q.startsWith(w)) total++;
+        ans.add(total);
+    }
+    return ans;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(total characters) time and nodes</span></summary>
+<pre class="code"><code>class Node {
+    Node[] next = new Node[26];
+    int end = 0;                         // how many dictionary words finish exactly here
+}
+public ArrayList&lt;Integer&gt; solve(ArrayList&lt;String&gt; A, ArrayList&lt;String&gt; B) {
+    Node root = new Node();
+    for (String w : A) {                 // normal trie insert
+        Node cur = root;
+        for (char ch : w.toCharArray()) {
+            int k = ch - 'a';
+            if (cur.next[k] == null) cur.next[k] = new Node();
+            cur = cur.next[k];
+        }
+        cur.end++;                       // ++, not = 1: duplicates count
+    }
+    ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+    for (String q : B) {
+        Node cur = root;
+        int total = 0;
+        for (char ch : q.toCharArray()) {
+            cur = cur.next[ch - 'a'];
+            if (cur == null) break;      // no dictionary word goes this far
+            total += cur.end;            // words ending here are prefixes of q
+        }
+        ans.add(total);
+    }
+    return ans;
+}</code></pre>
+      <p>Each query costs only its own length, no matter how many stems there are.</p>
+      <div class="trap"><ul><li>Adding the pass counter instead of <code>end</code>: that answers "how many stems start with the word", a different question.</li><li><code>end = true</code> or <code>end = 1</code> loses duplicate stems (example 1 needs 2 for "ab").</li><li>Not stopping at a missing child gives a NullPointerException.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A9 ===================== -->
+  <article class="ex" id="mock-p9">
+    <header><h3>A9 · Exact change</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A shopkeeper has coins with values <code>A</code> (all values different, each coin can be used at most once). A customer must be paid exactly <code>B</code>. List <b>every set of coins</b> that adds up to B. Write each set in increasing order, and return the sets in dictionary order. Return an empty list if none exist.</p>
+    <p><b>Function:</b> <code>public ArrayList&lt;ArrayList&lt;Integer&gt;&gt; solve(ArrayList&lt;Integer&gt; A, int B)</code></p>
+    <ul><li>1 ≤ n ≤ 20</li><li>1 ≤ A[i], B ≤ 10<sup>9</sup>, all A[i] distinct</li></ul>
+    <div class="io">Input: A = [6, 2, 7, 3, 5], B = 10     Output: [[2, 3, 5], [3, 7]]
+Explanation: 2+3+5 = 10 and 3+7 = 10. No other set works ([4,6] is impossible, there is no 4).
+Input: A = [4], B = 3     Output: []</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 1, backtracking over subsets. "List every set" with n ≤ 20 points to 2<sup>n</sup> choices.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div><b>Sort first.</b> Then pick coins with a loop <code>for i = start..n-1</code> and recurse with <code>i + 1</code> (so each coin is used once and sets are built in increasing order). Because the coins are sorted, once a coin is bigger than what is left, every later coin is too: <code>break</code>. This order also produces the sets in dictionary order, so no final sort is needed.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>pick(start, left, cur): if left == 0 { out.add(copy of cur); return } for i = start..: if coin[i] &gt; left break; cur.add; pick(i+1, left - coin[i], cur); cur.removeLast;</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(2^n · n)</span></summary>
+      <p>Every bitmask is one subset. Keep those with the right sum, then sort the list of lists.</p>
+<pre class="code"><code>public ArrayList&lt;ArrayList&lt;Integer&gt;&gt; brute(ArrayList&lt;Integer&gt; A, int B) {   // O(2^n * n)
+    ArrayList&lt;Integer&gt; coins = new ArrayList&lt;&gt;(A);
+    Collections.sort(coins);
+    int n = coins.size();
+    ArrayList&lt;ArrayList&lt;Integer&gt;&gt; out = new ArrayList&lt;&gt;();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+        ArrayList&lt;Integer&gt; sub = new ArrayList&lt;&gt;();
+        long sum = 0;
+        for (int i = 0; i &lt; n; i++)
+            if (((mask &gt;&gt; i) &amp; 1) == 1) { sub.add(coins.get(i)); sum += coins.get(i); }
+        if (sum == B) out.add(sub);
+    }
+    out.sort((x, y) -&gt; {                          // dictionary order of two lists
+        for (int i = 0; i &lt; Math.min(x.size(), y.size()); i++)
+            if (!x.get(i).equals(y.get(i))) return Integer.compare(x.get(i), y.get(i));
+        return Integer.compare(x.size(), y.size());
+    });
+    return out;
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(2^n · n) worst case, much less with pruning</span></summary>
+<pre class="code"><code>public ArrayList&lt;ArrayList&lt;Integer&gt;&gt; solve(ArrayList&lt;Integer&gt; A, int B) {
+    ArrayList&lt;Integer&gt; coins = new ArrayList&lt;&gt;(A);
+    Collections.sort(coins);                      // sorted: output comes in order + we can stop early
+    ArrayList&lt;ArrayList&lt;Integer&gt;&gt; out = new ArrayList&lt;&gt;();
+    pick(coins, 0, B, new ArrayList&lt;&gt;(), out);
+    return out;
+}
+void pick(ArrayList&lt;Integer&gt; coins, int start, int left, ArrayList&lt;Integer&gt; cur,
+          ArrayList&lt;ArrayList&lt;Integer&gt;&gt; out) {
+    if (left == 0) { out.add(new ArrayList&lt;&gt;(cur)); return; }   // add a COPY
+    for (int i = start; i &lt; coins.size(); i++) {
+        int c = coins.get(i);
+        if (c &gt; left) break;                      // sorted: all later coins are too big too
+        cur.add(c);                               // choose
+        pick(coins, i + 1, left - c, cur, out);   // i + 1: each coin at most once
+        cur.remove(cur.size() - 1);               // un-choose
+    }
+}</code></pre>
+      <p>This is the "combinations" loop template with a running target instead of a fixed size. All coins are positive, so <code>left</code> only goes down and <code>left == 0</code> is a safe stop.</p>
+      <div class="trap"><ul><li><code>out.add(cur)</code> without copying: every saved set ends up empty after the undo steps.</li><li>Recursing with <code>i</code> instead of <code>i + 1</code> lets the same coin be used again.</li><li>Forgetting to sort: the <code>break</code> becomes wrong and the order of answers is wrong.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A10 ===================== -->
+  <article class="ex" id="mock-p10">
+    <header><h3>A10 · Loyalty bonus</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A shop stores customers' loyalty points (all different) in a binary search tree. For a festival bonus, each customer's points are replaced by the <b>sum of all point values greater than or equal to their own</b> (their own included). Change the tree in place and return its root. The shape of the tree does not change.</p>
+    <p><b>Function:</b> <code>public TreeNode solve(TreeNode A)</code></p>
+    <ul><li>1 ≤ number of nodes ≤ 10<sup>5</sup></li><li>1 ≤ value ≤ 10<sup>4</sup> (so every sum fits in <code>int</code>)</li></ul>
+    <pre class="diagram">  before            after
+      4                17
+     / \              /  \
+    2   6           22    13
+   / \   \         /  \     \
+  1   3   7       23  20     7</pre>
+    <div class="io">Input: tree on the left     Output: tree on the right
+Explanation: node 4 becomes 4 + 6 + 7 = 17. Node 3 becomes 3 + 4 + 6 + 7 = 20. Node 7 (largest) stays 7.</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 4, BST: inorder is sorted, so <b>reverse inorder</b> (right, node, left) visits values from largest to smallest.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>If you visit from largest to smallest and keep a running sum, then when you reach a node, <code>running + node.val</code> is exactly the sum of everything ≥ it. One pass, no extra list.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>running = 0; visit(node): if null return; visit(node.right); running += node.val; node.val = running; visit(node.left);</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n²)</span></summary>
+      <p>Copy all original values into a list first (you are about to overwrite them), then for each node add up the values ≥ its own.</p>
+<pre class="code"><code>public TreeNode brute(TreeNode A) {   // O(n^2)
+    ArrayList&lt;Integer&gt; all = new ArrayList&lt;&gt;();
+    collect(A, all);             // copy the ORIGINAL values first
+    update(A, all);
+    return A;
+}
+void collect(TreeNode node, ArrayList&lt;Integer&gt; all) {
+    if (node == null) return;
+    all.add(node.val);
+    collect(node.left, all);
+    collect(node.right, all);
+}
+void update(TreeNode node, ArrayList&lt;Integer&gt; all) {
+    if (node == null) return;
+    int s = 0;
+    for (int v : all) if (v &gt;= node.val) s += v;
+    node.val = s;
+    update(node.left, all);
+    update(node.right, all);
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n) time · O(h) space</span></summary>
+<pre class="code"><code>int running;
+public TreeNode solve(TreeNode A) {
+    running = 0;                 // reset: the judge may reuse this object
+    visit(A);
+    return A;
+}
+void visit(TreeNode node) {      // reverse inorder: right, node, left = big to small
+    if (node == null) return;
+    visit(node.right);
+    running += node.val;         // sum of every value &gt;= node.val
+    node.val = running;
+    visit(node.left);
+}</code></pre>
+      <p>Normal inorder gives a running sum of values <i>smaller</i> than or equal to the node. Swapping the two recursive calls flips it to <i>bigger</i>.</p>
+      <div class="trap"><ul><li>Writing normal inorder (left first): you get sums of values ≤ the node.</li><li>Forgetting to reset <code>running</code> in <code>solve</code>: the second test case starts with the old sum.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A11 ===================== -->
+  <article class="ex" id="mock-p11">
+    <header><h3>A11 · Chocolate sharing</h3><span class="tag hard">hard</span></header>
+    <p class="stmt">A teacher has <code>A</code> identical chocolates and <code>B</code> students. Every student must get <b>at least <code>C</code></b> chocolates, and all A chocolates must be given out. Two ways are different if some student gets a different number. Count the ways, modulo 10<sup>9</sup>+7.</p>
+    <p><b>Function:</b> <code>public int solve(int A, int B, int C)</code></p>
+    <ul><li>1 ≤ A, B ≤ 10<sup>6</sup></li><li>0 ≤ C ≤ 10<sup>6</sup></li></ul>
+    <div class="io">Input: A = 5, B = 2, C = 1     Output: 4
+Explanation: (1,4), (2,3), (3,2), (4,1).
+Input: A = 10, B = 3, C = 4     Output: 0   (3 students need at least 12)</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 2 (stars and bars) for the formula, then Module 3 (nCr mod p with factorials and the Fermat inverse <code>a^(p-2)</code>) to compute it.</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>First hand every student C chocolates. <code>left = A − B·C</code> remain, and now each student may get <b>0 or more</b> extra. Splitting <code>left</code> identical items into B groups (zero allowed) is <code>C(left + B − 1, B − 1)</code>. If <code>left &lt; 0</code> the answer is 0.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>left = A - (long) B * C; if left &lt; 0 return 0; n = left + B - 1; r = B - 1; build fact[0..n]; return fact[n] * pow(fact[r] * fact[n-r] % MOD, MOD - 2) % MOD;</code></div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(B · A²)</span></summary>
+      <p>A small DP: <code>ways[s]</code> = ways to give s chocolates to the students handled so far. Fine for A, B up to about 100.</p>
+<pre class="code"><code>public int brute(int A, int B, int C) {        // DP over children, O(B * A^2)
+    long[] ways = new long[A + 1];
+    ways[0] = 1;                               // no children yet, 0 used: 1 way
+    for (int child = 1; child &lt;= B; child++) {
+        long[] next = new long[A + 1];
+        for (int s = 0; s &lt;= A; s++)           // chocolates used so far
+            for (int give = C; give &lt;= s; give++)
+                next[s] = (next[s] + ways[s - give]) % MOD;
+        ways = next;
+    }
+    return (int) ways[A];
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(A + B + log MOD) time · O(A + B) space</span></summary>
+<pre class="code"><code>static final long MOD = 1_000_000_007L;
+public int solve(int A, int B, int C) {
+    long left = (long) A - (long) B * C;       // give everyone C first; B*C can be 10^12
+    if (left &lt; 0) return 0;                    // not enough chocolates
+    int n = (int) (left + B - 1), r = B - 1;   // stars and bars: C(left + B - 1, B - 1)
+    long[] fact = new long[n + 1];
+    fact[0] = 1;
+    for (int i = 1; i &lt;= n; i++) fact[i] = fact[i - 1] * i % MOD;
+    long den = fact[r] * fact[n - r] % MOD;
+    return (int) (fact[n] * power(den, MOD - 2) % MOD);  // divide = multiply by inverse (Fermat)
+}
+long power(long base, long exp) {              // fast power, O(log exp)
+    long result = 1;
+    base %= MOD;
+    while (exp &gt; 0) {
+        if ((exp &amp; 1) == 1) result = result * base % MOD;
+        base = base * base % MOD;
+        exp &gt;&gt;= 1;
+    }
+    return result;
+}</code></pre>
+      <p>Three small steps chained: shift away the minimum, stars and bars, nCr mod p. Each step alone is a template you know; the exam tests whether you can link them.</p>
+      <div class="trap"><ul><li><code>B * C</code> in <code>int</code>: 10<sup>6</sup> · 10<sup>6</sup> = 10<sup>12</sup> overflows and can turn negative, so <code>left</code> looks positive.</li><li>Using <code>/</code> to divide factorials under mod. Always multiply by the inverse.</li><li>Off by one: it is <code>C(left + B − 1, B − 1)</code>, not <code>C(left + B, B)</code>.</li></ul></div>
+    </details>
+  </article>
+
+  <!-- ===================== A12 ===================== -->
+  <article class="ex" id="mock-p12">
+    <header><h3>A12 · Cable length</h3><span class="tag hard">hard</span></header>
+    <p class="stmt">The servers of a data centre are connected as a binary tree; every edge is 1 metre of cable. For <b>every unordered pair</b> of servers, data travels along the unique path between them. Return the <b>total length of all these paths</b>, modulo 10<sup>9</sup>+7.</p>
+    <p><b>Function:</b> <code>public int solve(TreeNode A)</code></p>
+    <ul><li>1 ≤ number of nodes ≤ 10<sup>5</sup></li></ul>
+    <pre class="diagram">     1
+    / \
+   2   3
+  /
+ 4</pre>
+    <div class="io">Input: tree above     Output: 10
+Explanation: pairs and distances: (1,2)=1 (1,3)=1 (1,4)=2 (2,3)=2 (2,4)=1 (3,4)=3. Sum = 10.
+Input: a single node     Output: 0</div>
+    <details class="hint"><summary>Hint 1 · which module?</summary><div>Module 5: distance via LCA tells you what a path is, but there are about 5·10<sup>9</sup> pairs, so you cannot visit each pair. Use the <b>subtree-size contribution</b> technique (Module 2's "contribution" idea on a tree).</div></details>
+    <details class="hint"><summary>Hint 2 · key observation</summary><div>Swap the order of counting. Instead of "for each pair, count its edges", ask "for each edge, how many pairs use it?". Cutting the edge between a node and its parent splits the tree into the node's subtree (<code>s</code> nodes) and the rest (<code>n − s</code> nodes). A pair uses that edge exactly when one end is on each side: <code>s · (n − s)</code> pairs.</div></details>
+    <details class="hint"><summary>Hint 3 · near-code</summary><div><code>n = count(root); size(node): if null return 0; s = 1 + size(left) + size(right); total += (long) s * (n - s); return s;</code> (for the root s = n, so it adds 0)</div></details>
+    <details><summary>Partial-marks brute force <span class="cx">O(n²)</span></summary>
+      <p>Turn the tree into an undirected graph and run BFS from every node. Each pair is counted twice, so halve the total.</p>
+<pre class="code"><code>public int brute(TreeNode A) {                // BFS from every node, O(n^2)
+    HashMap&lt;TreeNode, ArrayList&lt;TreeNode&gt;&gt; adj = new HashMap&lt;&gt;();
+    link(A, null, adj);
+    long sum = 0;
+    for (TreeNode start : adj.keySet()) {
+        HashMap&lt;TreeNode, Integer&gt; dist = new HashMap&lt;&gt;();
+        ArrayDeque&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+        dist.put(start, 0);
+        q.add(start);
+        while (!q.isEmpty()) {
+            TreeNode u = q.poll();
+            for (TreeNode v : adj.get(u))
+                if (!dist.containsKey(v)) { dist.put(v, dist.get(u) + 1); q.add(v); }
+        }
+        for (int d : dist.values()) sum += d;
+    }
+    return (int) (sum / 2 % MOD);             // every pair was counted twice
+}
+void link(TreeNode node, TreeNode par, HashMap&lt;TreeNode, ArrayList&lt;TreeNode&gt;&gt; adj) {
+    if (node == null) return;
+    adj.put(node, new ArrayList&lt;&gt;());
+    if (par != null) { adj.get(node).add(par); adj.get(par).add(node); }
+    link(node.left, node, adj);
+    link(node.right, node, adj);
+}</code></pre></details>
+    <details><summary>Full solution <span class="cx">O(n) time · O(h) space</span></summary>
+<pre class="code"><code>static final long MOD = 1_000_000_007L;
+long total;
+int n;
+public int solve(TreeNode A) {
+    n = countNodes(A);
+    total = 0;
+    size(A);
+    return (int) total;
+}
+int countNodes(TreeNode node) {
+    return node == null ? 0 : 1 + countNodes(node.left) + countNodes(node.right);
+}
+int size(TreeNode node) {                     // returns the size of this subtree
+    if (node == null) return 0;
+    int s = 1 + size(node.left) + size(node.right);
+    // edge (node -&gt; its parent) is used by s * (n - s) pairs; for the root s = n, adds 0
+    total = (total + (long) s * (n - s)) % MOD;
+    return s;
+}</code></pre>
+      <p>Check on the example: node 4 has s = 1 → 1·3 = 3; node 2 has s = 2 → 2·2 = 4; node 3 has s = 1 → 3; root adds 0. Total 10.</p>
+      <div class="trap"><ul><li><code>s * (n - s)</code> in <code>int</code> can reach 2.5·10<sup>9</sup>: cast to <code>long</code>.</li><li>Counting ordered pairs (each pair twice) when the question says unordered.</li><li>A skewed tree with 10<sup>5</sup> nodes may overflow Java's recursion stack. If you see a StackOverflowError on a hidden test, that is the cause; say so in the exam if asked.</li></ul></div>
+    </details>
+  </article>
+
+  <h3 id="mock-key" data-nav="Recognition key">Recognition key (check after Part A)</h3>
+  <p>For each problem, compare the line you wrote before coding with this table. A wrong module on the first try is the most useful mistake you can make today: it shows which trigger words you have not learnt yet.</p>
+  <details><summary>Show the key</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Module · template</th><th>Words that should have told you</th></tr></thead>
+      <tbody>
+        <tr><td>A1</td><td>4 · floor walk</td><td>"BST", "highest value not more than B"</td></tr>
+        <tr><td>A2</td><td>2 + 3 · inclusion–exclusion with lcm</td><td>"multiple of B or C", A up to 10<sup>18</sup></td></tr>
+        <tr><td>A3</td><td>6 · TreeSet <code>higher</code></td><td>"earlier", "lowest value strictly higher"</td></tr>
+        <tr><td>A4</td><td>5 · path-based LCA</td><td>"up to the common manager and down", binary tree (not BST)</td></tr>
+        <tr><td>A5</td><td>1 · backtracking with pruning</td><td>"return every pattern", n ≤ 20</td></tr>
+        <tr><td>A6</td><td>6 · multiset <code>TreeMap&lt;val,count&gt;</code></td><td>"sliding window", "largest − smallest", "can repeat"</td></tr>
+        <tr><td>A7</td><td>4 · inorder with <code>prev</code></td><td>"BST", "any two values", "minimum difference"</td></tr>
+        <tr><td>A8</td><td>7 · trie with <code>end</code> counts</td><td>"prefix", many words, many queries</td></tr>
+        <tr><td>A9</td><td>1 · subset backtracking (sorted, i+1)</td><td>"every set", "adds up to", n ≤ 20</td></tr>
+        <tr><td>A10</td><td>4 · reverse inorder running sum</td><td>"BST", "sum of all values greater"</td></tr>
+        <tr><td>A11</td><td>2 + 3 · stars and bars + nCr mod p</td><td>"identical", "at least C each", "mod 10<sup>9</sup>+7"</td></tr>
+        <tr><td>A12</td><td>5 (+2) · subtree-size contribution</td><td>"every pair", "total of path lengths", n up to 10<sup>5</sup></td></tr>
+      </tbody>
+    </table></div>
+  </details>
+
+  <h3 id="mock-b" data-nav="Part B · rapid fire">Part B · rapid fire (20 min)</h3>
+  <p>About one minute each. Trace on paper before you click. Every answer below was produced by running the code.</p>
+  <div class="quizbox"><h4>Rapid fire <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+
+    <div class="quiz" id="mock-q1">
+      <p class="q">What does <code>f(13)</code> print? (<code>out</code> is a StringBuilder; <code>out.append</code> works like print.)</p>
+<pre class="code"><code>static void f(int n) { if (n == 0) return; f(n / 2); out.append(n % 2); }</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>1101</button>
+        <button class="opt">1011</button>
+        <button class="opt">01101</button>
+        <button class="opt">110</button>
+      </div>
+      <p class="why" hidden>The print happens <b>after</b> the recursive call, so the deepest call prints first. Calls go 13 → 6 → 3 → 1 → 0; printing on the way back gives 1%2, 3%2, 6%2, 13%2 = 1, 1, 0, 1. That is 13 in binary. Printing before the call would give the reverse, 1011.</p>
+    </div>
+
+    <div class="quiz" id="mock-q2">
+      <p class="q"><code>TreeSet</code> s = {10, 20, 30, 40}. What are <code>s.floor(25)</code>, <code>s.higher(40)</code>, <code>s.ceiling(30)</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>20, null, 30</button>
+        <button class="opt">30, null, 40</button>
+        <button class="opt">20, 40, 40</button>
+        <button class="opt">20, exception, 30</button>
+      </div>
+      <p class="why" hidden><code>floor</code> = largest ≤ 25 → 20. <code>higher</code> = smallest strictly &gt; 40 → none, so it returns <code>null</code> (no exception). <code>ceiling</code> = smallest ≥ 30, and 30 itself counts → 30.</p>
+    </div>
+
+    <div class="quiz" id="mock-q3">
+      <p class="q">Using Fermat's little theorem, what is the modular inverse of 3 modulo 7?</p>
+      <div class="opts">
+        <button class="opt" data-ok>5</button>
+        <button class="opt">2</button>
+        <button class="opt">4</button>
+        <button class="opt">3</button>
+      </div>
+      <p class="why" hidden>Inverse = 3<sup>p−2</sup> = 3<sup>5</sup> = 243, and 243 mod 7 = 5. Check: 3 · 5 = 15 = 2·7 + 1 ≡ 1 (mod 7). Always do this check: the product must leave remainder 1.</p>
+    </div>
+
+    <div class="quiz" id="mock-q4">
+      <p class="q">Insert 50, 30, 70, 20, 40, 60, 80, 35 (in this order) into an empty BST. What is the <b>preorder</b>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>50 30 20 40 35 70 60 80</button>
+        <button class="opt">20 30 35 40 50 60 70 80</button>
+        <button class="opt">50 30 70 20 40 60 80 35</button>
+        <button class="opt">20 35 40 30 60 80 70 50</button>
+      </div>
+      <p class="why" hidden>The tree: 50 root; 30 and 70 its children; 20, 40 under 30; 60, 80 under 70; 35 is the left child of 40. Preorder = node, left, right. The sorted list is the inorder, the insertion order is the level order here, and the last option is the postorder.</p>
+    </div>
+
+    <div class="quiz" id="mock-q5">
+      <p class="q">Insert "car", "cart", "care", "dog" into an empty trie. How many nodes does the trie have, <b>not counting</b> the root?</p>
+      <div class="opts">
+        <button class="opt" data-ok>8</button>
+        <button class="opt">14</button>
+        <button class="opt">9</button>
+        <button class="opt">6</button>
+      </div>
+      <p class="why" hidden>One node per distinct prefix: c, ca, car, cart, care (5) and d, do, dog (3) = 8. The shared prefix "car" is stored once. 14 is the total number of letters (no sharing).</p>
+    </div>
+
+    <div class="quiz" id="mock-q6">
+      <p class="q">Binary tree: 1 has children 2 (left) and 3 (right); 2 has children 4 and 5; 3 has right child 6; 5 has children 7 and 8. What are LCA(7, 4) and LCA(5, 8)?</p>
+<pre class="diagram">        1
+       / \
+      2   3
+     / \   \
+    4   5   6
+       / \
+      7   8</pre>
+      <div class="opts">
+        <button class="opt" data-ok>2 and 5</button>
+        <button class="opt">1 and 5</button>
+        <button class="opt">2 and 2</button>
+        <button class="opt">5 and 8</button>
+      </div>
+      <p class="why" hidden>7 is under 5 which is under 2; 4 is also under 2, and they split at 2 → LCA 2. For (5, 8): 8 is inside 5's subtree, so the ancestor node itself is the LCA → 5. A node counts as its own ancestor.</p>
+    </div>
+
+    <div class="quiz" id="mock-q7">
+      <p class="q">How many times is <code>g</code> called in total (including the first call) when we run <code>g(5)</code>?</p>
+<pre class="code"><code>static int g(int n) { calls++; if (n &lt;= 1) return 1; return g(n - 1) + g(n - 2); }</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>15</button>
+        <button class="opt">8</button>
+        <button class="opt">9</button>
+        <button class="opt">32</button>
+      </div>
+      <p class="why" hidden>Calls C(n) = 1 + C(n−1) + C(n−2) with C(0) = C(1) = 1: C(2)=3, C(3)=5, C(4)=9, C(5)=15. The value returned is 8; that is a different question. 32 = 2<sup>5</sup> is only an upper-bound guess.</p>
+    </div>
+
+    <div class="quiz" id="mock-q8">
+      <p class="q">What happens here?</p>
+<pre class="code"><code>TreeMap&lt;Integer, Integer&gt; m = new TreeMap&lt;&gt;();
+m.put(null, 1);</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>NullPointerException at run time</button>
+        <button class="opt">It stores null as the smallest key</button>
+        <button class="opt">Compile error: null is not an Integer</button>
+        <button class="opt">The call is silently ignored</button>
+      </div>
+      <p class="why" hidden>A TreeMap must compare keys to sort them, and comparing with <code>null</code> throws NPE. (HashMap does allow one null key; TreeMap does not.) It compiles because <code>null</code> is a valid <code>Integer</code> reference.</p>
+    </div>
+
+    <div class="quiz" id="mock-q9">
+      <p class="q">In how many ways can 10 identical candies be given to 3 children if a child may get zero?</p>
+      <div class="opts">
+        <button class="opt" data-ok>66</button>
+        <button class="opt">36</button>
+        <button class="opt">120</button>
+        <button class="opt">220</button>
+      </div>
+      <p class="why" hidden>Stars and bars: 10 stars, 2 bars → C(10 + 3 − 1, 3 − 1) = C(12, 2) = 66 (confirmed by a double loop). 36 = C(9, 2) is the "at least one each" answer. 120 = C(10, 3) and 220 = C(12, 3) use the wrong r.</p>
+    </div>
+
+    <div class="quiz" id="mock-q10">
+      <p class="q">You insert 1, 2, 3, ..., n (in this order) into an empty BST. What is the worst-case time to search for a value afterwards?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(n)</button>
+        <button class="opt">O(log n)</button>
+        <button class="opt">O(1)</button>
+        <button class="opt">O(n log n)</button>
+      </div>
+      <p class="why" hidden>Each new value is bigger than all before, so it always goes right: the tree is a straight chain of height n. BST operations cost O(h), and here h = n. O(log n) holds only for a balanced tree.</p>
+    </div>
+
+    <div class="quiz" id="mock-q11">
+      <p class="q">In Java, what are <code>(-7) % 3</code> and <code>((-7) % 3 + 3) % 3</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>-1 and 2</button>
+        <button class="opt">2 and 2</button>
+        <button class="opt">-1 and -1</button>
+        <button class="opt">1 and 1</button>
+      </div>
+      <p class="why" hidden>Java's <code>%</code> keeps the sign of the left number, so −7 % 3 = −1. Adding the modulus and taking % again moves it into the range 0..2: (−1 + 3) % 3 = 2. Use this fix whenever subtraction can make a mod value negative (for example in inclusion–exclusion under mod).</p>
+    </div>
+
+    <div class="quiz" id="mock-q12">
+      <p class="q"><code>TreeSet</code> s = {5, 10, 15, 20, 25}. What does <code>System.out.println(s.headSet(15) + " " + s.tailSet(15));</code> print?</p>
+      <div class="opts">
+        <button class="opt" data-ok>[5, 10] [15, 20, 25]</button>
+        <button class="opt">[5, 10, 15] [15, 20, 25]</button>
+        <button class="opt">[5, 10] [20, 25]</button>
+        <button class="opt">[5, 10, 15] [20, 25]</button>
+      </div>
+      <p class="why" hidden>Default rule: <code>headSet(x)</code> excludes x, <code>tailSet(x)</code> includes x. Same as <code>subSet(a, b)</code> = [a, b): from-inclusive, to-exclusive. Use the 2-argument forms <code>headSet(x, true)</code> / <code>tailSet(x, false)</code> to change it.</p>
+    </div>
+
+    <div class="quiz" id="mock-q13">
+      <p class="q">What does <code>p(1, 3, "")</code> print? (<code>out.append</code> works like print.)</p>
+<pre class="code"><code>static void p(int start, int n, String cur) {
+    out.append("[" + cur + "]");
+    for (int i = start; i &lt;= n; i++) p(i + 1, n, cur + i);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>[][1][12][123][13][2][23][3]</button>
+        <button class="opt">[][1][2][3][12][13][23][123]</button>
+        <button class="opt">[1][12][123][13][2][23][3]</button>
+        <button class="opt">[123][12][13][1][23][2][3][]</button>
+      </div>
+      <p class="why" hidden>Every call prints first (including the empty start), then goes deeper. So it goes as deep as possible before trying the next i: [] → [1] → [12] → [123], back to [13], back to [2] → [23], then [3]. This is the subsets template in DFS order; the second option is the order by size, which needs BFS.</p>
+    </div>
+
+    <div class="quiz" id="mock-q14">
+      <p class="q">Take the BST from the preorder question (50 30 20 40 35 70 60 80). Delete 50 using the inorder <b>successor</b>. What is the new preorder?</p>
+      <div class="opts">
+        <button class="opt" data-ok>60 30 20 40 35 70 80</button>
+        <button class="opt">40 30 20 35 70 60 80</button>
+        <button class="opt">70 30 20 40 35 60 80</button>
+        <button class="opt">60 30 20 40 35 80 70</button>
+      </div>
+      <p class="why" hidden>50 has two children. The successor is the smallest value in its right subtree: go right to 70, then left as far as possible → 60. Copy 60 into the root and delete 60 from the right subtree (it was a leaf). 40 would be the <i>predecessor</i> answer.</p>
+    </div>
+
+    <div class="quiz" id="mock-q15">
+      <p class="q">What is 3<sup>200</sup> mod 13?</p>
+      <div class="opts">
+        <button class="opt" data-ok>9</button>
+        <button class="opt">1</button>
+        <button class="opt">3</button>
+        <button class="opt">27</button>
+      </div>
+      <p class="why" hidden>3<sup>3</sup> = 27 = 2·13 + 1 ≡ 1. So 3<sup>200</sup> = (3<sup>3</sup>)<sup>66</sup> · 3<sup>2</sup> ≡ 1 · 9 = 9. Fermat's 3<sup>12</sup> ≡ 1 also works: 200 mod 12 = 8, and 3<sup>8</sup> = 6561 ≡ 9. 27 cannot be an answer because a value mod 13 is always below 13.</p>
+    </div>
+
+    <div class="quiz" id="mock-q16">
+      <p class="q">What does this print?</p>
+<pre class="code"><code>TreeSet&lt;Integer&gt; s = new TreeSet&lt;&gt;();
+for (int x : new int[]{3, 1, 4, 1, 5}) s.add(x);
+s.pollFirst(); s.pollFirst();
+System.out.println(s);</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>[4, 5]</button>
+        <button class="opt">[3, 4, 5]</button>
+        <button class="opt">[1, 4, 5]</button>
+        <button class="opt">[4, 1, 5]</button>
+      </div>
+      <p class="why" hidden>A set keeps one copy of 1, so s = [1, 3, 4, 5]. <code>pollFirst</code> removes and returns the smallest: 1, then 3. Left: [4, 5]. If you need duplicates, use <code>TreeMap&lt;value, count&gt;</code> (see A6).</p>
+    </div>
+
+    <div class="quiz" id="mock-q17">
+      <p class="q">You insert N words, each of length L, into an empty trie. What is the worst-case total time and the worst-case number of nodes created?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(N·L) time, up to N·L nodes</button>
+        <button class="opt">O(N log N) time, up to N nodes</button>
+        <button class="opt">O(L) time, up to 26·L nodes</button>
+        <button class="opt">O(N·L·26) time, 26<sup>L</sup> nodes</button>
+      </div>
+      <p class="why" hidden>Each insert walks L characters, O(1) work each (array index), so N·L total. Nodes are shared only for common prefixes; if no two words share a first letter, every character makes a new node: N·L. Searching one word is O(L), not depending on N.</p>
+    </div>
+
+    <div class="quiz" id="mock-q18">
+      <p class="q">Insert 8, 3, 10, 1, 6, 14, 4, 7, 13 into an empty BST. What is the <b>postorder</b>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>1 4 7 6 3 13 14 10 8</button>
+        <button class="opt">1 3 4 6 7 8 10 13 14</button>
+        <button class="opt">8 3 1 6 4 7 10 14 13</button>
+        <button class="opt">1 4 7 6 3 14 13 10 8</button>
+      </div>
+      <p class="why" hidden>Tree: 8 → (3, 10); 3 → (1, 6); 6 → (4, 7); 10 → right 14; 14 → left 13. Postorder = left, right, node, so the root 8 is last and 13 comes before its parent 14. The sorted list is inorder; the third option is preorder.</p>
+    </div>
+
+    <div class="quiz" id="mock-q19">
+      <p class="q">What does this print?</p>
+<pre class="code"><code>TreeMap&lt;Integer, String&gt; m = new TreeMap&lt;&gt;();
+m.put(1, "a"); m.put(3, "c"); m.put(2, "b");
+System.out.println(m.descendingMap());</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>{3=c, 2=b, 1=a}</button>
+        <button class="opt">{1=a, 2=b, 3=c}</button>
+        <button class="opt">{2=b, 3=c, 1=a}</button>
+        <button class="opt">{a=1, b=2, c=3}</button>
+      </div>
+      <p class="why" hidden>A TreeMap is always sorted by key, whatever the insertion order. <code>descendingMap()</code> is a view of the same map in reverse key order. Its <code>firstKey()</code> would be 3.</p>
+    </div>
+
+    <div class="quiz" id="mock-q20">
+      <p class="q">TreeMap m has keys 10, 20, 30. What does <code>m.headMap(20).size() + " " + m.tailMap(20).size()</code> give?</p>
+      <div class="opts">
+        <button class="opt" data-ok>1 2</button>
+        <button class="opt">2 2</button>
+        <button class="opt">1 1</button>
+        <button class="opt">2 1</button>
+      </div>
+      <p class="why" hidden>Same rule as TreeSet: <code>headMap(20)</code> = keys strictly below 20 → {10}, size 1. <code>tailMap(20)</code> = keys ≥ 20 → {20, 30}, size 2. Memory hook: "head excludes, tail includes".</p>
+    </div>
+  </div>
+
+  <h3 id="mock-after" data-nav="After the mock">After the mock</h3>
+  <div class="tip">
+    <p><b>Review is where the marks come from.</b> Spend 30 minutes, not 5.</p>
+    <ul>
+      <li>For <b>every</b> miss (wrong module, wrong code, or a hint you opened), write <b>one line</b>: <code>trigger words → template</code>. Example: <i>"'sliding window' + 'can repeat' → TreeMap&lt;val,count&gt;, not TreeSet"</i>.</li>
+      <li>Put these lines on one sheet. Read that sheet just before you sleep and again before the exam. It is your personal cheat sheet.</li>
+      <li>For a wrong MCQ, find the one rule you broke (for example "head excludes, tail includes", "print after the call = reversed"). Press <b>redo wrong</b> tomorrow morning.</li>
+      <li>Re-type the full solution of your two worst problems from memory, without looking. If you cannot, go back to that module's ★ template, not to this answer.</li>
+      <li>Score guide: 8+ problems named correctly and 16+ / 20 MCQs means you are ready. Less than that: revise only the modules that appear in your miss list.</li>
+    </ul>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I named the right module for at least 10 of 12 problems and scored at least 16 / 20 on rapid fire</label></div>
+</section>

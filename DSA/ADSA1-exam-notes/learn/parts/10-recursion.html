@@ -1,0 +1,705 @@
+<section class="module" id="m1" data-nav="Learn|1 · Recursion">
+  <div class="kicker">Module 1 · covers Recursion Revision, LAB 1</div>
+  <h2>Recursion and Backtracking</h2>
+  <p class="from">Trees, BST, LCA and backtracking are all recursion. Output-prediction questions on recursion are free marks if you trace carefully.</p>
+  <div class="meta"><span>Study time <b>70 min</b></span><span>Class problems <b>12</b></span><span>Exam weight <b>high</b></span><span>Foundation for <b>modules on trees</b></span></div>
+
+  <div class="big">A recursive function solves a big problem by handing a <em>smaller copy of the same problem</em> to itself, and then finishing the job with that answer.
+    <ul>
+      <li>You do <b>not</b> trace the whole thing in your head when you write recursion. You trust the smaller call.</li>
+      <li>You <b>do</b> trace it step by step when an exam asks "what does this print?". This module teaches both.</li>
+    </ul>
+  </div>
+
+  <!-- ============================ 1. RECIPE ============================ -->
+  <h3 id="m1-recipe" data-nav="The 3-step recipe">The 3-step recipe</h3>
+  <p><b>Analogy: counting a queue.</b> You stand at the end of a long queue at a ticket counter. You want to know how many people are in front of you, but you cannot see the front. So you tap the person in front and ask: "How many people are in front of <em>you</em>?" That person does the same thing. The person at the very front sees nobody ahead and says "0". Each answer travels back: each person adds 1 (for the person they asked) and passes it back. Nobody needs to see the whole queue.</p>
+  <pre class="diagram">You  →  asks P4  →  asks P3  →  asks P2  →  asks P1 (front)
+                                                "0 ahead of me"   ← base case
+You  ←  "3 + 1"  ←  "2 + 1"  ←  "1 + 1"  ←  "0 + 1"
+answer: 4 people ahead of you</pre>
+  <p>Every recursive function you write follows the same three steps:</p>
+  <ol class="steps">
+    <li><b>Define in words</b> what <code>f(args)</code> returns. Write it as a comment. Example: "<code>sumTo(n)</code> returns 1 + 2 + … + n."</li>
+    <li><b>Leap of faith.</b> Assume <code>f</code> already works for a <em>smaller</em> input. Use that answer to build the answer for the current input: <code>sumTo(n) = n + sumTo(n-1)</code>. Do not trace into the smaller call.</li>
+    <li><b>Base case.</b> Find the smallest input where you know the answer directly, without recursion: <code>sumTo(0) = 0</code>. Every call must move towards it, or the program never stops (StackOverflowError).</li>
+  </ol>
+  <pre class="code"><code>// sumTo(n) returns 1 + 2 + ... + n
+int sumTo(int n) {
+    if (n == 0) return 0;          // base case: nothing to add
+    return n + sumTo(n - 1);       // trust sumTo(n-1), add my part
+}
+
+// countDigits(n) returns how many digits n has (n &gt;= 0)
+int countDigits(int n) {
+    if (n &lt; 10) return 1;              // one digit: answer known
+    return 1 + countDigits(n / 10);    // drop last digit, trust the rest
+}</code></pre>
+  <div class="concept"><h4>Facts to know</h4><ul>
+    <li>The step-1 sentence is the most important line. If you cannot say what <code>f</code> returns, you cannot write it.</li>
+    <li>The smaller input must really be smaller: <code>n-1</code>, <code>n/10</code>, <code>i+1</code>, <code>node.left</code>.</li>
+    <li>Sometimes you need two base cases (for example Fibonacci: <code>n == 0</code> and <code>n == 1</code>).</li>
+  </ul></div>
+
+  <!-- ============================ 2. STACK ============================ -->
+  <h3 id="m1-stack" data-nav="The call stack">The call stack, drawn</h3>
+  <p>Every time a function is called, Java makes a new <b>frame</b>: a small box holding that call's own copy of its parameters and local variables. Frames are kept in a <b>stack</b> (like a pile of plates). The newest call sits on top. Only the top frame runs. When it returns, it is removed, and the frame below continues <em>from exactly the line where it paused</em>.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Step</th><th>Running frame</th><th>What happens</th><th>Stack (bottom → top)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>sumTo(3)</code></td><td>n=3, needs <code>sumTo(2)</code>, pauses</td><td>[3]</td></tr>
+      <tr><td>2</td><td><code>sumTo(2)</code></td><td>n=2, needs <code>sumTo(1)</code>, pauses</td><td>[3, 2]</td></tr>
+      <tr><td>3</td><td><code>sumTo(1)</code></td><td>n=1, needs <code>sumTo(0)</code>, pauses</td><td>[3, 2, 1]</td></tr>
+      <tr><td>4</td><td><code>sumTo(0)</code></td><td>base case, returns 0, frame removed</td><td>[3, 2, 1, 0]</td></tr>
+      <tr><td>5</td><td><code>sumTo(1)</code></td><td>resumes: 1 + 0 = 1, returns 1</td><td>[3, 2, 1]</td></tr>
+      <tr><td>6</td><td><code>sumTo(2)</code></td><td>resumes: 2 + 1 = 3, returns 3</td><td>[3, 2]</td></tr>
+      <tr><td>7</td><td><code>sumTo(3)</code></td><td>resumes: 3 + 3 = 6, returns 6</td><td>[3]</td></tr>
+    </tbody>
+  </table></div>
+  <p>Now the most important picture for output questions. Code <b>before</b> the recursive call runs while going <b>down</b>. Code <b>after</b> the call runs while coming back <b>up</b>, in <b>reverse</b> order.</p>
+  <pre class="code"><code>void downUp(int n) {
+    if (n == 0) { System.out.print("base "); return; }
+    System.out.print("down" + n + " ");   // runs going DOWN
+    downUp(n - 1);
+    System.out.print("up" + n + " ");     // runs coming back UP
+}</code></pre>
+  <pre class="diagram">downUp(3)  prints "down3"  ──┐                         ┌── prints "up3"
+  downUp(2)  prints "down2"  ──┐                   ┌── prints "up2"
+    downUp(1)  prints "down1"  ──┐             ┌── prints "up1"
+      downUp(0)  prints "base" ──┴── returns ──┘
+
+          going DOWN (calls)  →  base  →  coming UP (returns)
+
+Output: down3 down2 down1 base up1 up2 up3</pre>
+  <div class="tip">When you see code after the recursive call, expect a <b>mirror image</b>: whatever was printed going down in order 3, 2, 1 is printed coming up in order 1, 2, 3.</div>
+
+  <!-- ============================ 3. OUTPUT PREDICTION ============================ -->
+  <h3 id="m1-trace" data-nav="Output prediction method">How to solve output-prediction questions</h3>
+  <p>These questions look scary but they are mechanical. Never guess. Use paper and this method.</p>
+  <ol class="steps">
+    <li><b>Mark the code.</b> Circle the base case. Draw a line at each recursive call. Lines above it = "going down", lines below it = "coming up".</li>
+    <li><b>Draw the call tree.</b> One box per call with its argument values. A call with two recursive calls has two children. The <b>left child finishes completely</b> before the right child starts.</li>
+    <li><b>Number the calls</b> in the order they start (#1, #2, #3…). This is the order of all "going down" prints and of counter updates.</li>
+    <li><b>Keep a "shared memory" corner.</b> <code>static</code> variables, arrays, ArrayLists and objects live here: there is only <b>one</b> copy that every call changes. Primitives (<code>int</code>, <code>long</code>, <code>boolean</code>, <code>char</code>) are copied into each frame: a change inside a call does <b>not</b> change the caller's variable.</li>
+    <li><b>Short-circuit.</b> In <code>a || b</code>, if <code>a</code> is true, <code>b</code> is never called (no box for it). In <code>a &amp;&amp; b</code>, if <code>a</code> is false, <code>b</code> is never called.</li>
+    <li><b>Nested calls <code>f(f(x))</code>.</b> Finish the inner call completely, write its value, then call the outer one with that value. Write it as a chain: <code>g(8) = g(g(12)) = g(9) = …</code></li>
+    <li><b>Accumulator parameter</b> like <code>f(n, acc)</code>: the answer is built going down and the base case just returns <code>acc</code>.</li>
+    <li><b>Return values.</b> Write each returned value on the arrow back to the parent, then finish the parent's line.</li>
+    <li><b>Check.</b> Count your boxes. Try n = 0 and n = 1 first if the question has a large n, and look for a pattern.</li>
+  </ol>
+
+  <h4>Trace A · two calls and a static counter</h4>
+  <pre class="code"><code>static int calls = 0;
+static void p(int n) {
+    calls++;
+    if (n == 0) return;
+    p(n - 1);
+    System.out.print(n + " ");
+    p(n - 1);
+}
+// p(3); then print calls  →  what is printed?</code></pre>
+  <pre class="diagram">#k = order in which the call starts
+
+                          #1 p(3)
+              ┌──────────────┼──────────────┐
+           #2 p(2)        print 3        #9 p(2)
+        ┌─────┼─────┐                (same shape as #2,
+     #3 p(1) print 2 #6 p(1)          prints 1 2 1, calls #9..#15)
+    ┌───┼───┐       ┌───┼───┐
+ #4 p(0) "1" #5 p(0) #7 p(0) "1" #8 p(0)
+
+Reading left to right:  1 2 1 3 1 2 1
+calls = 1 + 2 + 4 + 8 = 15  (every level doubles: 2^(n+1) - 1)</pre>
+  <p>Output: <code>1 2 1 3 1 2 1</code> and <code>calls = 15</code>. Notice the print sits <em>between</em> the two calls, so each value is printed after its whole left side finishes.</p>
+
+  <h4>Trace B · the array changes, the int does not</h4>
+  <pre class="code"><code>static void fill(int[] a, int x, int i) {
+    if (i == a.length) return;
+    a[i] = x;
+    x++;
+    fill(a, x, i + 1);
+}
+// int[] a = new int[3]; int x = 5; fill(a, x, 0);
+// print Arrays.toString(a) and x</code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Call</th><th>x in this frame</th><th>i</th><th>shared array a after the line <code>a[i] = x</code></th></tr></thead>
+    <tbody>
+      <tr><td>fill(a, 5, 0)</td><td>5 → 6</td><td>0</td><td>[5, 0, 0]</td></tr>
+      <tr><td>fill(a, 6, 1)</td><td>6 → 7</td><td>1</td><td>[5, 6, 0]</td></tr>
+      <tr><td>fill(a, 7, 2)</td><td>7 → 8</td><td>2</td><td>[5, 6, 7]</td></tr>
+      <tr><td>fill(a, 8, 3)</td><td>8</td><td>3</td><td>base case, returns</td></tr>
+    </tbody>
+  </table></div>
+  <p>Output: <code>[5, 6, 7]</code> and <code>x = 5</code>. Every frame got its own copy of <code>x</code>, so <code>main</code>'s <code>x</code> never changed. But all frames point to the <b>same</b> array object.</p>
+
+  <h4>Trace C · building the answer on the way up</h4>
+  <pre class="code"><code>static String bin(int n) {
+    if (n == 0) return "";
+    return bin(n / 2) + (n % 2);
+}
+// bin(6) = ?</code></pre>
+  <pre class="diagram">going down                         coming up (returns)
+bin(6) → needs bin(3), then + "0"    "11" + "0" = "110"
+bin(3) → needs bin(1), then + "1"    "1"  + "1" = "11"
+bin(1) → needs bin(0), then + "1"    ""   + "1" = "1"
+bin(0) → base, returns ""            ""</pre>
+  <p>Output: <code>"110"</code> (6 in binary). The last digit <code>n % 2</code> is added <em>after</em> the call returns, so digits come out in the reverse of the order they were computed. That is why this prints binary the right way round.</p>
+
+  <div class="trap"><ul>
+    <li>Writing the output in call order when the print is <b>after</b> the call. After-call prints come out reversed.</li>
+    <li>Thinking <code>x++</code> inside a call changes the caller's <code>int x</code>. It does not. But <code>arr[0]++</code> does change the caller's array.</li>
+    <li>Forgetting to count the base-case calls in a static counter. <code>calls++</code> above runs even when <code>n == 0</code>.</li>
+    <li>Drawing a box for the right side of <code>||</code> when the left side is already true.</li>
+  </ul></div>
+
+  <!-- ============================ 4. COMPLEXITY ============================ -->
+  <h3 id="m1-cost" data-nav="Time and space">Time and space of recursion</h3>
+  <div class="concept"><h4>Two formulas</h4><ul>
+    <li><b>Time = (number of calls) × (work done inside one call, not counting the recursive calls).</b> Count calls by drawing the call tree: count boxes per level, then add the levels.</li>
+    <li><b>Space = maximum depth of the call stack</b> (the longest path from the root of the call tree to a leaf) × space per frame. A finished call frees its frame, so only one path is alive at a time.</li>
+  </ul></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Recurrence</th><th>Shape of call tree</th><th>Time</th><th>Stack depth</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>T(n) = T(n-1) + 1</code></td><td>one chain of n boxes</td><td>O(n)</td><td>O(n)</td><td>sumTo, factorial, reverse a string</td></tr>
+      <tr><td><code>T(n) = T(n/2) + 1</code></td><td>one chain, n halves each time</td><td>O(log n)</td><td>O(log n)</td><td>fast power, binary search</td></tr>
+      <tr><td><code>T(n) = 2T(n-1) + 1</code></td><td>binary tree, depth n: 1+2+4+…+2^n</td><td>O(2^n)</td><td>O(n)</td><td>Trace A, Tower of Hanoi, take/skip subsets</td></tr>
+      <tr><td><code>T(n) = T(n-1) + T(n-2) + 1</code></td><td>lopsided binary tree</td><td>O(2^n) (about 1.6^n)</td><td>O(n)</td><td>plain recursive Fibonacci</td></tr>
+      <tr><td><code>T(n) = 2T(n/2) + 1</code></td><td>binary tree, depth log n: 1+2+4+…+n</td><td>O(n)</td><td>O(log n)</td><td>visiting every node of a balanced tree</td></tr>
+      <tr><td><code>T(n) = 2T(n/2) + n</code></td><td>log n levels, each level does n work</td><td>O(n log n)</td><td>O(log n)</td><td>merge sort</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Fast power, the halving example.</b> To get a^n, compute a^(n/2) <b>once</b>, then square it. The input halves every call, so there are only about log₂ n calls. (The maths module adds <code>% MOD</code>.)</p>
+  <pre class="code"><code>long power(long a, int n) {
+    if (n == 0) return 1;              // a^0 = 1
+    long half = power(a, n / 2);       // ONE recursive call, saved in a variable
+    if (n % 2 == 0) return half * half;    // a^n = (a^(n/2))^2
+    return half * half * a;                // odd n: one extra a
+}</code></pre>
+  <div class="trap"><ul>
+    <li>Writing <code>power(a, n/2) * power(a, n/2)</code> makes <b>two</b> calls per level. That is <code>T(n) = 2T(n/2) + 1</code> = O(n), not O(log n). Always save the half in a variable.</li>
+    <li>Space is not zero just because you made no array. A recursion of depth n uses O(n) stack.</li>
+  </ul></div>
+
+  <!-- ============================ 5. BACKTRACKING ============================ -->
+  <h3 id="m1-bt" data-nav="Backtracking ★">Backtracking ★</h3>
+  <p><b>Backtracking</b> = recursion that builds an answer one choice at a time, tries every choice, and <b>undoes</b> each choice before trying the next one. Think of walking a maze: at a junction you pick a path, walk it, and if you come back you step back to the junction and try the next path.</p>
+  <p>Every backtracking function has the same three moves around a recursive call:</p>
+  <pre class="diagram">  choose      cur.add(x)              put x into the answer being built
+  explore     recurse(...)            let the smaller call finish everything after x
+  un-choose   cur.remove(last)        take x back out, so the next choice starts clean
+
+  save        res.add(new ArrayList&lt;&gt;(cur))   save a COPY, because cur keeps changing</pre>
+  <p>Decision tree for subsets of [1, 2, 3] with the "loop from start" shape. Every box is one call and every box is saved:</p>
+  <pre class="diagram">                         []
+            ┌────────────┼────────────┐
+          [1]           [2]          [3]
+        ┌──┴──┐          │
+     [1,2]  [1,3]      [2,3]
+        │
+    [1,2,3]
+
+Saved in this order: [] [1] [1,2] [1,2,3] [1,3] [2] [2,3] [3]   (8 = 2^3 subsets)</pre>
+
+  <div class="tpl"><h4>Backtracking: subsets and combinations</h4>
+    <p>Use for "all subsets / all subsequences / all combinations / choose k / all ways to pick". Time O(2^n · n) for subsets (2^n answers, copying each costs up to n). Space O(n) depth, not counting the output.</p>
+    <pre class="code"><code>// Shape 1a: subsets, take / skip  (one decision per element)
+void takeSkip(int[] a, int i, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    if (i == a.length) {                 // decided for every element
+        res.add(new ArrayList&lt;&gt;(cur));   // save a COPY
+        return;
+    }
+    cur.add(a[i]);                       // choose: take a[i]
+    takeSkip(a, i + 1, cur, res);        // explore
+    cur.remove(cur.size() - 1);          // un-choose
+    takeSkip(a, i + 1, cur, res);        // skip a[i]
+}
+
+// Shape 1b: subsets, loop from start  (gives lexicographic order if a is sorted)
+void subsets(int[] a, int start, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    res.add(new ArrayList&lt;&gt;(cur));       // every node of the tree is a subset
+    for (int i = start; i &lt; a.length; i++) {
+        cur.add(a[i]);                   // choose a[i]
+        subsets(a, i + 1, cur, res);     // explore: only later elements
+        cur.remove(cur.size() - 1);      // un-choose
+    }
+}
+
+// Shape 2: combinations of size k  (same loop, save only when full)
+void combine(int[] a, int k, int start, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    if (cur.size() == k) {               // full: save and stop
+        res.add(new ArrayList&lt;&gt;(cur));
+        return;
+    }
+    for (int i = start; i &lt; a.length; i++) {
+        cur.add(a[i]);
+        combine(a, k, i + 1, cur, res);  // i + 1: never pick the same index again
+        cur.remove(cur.size() - 1);
+    }
+}</code></pre>
+    <p>Call it as <code>subsets(a, 0, new ArrayList&lt;&gt;(), res)</code>. How to adapt: change <b>when you save</b> (always / when size is k / when sum hits target), and change <b>the next start</b>: <code>i + 1</code> = each element at most once, <code>i</code> = element may be reused.</p>
+  </div>
+
+  <div class="tpl"><h4>Backtracking: permutations</h4>
+    <p>Use for "all orders / arrangements / rearrangements". Order matters, so every position may take <b>any</b> unused element: the loop starts at 0, and a <code>used[]</code> array remembers what is taken. Time O(n! · n), space O(n).</p>
+    <pre class="code"><code>void perms(int[] a, boolean[] used, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    if (cur.size() == a.length) {        // used every element
+        res.add(new ArrayList&lt;&gt;(cur));
+        return;
+    }
+    for (int i = 0; i &lt; a.length; i++) { // any unused element can go next
+        if (used[i]) continue;
+        used[i] = true;  cur.add(a[i]);           // choose
+        perms(a, used, cur, res);                 // explore
+        cur.remove(cur.size() - 1); used[i] = false; // un-choose
+    }
+}</code></pre>
+    <p>Call it as <code>perms(a, new boolean[a.length], new ArrayList&lt;&gt;(), res)</code>. Un-choose must undo <b>both</b> the list and <code>used[i]</code>.</p>
+  </div>
+
+  <div class="concept"><h4>Duplicates and pruning</h4><ul>
+    <li><b>Duplicates in the input</b> (like [1, 2, 2]) create the same answer twice. Fix: <b>sort</b> first, then in the loop skip a value equal to the previous one <em>at the same level</em>:
+      <code>if (i &gt; start &amp;&amp; a[i] == a[i-1]) continue;</code>. It is <code>i &gt; start</code>, not <code>i &gt; 0</code>: the first element of each level is always allowed, so [2, 2] can still be built one level deeper.</li>
+    <li>For permutations with duplicates the skip is <code>if (i &gt; 0 &amp;&amp; a[i] == a[i-1] &amp;&amp; !used[i-1]) continue;</code> (worked example 3).</li>
+    <li><b>Pruning</b> = stop exploring a branch as soon as you know it cannot give an answer. Examples: the remaining sum is already negative; more ")" than "(" so far; the list is already longer than k. Pruning does not change the answer, it only saves time.</li>
+    <li><b>Counting answers</b>: subsets 2^n, combinations C(n, k), permutations n!. With n ≤ 10 for permutations or n ≤ 20 for subsets, backtracking is fine.</li>
+  </ul></div>
+
+  <div class="spot"><ul>
+    <li>"print / return <b>all</b> …", "generate every …", "all possible ways", small n (≤ 15–20) → backtracking.</li>
+    <li>"order does not matter", "subsets", "choose", "combinations" → loop from <code>start</code>, recurse with <code>i + 1</code>.</li>
+    <li>"can use a number unlimited times" → recurse with <code>i</code> (same index again).</li>
+    <li>"arrangements", "orders", "permutations" → loop from 0 with <code>used[]</code>.</li>
+    <li>"no duplicate answers", "input may contain duplicates" → sort + skip rule.</li>
+    <li>Answer must be in sorted / lexicographic order (Scaler often checks this) → sort the input first; the loop shapes then produce sorted output.</li>
+  </ul></div>
+  <div class="trap"><ul>
+    <li><code>res.add(cur)</code> without a copy. All saved entries point to the <b>same</b> list, which is empty at the end. Always <code>res.add(new ArrayList&lt;&gt;(cur))</code>.</li>
+    <li>Forgetting the un-choose line. Old choices leak into later answers.</li>
+    <li><code>cur.remove(x)</code> on an <code>ArrayList&lt;Integer&gt;</code> with an <code>int</code> removes by <b>index</b>. Use <code>cur.remove(cur.size() - 1)</code>.</li>
+  </ul></div>
+
+  <!-- ============================ 6. TREES ============================ -->
+  <h3 id="m1-tree" data-nav="Recursion on trees ★">Recursion on trees ★</h3>
+  <p>A binary tree is a recursive object: a node, plus a left subtree, plus a right subtree. Each subtree is a smaller tree. So the recipe fits perfectly: <b>base case</b> = <code>null</code> (empty tree), <b>leap of faith</b> = "the call on <code>node.left</code> gives me the correct answer for the left subtree".</p>
+  <pre class="code"><code>class TreeNode {
+    int val; TreeNode left, right;
+    TreeNode(int x) { val = x; }
+}</code></pre>
+  <pre class="diagram">example tree             preorder  (me, L, R):  1 2 4 5 3 6
+        1                inorder   (L, me, R):  4 2 5 1 3 6
+       / \               postorder (L, R, me):  4 5 2 6 3 1
+      2   3
+     / \   \
+    4   5   6</pre>
+  <pre class="code"><code>void inorder(TreeNode node, ArrayList&lt;Integer&gt; out) {
+    if (node == null) return;
+    inorder(node.left, out);     // left subtree first
+    out.add(node.val);           // then me
+    inorder(node.right, out);    // then right subtree
+}
+// preorder: out.add(node.val) BEFORE both calls.  postorder: AFTER both calls.</code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Order</th><th>When "me" runs</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td>Preorder</td><td>before the children</td><td>work going down: pass depth / path sum / allowed range to children, copy a tree, print root-to-node paths</td></tr>
+      <tr><td>Inorder</td><td>between the children</td><td>BST: gives values in <b>sorted</b> order (kth smallest, validate BST)</td></tr>
+      <tr><td>Postorder</td><td>after the children</td><td>anything that needs the children's answers first: height, size, sum, diameter, "is balanced", deleting a tree</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tpl"><h4>Tree recursion: ask children, combine at node</h4>
+    <p>Use when the answer for a node depends on the answers of its subtrees (postorder). Time O(n) (each node visited once), space O(h) where h is the height.</p>
+    <pre class="code"><code>int height(TreeNode node) {           // number of NODES on the longest root-to-leaf path
+    if (node == null) return 0;       // empty tree has height 0
+    int l = height(node.left);        // ask left child
+    int r = height(node.right);       // ask right child
+    return 1 + Math.max(l, r);        // combine: me + taller side
+}
+int size(TreeNode node) {
+    if (node == null) return 0;
+    return 1 + size(node.left) + size(node.right);
+}
+long sum(TreeNode node) {
+    if (node == null) return 0;
+    return node.val + sum(node.left) + sum(node.right);
+}
+int maxVal(TreeNode node) {
+    if (node == null) return Integer.MIN_VALUE;   // neutral value for max
+    return Math.max(node.val, Math.max(maxVal(node.left), maxVal(node.right)));
+}</code></pre>
+    <p>How to adapt: (1) decide what <code>null</code> returns (the "neutral" value: 0 for size/sum/height, MIN_VALUE for max, <code>true</code> for "is valid"); (2) decide how to combine <code>l</code>, <code>r</code> and <code>node.val</code>. If the question asks for something that is not what the parent needs (like diameter), return what the parent needs and update a field on the side (worked example 5).</p>
+  </div>
+
+  <div class="tpl"><h4>Tree recursion: pass information down</h4>
+    <p>Use when a node needs to know something about the path <b>above</b> it: depth, sum so far, allowed min/max (BST check), the path itself. Put it in a parameter and change it for the children.</p>
+    <pre class="code"><code>// count root-to-leaf paths whose sum equals target
+int countPaths(TreeNode node, int remaining) {
+    if (node == null) return 0;
+    remaining -= node.val;                              // use my value
+    if (node.left == null &amp;&amp; node.right == null)        // leaf: path ends here
+        return remaining == 0 ? 1 : 0;
+    return countPaths(node.left, remaining) + countPaths(node.right, remaining);
+}
+
+// sum of the depths of all nodes (root has depth 0)
+int sumOfDepths(TreeNode node, int depth) {
+    if (node == null) return 0;
+    return depth + sumOfDepths(node.left, depth + 1) + sumOfDepths(node.right, depth + 1);
+}</code></pre>
+    <p>Call as <code>countPaths(root, target)</code> and <code>sumOfDepths(root, 0)</code>. On the example tree, <code>countPaths(root, 7)</code> = 1 (path 1→2→4). Because <code>remaining</code> is an <code>int</code>, each child gets its own copy: no un-choose needed. If you pass a <b>list</b> down (the path), you must un-choose like backtracking.</p>
+  </div>
+
+  <div class="trap"><ul>
+    <li>A leaf is <code>left == null &amp;&amp; right == null</code>. Do not check "path ends" at <code>node == null</code>: a node with one child would then be counted as a path end.</li>
+    <li>Height: some questions count <b>edges</b> (null = -1, leaf = 0), some count <b>nodes</b> (null = 0, leaf = 1). Read the sample output.</li>
+    <li><b>Stack overflow.</b> Recursion depth = tree height. A skewed tree (a chain) of 10^5 nodes means 10^5 frames, and Java's default stack usually overflows around 10^4 frames: <code>StackOverflowError</code>, failed test cases. If N can be 10^5 and the tree may be a chain, use an iterative version with an <code>ArrayDeque</code> as your own stack, or BFS.</li>
+  </ul></div>
+
+  <!-- ============================ 7. WORKED EXAMPLES ============================ -->
+  <h3 id="m1-examples" data-nav="Worked examples">Worked examples</h3>
+  <p>Each one looks new, but each is one of the templates above with one or two lines changed. Read the "Template" step carefully: that is the skill the exam tests.</p>
+
+  <article class="ex" id="m1-ex1">
+    <header><h3>Worked example 1: Generate balanced brackets</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given <code>n</code>, return all strings of <code>n</code> pairs of round brackets that are balanced (every "(" is closed by a later ")"), in lexicographic order.</p>
+    <div class="io">Input: n = 3
+Output: ["((()))", "(()())", "(())()", "()(())", "()()()"]</div>
+    <ol class="think">
+      <li><b>Ask:</b> build strings of length 2n from "(" and ")", keep only the valid ones.</li>
+      <li><b>Brute force:</b> all 2^(2n) strings, check each one in O(n): O(n · 4^n). Works only for tiny n.</li>
+      <li><b>Key observation:</b> we can tell <em>while building</em> whether a prefix can still become valid. We may add "(" while <code>open &lt; n</code>. We may add ")" only while <code>close &lt; open</code> (there is something to close). Any prefix following these two rules can always be finished, so we never build a bad string.</li>
+      <li><b>Template:</b> backtracking with <b>two choices</b> instead of a loop (like take/skip), with pruning built into the <code>if</code> conditions. Save when the length is 2n. Trying "(" before ")" gives lexicographic order because "(" &lt; ")" in ASCII.</li>
+      <li><b>Edge cases:</b> n = 0 → one empty string <code>[""]</code>. The count grows fast (n = 4 gives 14), but n is small in such questions.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(answers · n) time · O(n) space</span></summary>
+      <pre class="code"><code>ArrayList&lt;String&gt; generateParentheses(int n) {
+    ArrayList&lt;String&gt; res = new ArrayList&lt;&gt;();
+    gen(n, 0, 0, new StringBuilder(), res);
+    return res;
+}
+void gen(int n, int open, int close, StringBuilder cur, ArrayList&lt;String&gt; res) {
+    if (cur.length() == 2 * n) {             // used all 2n characters
+        res.add(cur.toString());             // toString() makes a copy
+        return;
+    }
+    if (open &lt; n) {                          // can still open a bracket
+        cur.append('(');
+        gen(n, open + 1, close, cur, res);
+        cur.deleteCharAt(cur.length() - 1);  // un-choose
+    }
+    if (close &lt; open) {                      // can only close an open one
+        cur.append(')');
+        gen(n, open, close + 1, cur, res);
+        cur.deleteCharAt(cur.length() - 1);
+    }
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m1-ex2">
+    <header><h3>Worked example 2: All subsets, input has duplicates</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given an array that may contain repeated numbers, return all <b>distinct</b> subsets. Each subset in non-decreasing order, and the list of subsets in lexicographic order.</p>
+    <div class="io">Input: [2, 1, 2]
+Output: [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]</div>
+    <ol class="think">
+      <li><b>Ask:</b> every subset, but [1, 2] using the first 2 and [1, 2] using the second 2 count as the same, so print it once.</li>
+      <li><b>Brute force:</b> make all 2^n subsets, sort each, put them in a HashSet of lists, then sort the set. Works, O(2^n · n log n), but messy and easy to get wrong.</li>
+      <li><b>Key observation:</b> after sorting ([1, 2, 2]), duplicates are neighbours. A duplicate answer appears only when, <em>at the same level of the loop</em>, we start a branch with a value we already started a branch with. So at one level, try each distinct value once.</li>
+      <li><b>Template:</b> subsets "loop from start" + sort + the skip line <code>if (i &gt; start &amp;&amp; a[i] == a[i-1]) continue;</code>. At level start = 0 the second 2 is skipped (branch [2] already done). Inside branch [2], start points at the second 2 and <code>i == start</code>, so [2, 2] is still built.</li>
+      <li><b>Edge cases:</b> empty array → <code>[[]]</code>. All equal [2, 2, 2] → 4 subsets ([], [2], [2,2], [2,2,2]). No duplicates → normal 2^n.</li>
+    </ol>
+    <pre class="diagram">sorted [1, 2, 2]                     []
+                       ┌──────────────┼──────────────┐
+                      [1]            [2]        second 2: SKIPPED
+                 ┌─────┴─────┐        │         (i &gt; start, same as a[i-1])
+              [1,2]   second 2      [2,2]
+                │      SKIPPED
+             [1,2,2]</pre>
+    <details><summary>Show code <span class="cx">O(2^n · n) time · O(n) space</span></summary>
+      <pre class="code"><code>ArrayList&lt;ArrayList&lt;Integer&gt;&gt; subsetsWithDup(int[] a) {
+    Arrays.sort(a);                                  // equal values side by side
+    ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    dupSubsets(a, 0, new ArrayList&lt;&gt;(), res);
+    return res;
+}
+void dupSubsets(int[] a, int start, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    res.add(new ArrayList&lt;&gt;(cur));
+    for (int i = start; i &lt; a.length; i++) {
+        if (i &gt; start &amp;&amp; a[i] == a[i - 1]) continue; // same value already tried at this level
+        cur.add(a[i]);
+        dupSubsets(a, i + 1, cur, res);
+        cur.remove(cur.size() - 1);
+    }
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m1-ex3">
+    <header><h3>Worked example 3: All distinct rearrangements of a word</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given a string that may contain repeated letters, return all distinct rearrangements (anagrams) in sorted order.</p>
+    <div class="io">Input: "aab"
+Output: ["aab", "aba", "baa"]</div>
+    <ol class="think">
+      <li><b>Ask:</b> permutations of the letters, without printing the same word twice.</li>
+      <li><b>Brute force:</b> generate all n! permutations into a TreeSet&lt;String&gt; (removes duplicates and sorts). Fine for tiny n but wastes time making the same word many times ("aaaa" makes 24 copies of one word).</li>
+      <li><b>Key observation:</b> a duplicate word appears when, for the same position, we place letter "a" from index 0 once and letter "a" from index 1 again. Rule after sorting: among equal letters, always use them <b>left to right</b>. So use <code>c[i]</code> only if the equal letter before it, <code>c[i-1]</code>, is already used. If <code>c[i-1]</code> is free, skip <code>c[i]</code>.</li>
+      <li><b>Template:</b> permutations with <code>used[]</code> + sort + the skip line <code>if (i &gt; 0 &amp;&amp; c[i] == c[i-1] &amp;&amp; !used[i-1]) continue;</code>. Use a StringBuilder instead of a list.</li>
+      <li><b>Edge cases:</b> one letter → itself. All same letters ("aaa") → exactly one word. All distinct → n! words.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n! · n) time worst case · O(n) space</span></summary>
+      <pre class="code"><code>ArrayList&lt;String&gt; uniquePerms(String s) {
+    char[] c = s.toCharArray();
+    Arrays.sort(c);                                   // equal letters side by side
+    ArrayList&lt;String&gt; res = new ArrayList&lt;&gt;();
+    permDup(c, new boolean[c.length], new StringBuilder(), res);
+    return res;
+}
+void permDup(char[] c, boolean[] used, StringBuilder cur, ArrayList&lt;String&gt; res) {
+    if (cur.length() == c.length) { res.add(cur.toString()); return; }
+    for (int i = 0; i &lt; c.length; i++) {
+        if (used[i]) continue;
+        // same letter as the previous one, and that one is free again:
+        // we already tried this letter in this position, so skip
+        if (i &gt; 0 &amp;&amp; c[i] == c[i - 1] &amp;&amp; !used[i - 1]) continue;
+        used[i] = true; cur.append(c[i]);
+        permDup(c, used, cur, res);
+        cur.deleteCharAt(cur.length() - 1); used[i] = false;
+    }
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m1-ex4">
+    <header><h3>Worked example 4: Coins that make an amount (reuse allowed)</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given coin values and a target, list every way to pick coins (each value can be used any number of times) that adds up exactly to the target. Each way in non-decreasing order, no repeated ways, ways sorted. (Often called "Combination Sum".)</p>
+    <div class="io">Input: coins = [2, 3, 6, 7], target = 7
+Output: [[2, 2, 3], [7]]</div>
+    <ol class="think">
+      <li><b>Ask:</b> combinations (order does not matter, [2,2,3] = [3,2,2]) whose sum is the target, with repetition.</li>
+      <li><b>Brute force:</b> try every count of every coin with nested loops: impossible to write for unknown n, and exponential anyway.</li>
+      <li><b>Key observation:</b> it is the combinations loop, but after choosing coin <code>i</code> we may choose it <b>again</b>, so the next call starts at <code>i</code>, not <code>i + 1</code>. Starting at <code>i</code> (never going back to smaller indexes) keeps each way in non-decreasing order, so [2,3,2] is never built.</li>
+      <li><b>Template:</b> combinations template with three changes: carry <code>remaining</code> instead of a size; save when <code>remaining == 0</code>; recurse with <code>i</code>. <b>Pruning:</b> after sorting, if <code>a[i] &gt; remaining</code> then all later coins are too big too, so <code>break</code>. Add the duplicate-skip line in case the input repeats a value.</li>
+      <li><b>Edge cases:</b> no way exists (coins [2], target 1) → empty list. Duplicate coins in input ([2, 2, 3]) → still no repeated ways.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">exponential time · O(target / min coin) space</span></summary>
+      <pre class="code"><code>ArrayList&lt;ArrayList&lt;Integer&gt;&gt; combinationSum(int[] a, int target) {
+    Arrays.sort(a);                                   // sorted: lets us prune with break
+    ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    comboSum(a, target, 0, new ArrayList&lt;&gt;(), res);
+    return res;
+}
+void comboSum(int[] a, int remaining, int start, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    if (remaining == 0) { res.add(new ArrayList&lt;&gt;(cur)); return; }  // exact hit
+    for (int i = start; i &lt; a.length; i++) {
+        if (a[i] &gt; remaining) break;                 // pruning: bigger ones won't fit either
+        if (i &gt; start &amp;&amp; a[i] == a[i - 1]) continue; // input duplicates: avoid repeated lists
+        cur.add(a[i]);
+        comboSum(a, remaining - a[i], i, cur, res);  // i, NOT i + 1: a[i] may be used again
+        cur.remove(cur.size() - 1);
+    }
+}</code></pre></details>
+    <div class="tip">If each number may be used <b>at most once</b> and the input has duplicates (often called "Combination Sum II"), change only one thing: recurse with <code>i + 1</code>. The skip line stays.</div>
+  </article>
+
+  <article class="ex" id="m1-ex5">
+    <header><h3>Worked example 5: Longest path between any two nodes (diameter)</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given the root of a binary tree, return the number of <b>edges</b> on the longest path between any two nodes. The path does not have to pass through the root.</p>
+    <div class="io">Input: the example tree above (1; 2, 3; 4, 5, -, 6)
+Output: 4   (path 4 → 2 → 1 → 3 → 6)</div>
+    <ol class="think">
+      <li><b>Ask:</b> among all pairs of nodes, the longest distance.</li>
+      <li><b>Brute force:</b> for every node, compute <code>height(left) + height(right)</code> by calling <code>height</code> again: O(n) per node, O(n²) total. Too slow for n = 10^5.</li>
+      <li><b>Key observation:</b> every path has one highest node where it "bends". The longest path bending at <code>node</code> = height(left) + height(right) (heights counted in nodes = edges going down from node). So during <b>one</b> postorder height computation, we can check this value at every node.</li>
+      <li><b>Template:</b> "ask children, combine at node" for <b>height</b>. The function returns what the <em>parent</em> needs (height), and the real answer is kept in a field <code>best</code> updated at each node. This "return one thing, record another" trick appears in many tree questions (max path sum, longest same-value path).</li>
+      <li><b>Edge cases:</b> empty tree or one node → 0. Longest path entirely inside the left subtree (not through root) → still found, because we check at every node. Reset <code>best</code> at the start of each call to <code>diameter</code> (Scaler runs many tests on one object).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) space</span></summary>
+      <pre class="code"><code>int best;
+int diameter(TreeNode root) {
+    best = 0;
+    depth(root);
+    return best;
+}
+int depth(TreeNode node) {              // returns height in nodes
+    if (node == null) return 0;
+    int l = depth(node.left);
+    int r = depth(node.right);
+    best = Math.max(best, l + r);       // longest path that bends at this node
+    return 1 + Math.max(l, r);          // what my parent needs
+}</code></pre></details>
+  </article>
+
+  <!-- ============================ 8. PRACTICE ============================ -->
+  <h3 id="m1-practice" data-nav="Recall and quiz">Recall and quiz</h3>
+  <p>Answer each card out loud before opening it.</p>
+  <details class="recall"><summary>What are the 3 steps for writing any recursive function?</summary><div>(1) Say in words what <code>f(args)</code> returns. (2) Leap of faith: assume <code>f</code> works on a smaller input and build the current answer from it. (3) Base case: the smallest input, answered directly.</div></details>
+  <details class="recall"><summary>Code before the recursive call vs code after it: when does each run?</summary><div>Before the call: while going down, in call order. After the call: while coming back up, in reverse order (the deepest call finishes first).</div></details>
+  <details class="recall"><summary>How do you find the time and the space of a recursive function?</summary><div>Time = number of calls × work in one call (draw the call tree, count boxes per level). Space = maximum depth of the call stack (longest root-to-leaf path in the call tree).</div></details>
+  <details class="recall"><summary>Why <code>res.add(new ArrayList&lt;&gt;(cur))</code> and not <code>res.add(cur)</code>?</summary><div><code>cur</code> is one shared list that keeps changing (and is empty at the end). Adding it stores a reference, so every saved entry would show the final state. A copy freezes the current state.</div></details>
+  <details class="recall"><summary>Next call with <code>i + 1</code>, with <code>i</code>, or loop from 0 with <code>used[]</code>: which problem needs which?</summary><div><code>i + 1</code>: subsets/combinations, each element at most once. <code>i</code>: combinations where an element may be reused (combination sum). Loop from 0 + <code>used[]</code>: permutations, where order matters.</div></details>
+  <details class="recall"><summary>Which traversal: height of a tree? sorted values of a BST? passing depth to children?</summary><div>Height: postorder (needs children's answers first). Sorted BST values: inorder. Passing depth / path sum / bounds down: preorder-style, as a parameter.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+
+    <div class="quiz" id="m1-q1">
+      <p class="q">What does <code>q1(1)</code> print?</p>
+      <pre class="code"><code>static void q1(int n) {
+    if (n &gt; 3) return;
+    System.out.print(n);
+    q1(n + 1);
+    System.out.print(n);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>123321</button>
+        <button class="opt">123123</button>
+        <button class="opt">321123</button>
+        <button class="opt">1234321</button>
+      </div>
+      <p class="why" hidden>Going down prints 1, 2, 3 (q1(4) hits the base case and prints nothing). Coming back up, the after-call prints run in reverse: 3, 2, 1. Together: 123321. "1234321" is wrong because q1(4) returns before printing.</p>
+    </div>
+
+    <div class="quiz" id="m1-q2">
+      <p class="q">What is printed?</p>
+      <pre class="code"><code>static void inc(int x, int[] arr) {
+    if (x == 0) return;
+    x--;
+    arr[0]++;
+    inc(x, arr);
+}
+// in main:
+int x = 3; int[] arr = {0};
+inc(x, arr);
+System.out.println(x + " " + arr[0]);</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>3 3</button>
+        <button class="opt">0 3</button>
+        <button class="opt">0 0</button>
+        <button class="opt">3 0</button>
+      </div>
+      <p class="why" hidden><code>x</code> is an <code>int</code>: each call gets its own copy, so <code>main</code>'s x stays 3. <code>arr</code> points to one shared array: the three calls with x = 3, 2, 1 each add 1, so arr[0] = 3.</p>
+    </div>
+
+    <div class="quiz" id="m1-q3">
+      <p class="q">What does <code>g(8)</code> return?</p>
+      <pre class="code"><code>static int g(int n) {
+    if (n &gt; 10) return n - 3;
+    return g(g(n + 4));
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>8</button>
+        <button class="opt">9</button>
+        <button class="opt">11</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>Inner call first, then outer. g(8) = g(g(12)) = g(9). g(9) = g(g(13)) = g(10). g(10) = g(g(14)) = g(11) = 11 − 3 = 8.</p>
+    </div>
+
+    <div class="quiz" id="m1-q4">
+      <p class="q">After <code>c = 0; r(8);</code> what is <code>c</code>?</p>
+      <pre class="code"><code>static int c = 0;
+static void r(int n) {
+    c++;
+    if (n &lt;= 1) return;
+    r(n / 2);
+    r(n / 2);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>15</button>
+        <button class="opt">8</button>
+        <button class="opt">4</button>
+        <button class="opt">16</button>
+      </div>
+      <p class="why" hidden>Draw the call tree: one r(8), two r(4), four r(2), eight r(1). Every call (including base calls) does <code>c++</code>: 1 + 2 + 4 + 8 = 15. "4" is the depth, not the number of calls.</p>
+    </div>
+
+    <div class="quiz" id="m1-q5">
+      <p class="q">What is the time complexity of this power function?</p>
+      <pre class="code"><code>static long slowPow(long a, int n) {
+    if (n == 0) return 1;
+    if (n % 2 == 0) return slowPow(a, n / 2) * slowPow(a, n / 2);
+    return a * slowPow(a, n - 1);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>O(n)</button>
+        <button class="opt">O(log n)</button>
+        <button class="opt">O(n log n)</button>
+        <button class="opt">O(2^n)</button>
+      </div>
+      <p class="why" hidden>It calls itself <b>twice</b> on n/2: T(n) = 2T(n/2) + 1. The call tree has log n levels with 1, 2, 4, …, n boxes, about 2n calls in total: O(n). Save <code>half</code> in a variable to get O(log n).</p>
+    </div>
+
+    <div class="quiz" id="m1-q6">
+      <p class="q">The recursive <code>height(root)</code> from the template is run on a tree that is a single chain of n nodes (every node has only a right child). Time and extra space?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(n) time, O(n) space</button>
+        <button class="opt">O(n) time, O(1) space</button>
+        <button class="opt">O(log n) time, O(log n) space</button>
+        <button class="opt">O(n) time, O(log n) space</button>
+      </div>
+      <p class="why" hidden>Each node is visited once: O(n) time. Space = maximum stack depth = height of the tree, which is n for a chain. O(log n) space holds only for a balanced tree. This is also why a chain of 10^5 nodes can cause StackOverflowError.</p>
+    </div>
+
+    <div class="quiz" id="m1-q7">
+      <p class="q">What does <code>out</code> print after <code>bad(0, new ArrayList&lt;&gt;())</code>?</p>
+      <pre class="code"><code>static ArrayList&lt;List&lt;Integer&gt;&gt; out = new ArrayList&lt;&gt;();
+static void bad(int i, List&lt;Integer&gt; cur) {
+    if (i == 2) { out.add(cur); return; }
+    cur.add(i);
+    bad(i + 1, cur);
+    cur.remove(cur.size() - 1);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>[[]]</button>
+        <button class="opt">[[0, 1]]</button>
+        <button class="opt">[[0], [0, 1]]</button>
+        <button class="opt">[[0, 1], []]</button>
+      </div>
+      <p class="why" hidden>At the moment of saving, cur is [0, 1], but <code>out.add(cur)</code> stores a reference to the same list, not a copy. The two un-choose lines then empty that list, so the saved entry shows []. Fix: <code>out.add(new ArrayList&lt;&gt;(cur))</code>.</p>
+    </div>
+
+    <div class="quiz" id="m1-q8">
+      <p class="q">In the subsets-with-duplicates code, someone writes <code>if (i &gt; 0 &amp;&amp; a[i] == a[i-1]) continue;</code> instead of <code>i &gt; start</code>. For input [1, 2, 2], what goes wrong?</p>
+      <div class="opts">
+        <button class="opt" data-ok>[2, 2] and [1, 2, 2] are missing</button>
+        <button class="opt">Nothing changes; still the same 6 subsets</button>
+        <button class="opt">[2] and [1, 2] now appear twice</button>
+        <button class="opt">Only [1, 2] is missing from the answer</button>
+      </div>
+      <p class="why" hidden>With <code>i &gt; 0</code>, the second 2 is skipped at <b>every</b> level, even as the first choice of a deeper level. So no subset can ever contain two 2s. The output becomes [], [1], [1,2], [2]. With <code>i &gt; start</code>, the first element of each level is always allowed.</p>
+    </div>
+
+    <div class="quiz" id="m1-q9">
+      <p class="q">You must compute, for every node, the size of its subtree. Which traversal order fits?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Postorder: get both children's sizes first, then 1 + left + right</button>
+        <button class="opt">Preorder: pass the size down to the children as a parameter</button>
+        <button class="opt">Inorder: the sizes come out sorted, so read them in order</button>
+        <button class="opt">Any order: the size of a node does not depend on its children</button>
+      </div>
+      <p class="why" hidden>A node's subtree size depends on its children's sizes, so the children must finish first: "ask children, combine at node" = postorder. Preorder passes information from the <em>parent</em>, which does not know the size below.</p>
+    </div>
+
+    <div class="quiz" id="m1-q10">
+      <p class="q">What does <code>mystery(root)</code> return for this tree?</p>
+      <pre class="diagram">        7
+       / \
+      3   9
+     /   / \
+    1   8   4
+         \
+          2</pre>
+      <pre class="code"><code>static int mystery(TreeNode node) {
+    if (node == null) return 0;
+    if (node.left == null &amp;&amp; node.right == null) return 1;
+    return mystery(node.left) + mystery(node.right);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>3</button>
+        <button class="opt">4</button>
+        <button class="opt">7</button>
+        <button class="opt">2</button>
+      </div>
+      <p class="why" hidden>It counts leaves (nodes with no children): 1, 2 and 4. Node 8 is not a leaf because it has a right child 2. Node 3 has one child (1), so it is not a leaf either. Answer 3.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>

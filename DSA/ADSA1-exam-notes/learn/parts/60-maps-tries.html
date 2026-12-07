@@ -1,0 +1,1199 @@
+<section class="module" id="m6" data-nav="6 · TreeMap &amp; TreeSet">
+  <div class="kicker">Module 6 · covers TreeMap &amp; TreeSet, TreeMap &amp; TreeSet Problems, LAB 5</div>
+  <h2>TreeMap &amp; TreeSet</h2>
+  <p class="from">The exam loves "what does this call return?" questions here, and many coding problems become easy once you see "I need a sorted collection that keeps changing".</p>
+  <div class="meta"><span>Study time <b>60 min</b></span><span>Class problems <b>6</b></span><span>Exam weight <b>high (API MCQs)</b></span></div>
+
+  <div class="big">A <b>TreeSet</b> is a HashSet that keeps its items <b>sorted</b>. A <b>TreeMap</b> is a HashMap that keeps its keys
+    <b>sorted</b>. Think of a shelf of numbered files: you can add or remove a file at any time, and you can still ask
+    "which file has the smallest number that is at least 47?" without searching the whole shelf.
+    <ul>
+      <li>Inside, it is a <b>balanced BST</b> (a red-black tree, the same BST from Module 4 that fixes its own height). Height ≈ log n, so <b>every operation is O(log n)</b>.</li>
+      <li>You get BST powers for free: smallest, largest, <b>nearest value</b> (floor / ceiling), ranges, and walking in sorted order, all while items keep being added and removed.</li>
+    </ul>
+  </div>
+
+  <h3 id="m6-what" data-nav="What it is">What it is, and what it costs</h3>
+  <p>You never see the tree, but it helps to picture it. Here is a TreeSet holding 10 20 30 40 50:</p>
+  <pre class="diagram">            30                 floor(35) = "biggest value &lt;= 35":
+          /    \                 at 30: 30 &lt;= 35, remember 30, go right
+        20      40               at 40: 40 &gt; 35, go left
+       /          \              fell off the tree: answer 30
+     10            50          Same walk as floor in a BST (Module 4). It is O(height) = O(log n).</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Operation</th><th>HashSet / HashMap</th><th>TreeSet / TreeMap</th><th>Sorted array</th></tr></thead>
+    <tbody>
+      <tr><td>add / put</td><td>O(1)</td><td>O(log n)</td><td>O(n) (shift items)</td></tr>
+      <tr><td>remove</td><td>O(1)</td><td>O(log n)</td><td>O(n)</td></tr>
+      <tr><td>contains / get</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td></tr>
+      <tr><td>min, max</td><td>O(n)</td><td>O(log n)</td><td>O(1)</td></tr>
+      <tr><td>floor, ceiling (nearest)</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+      <tr><td>loop in sorted order</td><td>not possible (random order)</td><td>O(n)</td><td>O(n)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Facts to know</h4><ul>
+    <li><b>No duplicates.</b> A TreeSet is a set: <code>add</code> of an existing value does nothing and returns <code>false</code>. A TreeMap has one value per key. For duplicates, use a <b>TreeMap&lt;value, count&gt;</b> (template 2).</li>
+    <li><b>Sorted by key</b>, using <code>compareTo</code> (natural order) or the <code>Comparator</code> you pass to the constructor. Strings sort as text: "10" comes before "9".</li>
+    <li><b>No null keys.</b> To place a key it must compare it, and <code>null</code> cannot be compared: NullPointerException. (A HashMap allows one null key. A TreeMap still allows null <i>values</i>.)</li>
+    <li>Imports: <code>import java.util.*;</code> gives TreeMap, TreeSet, Map, Comparator.</li>
+  </ul></div>
+
+  <h3 id="m6-when" data-nav="When to use it">When to choose it</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>What the problem needs</th><th>Best tool</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Only "is x there?" or "how many x?"</td><td>HashSet / HashMap</td><td>O(1), order not needed</td></tr>
+      <tr><td>Data is fixed first, then only questions</td><td>Sort once + binary search</td><td>Simpler and faster</td></tr>
+      <tr><td>Only the min (or only the max), remove only the top</td><td>PriorityQueue</td><td>O(log n) and simple</td></tr>
+      <tr><td><b>Nearest</b> value, smallest ≥ x, largest ≤ x, a range, <b>while items change</b></td><td><b>TreeSet / TreeMap</b></td><td>floor / ceiling in O(log n)</td></tr>
+      <tr><td>Min / max after removing <b>any</b> item (not only the top)</td><td><b>TreeMap&lt;value, count&gt;</b></td><td><code>PriorityQueue.remove(x)</code> is O(n)</td></tr>
+      <tr><td>Things in sorted order by key (report "by name", "by time")</td><td><b>TreeMap</b></td><td>Iteration is already sorted</td></tr>
+    </tbody>
+  </table></div>
+  <div class="spot"><ul>
+    <li>"<b>nearest</b>", "<b>closest</b>", "smallest value <b>at least</b> x", "largest value <b>at most</b> x", "next bigger", "previous smaller" → <code>ceiling</code> / <code>floor</code> / <code>higher</code> / <code>lower</code>.</li>
+    <li>"after each update / insertion / deletion, report the min / max / median" → multiset (TreeMap&lt;value, count&gt;).</li>
+    <li>"intervals", "bookings", "does the new one overlap", "free slots" → TreeMap&lt;start, end&gt; with <code>floorEntry</code> / <code>ceilingEntry</code>.</li>
+    <li>"how many are active at the busiest time", "add +1 on a range" → difference map: TreeMap&lt;point, change&gt; then sweep in key order.</li>
+    <li>"sliding window" + "max − min" or "a value within t" → TreeMap / TreeSet of the window.</li>
+  </ul></div>
+
+  <h3 id="m6-set-api" data-nav="TreeSet API">TreeSet API (learn this table)</h3>
+  <p>All examples use <code>s = [10, 20, 30, 40]</code>. Every call is O(log n) except the ones that walk many items.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Call</th><th>Meaning</th><th>Example on s</th><th>When nothing fits</th></tr></thead>
+    <tbody>
+      <tr><td><code>first()</code> / <code>last()</code></td><td>smallest / largest</td><td>10 / 40</td><td><b>NoSuchElementException</b> on an empty set</td></tr>
+      <tr><td><code>floor(x)</code></td><td>largest value <b>≤ x</b></td><td>floor(25) = 20, floor(20) = 20</td><td><code>null</code></td></tr>
+      <tr><td><code>ceiling(x)</code></td><td>smallest value <b>≥ x</b></td><td>ceiling(25) = 30, ceiling(20) = 20</td><td><code>null</code></td></tr>
+      <tr><td><code>lower(x)</code></td><td>largest value <b>&lt; x</b> (strict)</td><td>lower(20) = 10</td><td><code>null</code> (lower(10) = null)</td></tr>
+      <tr><td><code>higher(x)</code></td><td>smallest value <b>&gt; x</b> (strict)</td><td>higher(20) = 30</td><td><code>null</code> (higher(40) = null)</td></tr>
+      <tr><td><code>pollFirst()</code> / <code>pollLast()</code></td><td>remove and return smallest / largest</td><td>10 (s becomes [20, 30, 40])</td><td><code>null</code> on an empty set</td></tr>
+      <tr><td><code>add(x)</code></td><td>insert; <code>true</code> if it was new</td><td>add(20) → <code>false</code>, add(25) → <code>true</code></td><td>-</td></tr>
+      <tr><td><code>remove(x)</code></td><td>delete; <code>true</code> if it was there</td><td>remove(30) → <code>true</code></td><td><code>false</code></td></tr>
+      <tr><td><code>contains(x)</code></td><td>is x present?</td><td>contains(35) → <code>false</code></td><td>-</td></tr>
+      <tr><td><code>headSet(x)</code></td><td>all values <b>&lt; x</b> (x <b>excluded</b>)</td><td>headSet(30) = [10, 20]</td><td>empty set</td></tr>
+      <tr><td><code>headSet(x, true)</code></td><td>all values ≤ x</td><td>headSet(30, true) = [10, 20, 30]</td><td>empty set</td></tr>
+      <tr><td><code>tailSet(x)</code></td><td>all values <b>≥ x</b> (x <b>included</b>)</td><td>tailSet(30) = [30, 40]</td><td>empty set</td></tr>
+      <tr><td><code>tailSet(x, false)</code></td><td>all values &gt; x</td><td>tailSet(30, false) = [40]</td><td>empty set</td></tr>
+      <tr><td><code>subSet(a, b)</code></td><td>a ≤ value &lt; b (like <code>substring</code>)</td><td>subSet(20, 40) = [20, 30]</td><td>empty set</td></tr>
+      <tr><td><code>subSet(a, true, b, true)</code></td><td>a ≤ value ≤ b</td><td>[20, 30, 40]</td><td>empty set</td></tr>
+      <tr><td><code>descendingSet()</code></td><td>same items, big to small</td><td>[40, 30, 20, 10]</td><td>-</td></tr>
+      <tr><td><code>size()</code>, <code>isEmpty()</code></td><td>how many, any at all?</td><td>4, false</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Three memory hooks</h4><ul>
+    <li><b>floor / ceiling include x</b> (like Math.floor(3.0) = 3). <b>lower / higher are strict</b> (they skip x).</li>
+    <li><b>head excludes, tail includes</b>, exactly like <code>substring(a, b)</code>: start included, end excluded. <code>subSet(a, b)</code> follows the same rule.</li>
+    <li><b>"Give me a value" calls return null</b> when nothing fits (floor, ceiling, lower, higher, pollFirst, pollLast). Only <b>first() / last()</b> throw, and only on an empty set.</li>
+  </ul></div>
+
+  <h3 id="m6-map-api" data-nav="TreeMap API">TreeMap API</h3>
+  <p>All examples use <code>m = {10=a, 20=b, 30=c}</code> (key = number, value = letter). The key methods are the TreeSet methods with <code>Key</code> or <code>Entry</code> added.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Call</th><th>Returns</th><th>Example on m</th><th>When nothing fits</th></tr></thead>
+    <tbody>
+      <tr><td><code>put(k, v)</code></td><td>the <b>old</b> value, or null if k was new</td><td>put(20, "B") → "b"</td><td>null (new key)</td></tr>
+      <tr><td><code>get(k)</code> / <code>getOrDefault(k, d)</code></td><td>value of k</td><td>get(99) → null, getOrDefault(99, "z") → "z"</td><td>null / d</td></tr>
+      <tr><td><code>containsKey(k)</code>, <code>remove(k)</code></td><td>boolean / old value</td><td>remove(10) → "a"</td><td>false / null</td></tr>
+      <tr><td><code>firstKey()</code> / <code>lastKey()</code></td><td>smallest / largest key</td><td>10 / 30</td><td><b>NoSuchElementException</b> on empty map</td></tr>
+      <tr><td><code>floorKey(x)</code> / <code>ceilingKey(x)</code></td><td>largest key ≤ x / smallest key ≥ x</td><td>floorKey(25) = 20, ceilingKey(25) = 30</td><td><code>null</code></td></tr>
+      <tr><td><code>lowerKey(x)</code> / <code>higherKey(x)</code></td><td>strict versions</td><td>lowerKey(20) = 10, higherKey(30) = null</td><td><code>null</code></td></tr>
+      <tr><td><code>floorEntry(x)</code>, <code>ceilingEntry(x)</code>, <code>lowerEntry</code>, <code>higherEntry</code></td><td>key AND value as a <code>Map.Entry</code></td><td>floorEntry(25).getValue() = "b"</td><td><code>null</code></td></tr>
+      <tr><td><code>firstEntry()</code> / <code>lastEntry()</code></td><td>entry with smallest / largest key</td><td>firstEntry().getKey() = 10</td><td><b><code>null</code></b> on empty map (no exception)</td></tr>
+      <tr><td><code>pollFirstEntry()</code> / <code>pollLastEntry()</code></td><td>remove and return that entry</td><td>10=a (m loses key 10)</td><td><code>null</code></td></tr>
+      <tr><td><code>headMap(k)</code> / <code>tailMap(k)</code></td><td>keys &lt; k / keys ≥ k</td><td>headMap(20) = {10=a}, tailMap(20) = {20=b, 30=c}</td><td>empty map</td></tr>
+      <tr><td><code>subMap(a, b)</code></td><td>a ≤ key &lt; b</td><td>subMap(10, 30) = {10=a, 20=b}</td><td>empty map</td></tr>
+      <tr><td><code>descendingMap()</code>, <code>descendingKeySet()</code></td><td>big key to small key</td><td>{30=c, 20=b, 10=a}</td><td>-</td></tr>
+      <tr><td><code>keySet()</code>, <code>values()</code>, <code>entrySet()</code></td><td>views in <b>key</b> order</td><td>values() = [a, b, c]</td><td>-</td></tr>
+      <tr><td><code>merge(k, 1, Integer::sum)</code></td><td>counter: put 1 if new, else add 1</td><td>(on a count map)</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+  <pre class="code"><code>String iterateDemo() {
+    TreeMap&lt;String, Integer&gt; marks = new TreeMap&lt;&gt;();
+    marks.put("ravi", 72); marks.put("anu", 91); marks.put("meera", 85);
+    StringBuilder sb = new StringBuilder();
+    for (Map.Entry&lt;String, Integer&gt; e : marks.entrySet())   // sorted by KEY, not by value
+        sb.append(e.getKey()).append('=').append(e.getValue()).append(' ');
+    for (String name : marks.descendingKeySet())            // keys from big to small
+        sb.append(name).append(' ');
+    return sb.toString();  // "anu=91 meera=85 ravi=72 ravi meera anu "
+}</code></pre>
+  <div class="concept"><h4>Null or exception? (the most asked MCQ)</h4><ul>
+    <li><b>Throws NoSuchElementException:</b> <code>first()</code>, <code>last()</code>, <code>firstKey()</code>, <code>lastKey()</code> on an empty set / map.</li>
+    <li><b>Returns null:</b> everything else that "finds" something: <code>floor</code>, <code>ceiling</code>, <code>lower</code>, <code>higher</code>, all <code>…Key(x)</code> and <code>…Entry</code> methods, <code>firstEntry()</code>, <code>pollFirst()</code>, <code>pollFirstEntry()</code>, <code>get</code> of a missing key.</li>
+    <li><b>Throws NullPointerException:</b> a <code>null</code> key anywhere (<code>add(null)</code>, <code>put(null, v)</code>, <code>get(null)</code>, <code>contains(null)</code>), and <code>int f = map.floorKey(5);</code> when the answer is null (Java cannot turn null into an <code>int</code>).</li>
+    <li><b>Throws ClassCastException:</b> <code>new TreeSet&lt;int[]&gt;()</code> without a comparator, on the first <code>add</code> (arrays have no natural order).</li>
+  </ul></div>
+
+  <h3 id="m6-cmp" data-nav="Custom order">Custom order with a Comparator</h3>
+  <p>Pass a Comparator to the constructor to change the order. A comparator <code>(p, q) -&gt; …</code> returns a negative number if p
+    comes first, a positive number if q comes first, and <b>0 if they are the same item</b>. That last part is the trap: a TreeSet uses
+    the comparator (not <code>equals</code>) to decide whether an item is already there.</p>
+  <pre class="code"><code>String comparatorDemo() {
+    TreeSet&lt;Integer&gt; desc = new TreeSet&lt;&gt;(Comparator.reverseOrder());  // big to small
+    desc.addAll(Arrays.asList(3, 1, 2));             // desc = [3, 2, 1], desc.first() = 3
+    // pairs {score, id}: higher score first; equal score -&gt; smaller id first
+    TreeSet&lt;int[]&gt; board = new TreeSet&lt;&gt;((p, q) -&gt;
+            p[0] != q[0] ? Integer.compare(q[0], p[0]) : Integer.compare(p[1], q[1]));
+    board.add(new int[]{90, 2});
+    board.add(new int[]{90, 1});               // kept: ids differ, so compare != 0
+    board.add(new int[]{95, 7});               // order: {95,7} {90,1} {90,2}
+    // WRONG: compares only the score, so {90,2} looks "equal" to {90,1}
+    TreeSet&lt;int[]&gt; bad = new TreeSet&lt;&gt;((p, q) -&gt; Integer.compare(q[0], p[0]));
+    bad.add(new int[]{90, 1});
+    boolean added = bad.add(new int[]{90, 2}); // false: silently dropped, bad.size() == 1
+    return desc + " " + board.size() + " " + added + " " + bad.size();  // "[3, 2, 1] 3 false 1"
+}</code></pre>
+  <div class="trap"><ul>
+    <li>If your comparator says two different things are "equal" (0), the TreeSet keeps only the first one and <code>add</code> returns false. Always add a <b>tie-break</b> on something unique (an id, an index).</li>
+    <li>With <code>Comparator.reverseOrder()</code>, the words flip: in <code>[3, 2, 1]</code>, <code>first()</code> = 3, <code>higher(2)</code> = 1, <code>lower(2)</code> = 3. "higher" means "comes later in this order", not "bigger number".</li>
+    <li>To change an item's score, <b>remove the old entry first</b> (with the old score), then add the new one. If you change the array inside the set, the tree is now in the wrong order and lookups break.</li>
+    <li>Use <code>Integer.compare(a, b)</code>, not <code>a - b</code>: the subtraction overflows for big values with opposite signs.</li>
+  </ul></div>
+
+  <h3 id="m6-tpl" data-nav="Templates">Templates</h3>
+
+  <div class="tpl"><h4>Nearest value with floor + ceiling</h4>
+    <p>Use when: "closest value to x", "nearest shop / station / earlier price". O(log n) per query.</p>
+    <pre class="code"><code>// value in the set closest to x; on a tie take the smaller one; null if the set is empty
+Integer nearest(TreeSet&lt;Integer&gt; set, int x) {
+    Integer lo = set.floor(x);        // biggest value &lt;= x   (null if none)
+    Integer hi = set.ceiling(x);      // smallest value &gt;= x  (null if none)
+    if (lo == null) return hi;        // nothing on the left: answer is on the right (or null)
+    if (hi == null) return lo;        // nothing on the right
+    // long: x - lo can overflow int when values are near Integer.MAX_VALUE / MIN_VALUE
+    return ((long) x - lo &lt;= (long) hi - x) ? lo : hi;
+}</code></pre>
+    <div class="tablewrap"><table>
+      <thead><tr><th>set = {1, 5, 9}, x</th><th>floor</th><th>ceiling</th><th>distances</th><th>answer</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>5</td><td>9</td><td>1 vs 3</td><td>5</td></tr>
+        <tr><td>7</td><td>5</td><td>9</td><td>2 vs 2 (tie)</td><td>5 (smaller)</td></tr>
+        <tr><td>5</td><td>5</td><td>5</td><td>0 vs 0</td><td>5</td></tr>
+        <tr><td>−100</td><td>null</td><td>1</td><td>-</td><td>1</td></tr>
+        <tr><td>100</td><td>9</td><td>null</td><td>-</td><td>9</td></tr>
+      </tbody>
+    </table></div>
+    <p>How to adapt it: for "strictly bigger / strictly smaller" use <code>higher</code> / <code>lower</code>. If the question wants the
+      larger one on a tie, change <code>&lt;=</code> to <code>&lt;</code>. For a TreeMap use <code>floorKey</code> / <code>ceilingKey</code>
+      (or <code>floorEntry</code> when you also need the value, like an index).</p>
+  </div>
+
+  <div class="tpl"><h4>Multiset: TreeMap&lt;value, count&gt;</h4>
+    <p>Use when: you need min / max / nearest, values can <b>repeat</b>, and <b>any</b> value can be removed later. Each call O(log n).</p>
+    <pre class="code"><code>// a "multiset" = sorted bag that allows duplicates: value -&gt; how many times it is present
+void addOne(TreeMap&lt;Integer, Integer&gt; bag, int x) {
+    bag.merge(x, 1, Integer::sum);            // count + 1 (puts 1 if x is new)
+}
+void removeOne(TreeMap&lt;Integer, Integer&gt; bag, int x) {
+    Integer c = bag.get(x);
+    if (c == null) return;                    // x is not in the bag
+    if (c == 1) bag.remove(x);                // last copy: delete the key completely
+    else bag.put(x, c - 1);                   // otherwise just lower the count
+}
+// min = bag.firstKey()   max = bag.lastKey()   (only when the bag is not empty)
+// smallest value &gt;= x = bag.ceilingKey(x)    largest value &lt;= x = bag.floorKey(x)</code></pre>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>bag after it</th><th>firstKey / lastKey</th></tr></thead>
+      <tbody>
+        <tr><td>addOne 4, 1, 4, 7</td><td>{1=1, 4=2, 7=1}</td><td>1 / 7</td></tr>
+        <tr><td>removeOne 4</td><td>{1=1, 4=1, 7=1}</td><td>1 / 7</td></tr>
+        <tr><td>removeOne 4</td><td>{1=1, 7=1} (key 4 gone)</td><td>1 / 7, ceilingKey(2) = 7</td></tr>
+        <tr><td>removeOne 100</td><td>{1=1, 7=1} (no change)</td><td>1 / 7</td></tr>
+      </tbody>
+    </table></div>
+    <p>How to adapt it: keep a separate <code>int size</code> if you need the total number of items (<code>bag.size()</code> counts
+      <b>distinct</b> values). Forgetting <code>bag.remove(x)</code> when the count reaches 0 is the classic bug: then
+      <code>firstKey()</code> returns a value that is no longer there.</p>
+  </div>
+
+  <div class="tpl"><h4>Difference map: sweep over sorted keys</h4>
+    <p>Use when: many intervals, and you ask "how many cover a point", "busiest moment", "total covered length". Put +1 at
+      each start and −1 at each end, then walk the keys in order with a running sum. O(n log n).</p>
+    <pre class="code"><code>// intervals are [start, end): how many are active at the busiest moment?
+int maxOverlap(int[][] intervals) {
+    TreeMap&lt;Integer, Integer&gt; delta = new TreeMap&lt;&gt;();   // time -&gt; change in active count
+    for (int[] iv : intervals) {
+        delta.merge(iv[0], 1, Integer::sum);    // one more meeting starts here
+        delta.merge(iv[1], -1, Integer::sum);   // one meeting ends here (end is exclusive)
+    }
+    int active = 0, best = 0;
+    for (int change : delta.values()) {         // values() walks the keys in sorted order
+        active += change;                       // running sum = meetings active from this time on
+        best = Math.max(best, active);
+    }
+    return best;
+}</code></pre>
+    <pre class="diagram">intervals [1,4) [2,5) [7,9)
+
+time    1    2    3    4    5    6    7    8    9
+        [==========)                                  [1,4)
+             [==========)                             [2,5)
+                                     [=====)          [7,9)
+
+delta  {1:+1, 2:+1, 4:-1, 5:-1, 7:+1, 9:-1}
+active   1     2     1     0     1     0        best = 2</pre>
+    <p>How to adapt it: closed intervals [s, e] put the −1 at <code>e + 1</code>. If two keys collide, <code>merge</code> adds the
+      changes together, which is what you want. A TreeMap&lt;start, end&gt; of <b>disjoint</b> intervals (worked example 2) is the
+      partner pattern when you must check or merge one interval at a time.</p>
+  </div>
+
+  <div class="trap"><ul>
+    <li><code>int x = set.floor(v);</code> crashes with NullPointerException when nothing is ≤ v. Store in <code>Integer</code> and check <code>!= null</code> first.</li>
+    <li><code>tailSet(x)</code> <b>includes</b> x but <code>headSet(x)</code> <b>does not</b>.</li>
+    <li><code>firstKey()</code> on an empty map throws; <code>firstEntry()</code> returns null. Check <code>isEmpty()</code> before <code>firstKey()</code>.</li>
+    <li>A TreeSet silently ignores duplicates. Counting with a TreeSet gives a wrong answer when values repeat: use a count map.</li>
+    <li><code>headSet(x).size()</code> looks like "rank of x" but costs O(k), not O(log n), because it walks the items. Inside a loop it makes the solution O(n²).</li>
+    <li>Comparing two <code>Integer</code> objects with <code>==</code> (e.g. <code>map.get(a) == map.get(b)</code>) is wrong for values above 127. Use <code>.equals</code> or unbox to <code>int</code>.</li>
+  </ul></div>
+  <div class="tip">In an API MCQ, write <code>s</code> as a sorted list on paper, mark x, and point with your finger: floor = at or left of x,
+    lower = strictly left, ceiling = at or right, higher = strictly right. If your finger falls off the end, the answer is <code>null</code>.</div>
+
+  <h3 id="m6-examples" data-nav="Worked examples">Worked examples</h3>
+
+  <article class="ex" id="m6-ex1">
+    <header><h3>Stock prices with corrections</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A feed sends records <code>{1, time, price}</code>. A record for a time seen before is a <b>correction</b>: it
+      replaces the old price. Queries: <code>{2}</code> current price (the record with the latest time), <code>{3}</code> highest
+      price, <code>{4}</code> lowest price. Return the answers of all queries in order.</p>
+    <div class="io">Input:  [1,1,10] [1,2,5] [2] [3] [1,1,3] [3] [4] [1,4,2] [2] [4]
+Output: [5, 10, 5, 3, 2, 2]
+(after [1,1,3] the price at time 1 is 3, so the max drops from 10 to 5)</div>
+    <ol class="think">
+      <li><b>Ask:</b> keep a bag of the current prices. A correction takes one old price out and puts the new one in. Max and min are asked between changes.</li>
+      <li><b>Brute force:</b> scan all prices for every max / min query: O(n) per query, O(n²) total.</li>
+      <li><b>Key observation:</b> we must delete an <b>arbitrary</b> price (the corrected one) and still know min and max. A PriorityQueue cannot delete fast, and two times can share a price, so a set is not enough: <b>multiset</b>.</li>
+      <li><b>Template:</b> multiset TreeMap&lt;price, count&gt; for min / max, plus a HashMap time → price to know which old price to remove. <code>put</code> returns the old value, which saves one lookup.</li>
+      <li><b>Edge cases:</b> the same price at two times (count 2, removing one must keep the other), a correction to the same price, "current" means the <b>largest time</b>, not the last record written.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log n) per operation · O(n) space</span></summary>
+      <pre class="code"><code>// ops[i] = {1, time, price}  record (or correct) the price at this time
+//          {2}               ask: current price (the one with the latest time)
+//          {3}               ask: maximum price over all times
+//          {4}               ask: minimum price over all times
+int[] stockTracker(int[][] ops) {
+    HashMap&lt;Integer, Integer&gt; priceAt = new HashMap&lt;&gt;();  // time -&gt; its price now
+    TreeMap&lt;Integer, Integer&gt; bag = new TreeMap&lt;&gt;();      // price -&gt; how many times have it
+    int latest = -1;
+    ArrayList&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    for (int[] op : ops) {
+        if (op[0] == 1) {
+            int t = op[1], p = op[2];
+            Integer old = priceAt.put(t, p);        // put returns the old value (or null)
+            if (old != null) removeOne(bag, old);   // a correction: forget the wrong price
+            addOne(bag, p);
+            latest = Math.max(latest, t);
+        } else if (op[0] == 2) out.add(priceAt.get(latest));
+        else if (op[0] == 3) out.add(bag.lastKey());
+        else out.add(bag.firstKey());
+    }
+    int[] ans = new int[out.size()];
+    for (int i = 0; i &lt; ans.length; i++) ans[i] = out.get(i);
+    return ans;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m6-ex2">
+    <header><h3>Booking a meeting room</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Booking requests arrive one by one as half-open intervals <code>[start, end)</code>. Accept a request only if it
+      does not overlap any accepted booking. <code>[10, 20)</code> and <code>[20, 30)</code> do <b>not</b> overlap (one ends as the
+      other starts). Return true / false for each request.</p>
+    <div class="io">Input:  [10,20] [15,25] [20,30] [5,10] [5,11] [30,31] [0,100]
+Output: [true, false, true, true, false, true, false]</div>
+    <pre class="diagram">accepted so far: [5,10) [10,20) [20,30)          new request [s, e) = [5, 11)
+
+   floorEntry(5)   = [5,10):  starts at or before s. Does it end after s? 10 &gt; 5  -&gt; clash
+   ceilingKey(5)   = 5:       first start at or after s. Is it before e?  5 &lt; 11  -&gt; clash
+
+Only these two neighbours can overlap: the bookings are disjoint and sorted by start.</pre>
+    <ol class="think">
+      <li><b>Ask:</b> before adding [s, e), is there an accepted booking that is still running at s, or that starts before e?</li>
+      <li><b>Brute force:</b> compare with every accepted booking: O(n) per request, O(n²) total.</li>
+      <li><b>Key observation:</b> accepted bookings never overlap, so sorted by start they are also sorted by end. Only the <b>closest booking on each side</b> of s can clash.</li>
+      <li><b>Template:</b> TreeMap&lt;start, end&gt;. <code>floorEntry(s)</code> = left neighbour (clash if its end &gt; s). <code>ceilingKey(s)</code> = right neighbour (clash if its start &lt; e).</li>
+      <li><b>Edge cases:</b> touching intervals are fine (use <code>&gt;</code> and <code>&lt;</code>, not <code>&gt;=</code>), same start as an existing booking (caught by floorEntry), a big interval covering several bookings (caught by ceilingKey), empty map (both are null).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log n) per request · O(n) space</span></summary>
+      <pre class="code"><code>// requests[i] = {start, end}, half-open [start, end). Accept a request only if it does not
+// overlap anything accepted before it. ans[i] = true if request i is accepted.
+boolean[] bookRoom(int[][] requests) {
+    TreeMap&lt;Integer, Integer&gt; booked = new TreeMap&lt;&gt;();   // start -&gt; end, never overlapping
+    boolean[] ans = new boolean[requests.length];
+    for (int i = 0; i &lt; requests.length; i++) {
+        int s = requests[i][0], e = requests[i][1];
+        Map.Entry&lt;Integer, Integer&gt; before = booked.floorEntry(s);  // last booking starting at or before s
+        Integer afterStart = booked.ceilingKey(s);                   // first booking starting at or after s
+        boolean clashBefore = before != null &amp;&amp; before.getValue() &gt; s;  // it is still running at s
+        boolean clashAfter = afterStart != null &amp;&amp; afterStart &lt; e;     // it starts before we end
+        if (!clashBefore &amp;&amp; !clashAfter) {
+            booked.put(s, e);
+            ans[i] = true;
+        }
+    }
+    return ans;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m6-ex3">
+    <header><h3>Longest calm stretch of temperatures</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given daily temperatures <code>a</code> and a number K, find the length of the longest run of consecutive days in which
+      (highest − lowest) ≤ K.</p>
+    <div class="io">Input:  a = [10, 1, 2, 4, 7, 2], K = 5
+Output: 4          ([2, 4, 7, 2]: 7 − 2 = 5)</div>
+    <ol class="think">
+      <li><b>Ask:</b> longest subarray where max − min ≤ K.</li>
+      <li><b>Brute force:</b> every start, extend to the right while tracking max and min: O(n²).</li>
+      <li><b>Key observation:</b> if a window is too wide, every bigger window with the same left end is also too wide. So a <b>sliding window</b> works: grow on the right, shrink on the left. We need the window's max and min while items leave from the left: a <b>multiset</b>.</li>
+      <li><b>Template:</b> multiset (values can repeat) + two pointers. <code>lastKey() − firstKey()</code> = max − min of the window.</li>
+      <li><b>Edge cases:</b> empty array → 0, K = 0 (equal values only), huge values (use <code>long</code> for the difference).</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>right</th><th>add</th><th>window after shrinking</th><th>max − min</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>10</td><td>[10]</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>1</td><td>[1] (10 removed: 10 − 1 = 9 &gt; 5)</td><td>0</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td><td>[1, 2]</td><td>1</td><td>2</td></tr>
+        <tr><td>3</td><td>4</td><td>[1, 2, 4]</td><td>3</td><td>3</td></tr>
+        <tr><td>4</td><td>7</td><td>[2, 4, 7] (1 removed: 7 − 1 = 6 &gt; 5)</td><td>5</td><td>3</td></tr>
+        <tr><td>5</td><td>2</td><td>[2, 4, 7, 2]</td><td>5</td><td>4</td></tr>
+      </tbody>
+    </table></div>
+    <details><summary>Show code <span class="cx">O(n log n) time · O(n) space</span></summary>
+      <pre class="code"><code>int longestCalmWindow(int[] a, int k) {
+    TreeMap&lt;Integer, Integer&gt; bag = new TreeMap&lt;&gt;();  // multiset of the window a[left..right]
+    int left = 0, best = 0;
+    for (int right = 0; right &lt; a.length; right++) {
+        addOne(bag, a[right]);                          // grow the window on the right
+        // long: lastKey - firstKey can overflow int for very large / very negative values
+        while ((long) bag.lastKey() - bag.firstKey() &gt; k) {
+            removeOne(bag, a[left]);                    // too wide: shrink from the left
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m6-ex4">
+    <header><h3>Two close readings, close in time</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A sensor logs values <code>a[0..n-1]</code>. Is there a pair of different indices i, j with <code>|i − j| ≤ k</code> and
+      <code>|a[i] − a[j]| ≤ t</code>?</p>
+    <div class="io">Input:  a = [1, 2, 3, 1], k = 3, t = 0      Output: true   (a[0] = a[3], 3 apart)
+Input:  a = [1, 5, 9, 1, 5, 9], k = 2, t = 3   Output: false</div>
+    <ol class="think">
+      <li><b>Ask:</b> for each i, among the previous k values, is any value inside <code>[a[i] − t, a[i] + t]</code>?</li>
+      <li><b>Brute force:</b> check the k previous values for every i: O(n·k).</li>
+      <li><b>Key observation:</b> "is any value in a range" = take the <b>smallest value ≥ a[i] − t</b> and check whether it is ≤ a[i] + t. That is one <code>ceiling</code> call.</li>
+      <li><b>Template:</b> nearest-value lookup on a TreeSet that holds a sliding window of the last k values (add the new one, remove the one that falls out).</li>
+      <li><b>Edge cases:</b> <code>a[i] − t</code> can overflow int: use <code>long</code>. Duplicates inside the window: if a value repeats within k, the check already returns true before adding it, so a set is safe here.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n log k) time · O(k) space</span></summary>
+      <pre class="code"><code>// is there i != j with |i - j| &lt;= k and |a[i] - a[j]| &lt;= t ?
+boolean nearbyAlmostDuplicate(int[] a, int k, int t) {
+    TreeSet&lt;Long&gt; window = new TreeSet&lt;&gt;();      // values of the last k elements
+    for (int i = 0; i &lt; a.length; i++) {
+        long x = a[i];
+        Long c = window.ceiling(x - t);           // smallest value &gt;= x - t
+        if (c != null &amp;&amp; c &lt;= x + t) return true; // it is inside [x - t, x + t]
+        window.add(x);
+        if (i &gt;= k) window.remove((long) a[i - k]); // keep only indices i-k+1 .. i
+    }
+    return false;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m6-ex5">
+    <header><h3>Quiz-league leaderboard with ties</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Players earn points over time. Support <code>addPoints(id, points)</code> and <code>top(k)</code>: the ids of the best k
+      players, higher score first, and on equal score the smaller id first.</p>
+    <div class="io">addPoints(1,50) addPoints(2,70) addPoints(3,50)   top(2) → [2, 1]
+addPoints(3,30)  (player 3 now has 80)             top(3) → [3, 2, 1]</div>
+    <ol class="think">
+      <li><b>Ask:</b> keep players sorted by (score desc, id asc) while scores change.</li>
+      <li><b>Brute force:</b> sort all players at every <code>top</code>: O(n log n) per query.</li>
+      <li><b>Key observation:</b> a TreeSet of <code>int[]{score, id}</code> with a comparator stays sorted. A score change = remove the old pair + add the new pair.</li>
+      <li><b>Template:</b> custom comparator with a tie-break on id, plus a HashMap id → score so we can build the old pair to remove.</li>
+      <li><b>Edge cases:</b> two players with the same score (without the id tie-break one disappears), k larger than the number of players, a player's first points (nothing to remove).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(log n) per update · O(k) per top</span></summary>
+      <pre class="code"><code>class Leaderboard {
+    HashMap&lt;Integer, Integer&gt; score = new HashMap&lt;&gt;();   // player id -&gt; current score
+    // order: higher score first; equal score -&gt; smaller id first (the tie-break keeps both!)
+    TreeSet&lt;int[]&gt; order = new TreeSet&lt;&gt;((p, q) -&gt;
+            p[0] != q[0] ? Integer.compare(q[0], p[0]) : Integer.compare(p[1], q[1]));
+
+    void addPoints(int id, int points) {
+        int old = score.getOrDefault(id, 0);
+        if (score.containsKey(id)) order.remove(new int[]{old, id});  // take out the OLD entry first
+        score.put(id, old + points);
+        order.add(new int[]{old + points, id});                        // put back with the new score
+    }
+    List&lt;Integer&gt; top(int k) {                   // ids of the best k players
+        List&lt;Integer&gt; ids = new ArrayList&lt;&gt;();
+        for (int[] p : order) {                   // iteration follows the comparator
+            if (ids.size() == k) break;
+            ids.add(p[1]);
+        }
+        return ids;
+    }
+}</code></pre></details>
+  </article>
+
+  <details class="recall"><summary>floor(x) vs lower(x): what is the difference?</summary><div>floor = largest value ≤ x (x itself counts). lower = largest value strictly &lt; x. On [10, 20, 30]: floor(20) = 20, lower(20) = 10.</div></details>
+  <details class="recall"><summary>On s = [10, 20, 30, 40], what are headSet(30) and tailSet(30)?</summary><div>headSet(30) = [10, 20] (30 excluded). tailSet(30) = [30, 40] (30 included). Like substring: start in, end out.</div></details>
+  <details class="recall"><summary>Empty TreeMap: firstKey() vs firstEntry()?</summary><div>firstKey() throws NoSuchElementException. firstEntry() returns null. Same for lastKey / lastEntry; pollFirstEntry() also returns null.</div></details>
+  <details class="recall"><summary>What happens on treeSet.add(null) or treeMap.put(null, 1)?</summary><div>NullPointerException: the tree must compare the key to place it, and null cannot be compared. Null values (not keys) in a TreeMap are fine.</div></details>
+  <details class="recall"><summary>Why TreeMap&lt;value, count&gt; and not TreeSet when values repeat?</summary><div>A set keeps one copy, so a second 4 is ignored and removing one 4 removes "all" of them. The count map keeps how many copies exist; delete the key only when the count reaches 0.</div></details>
+  <details class="recall"><summary>Why not a PriorityQueue for "min after deleting any element"?</summary><div>PriorityQueue.remove(x) is O(n) (it searches the heap array), and a PQ has no floor / ceiling. A TreeMap multiset does both in O(log n).</div></details>
+  <details class="recall"><summary>A comparator compares only the score. Two players both have 90. What does the set hold?</summary><div>Only the first one. The comparator returns 0, so the TreeSet thinks they are the same item and add returns false. Tie-break on id.</div></details>
+  <details class="recall"><summary>Cost of add, remove, floor, firstKey in a TreeMap with n keys, and why?</summary><div>O(log n) each. It is a balanced (red-black) BST, so its height stays about log n and each call walks one root-to-leaf path.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <div class="quiz" id="m6-q1">
+      <p class="q"><code>s = new TreeSet&lt;&gt;(Arrays.asList(40, 10, 30, 20));</code> What does this print?</p>
+      <pre class="code"><code>System.out.println(s.floor(25) + " " + s.ceiling(25) + " " + s.lower(20) + " " + s.higher(40));</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok><code>20 30 10 null</code></button>
+        <button class="opt"><code>20 30 20 40</code></button>
+        <button class="opt"><code>20 30 10 40</code></button>
+        <button class="opt"><code>30 20 10 null</code></button>
+      </div>
+      <p class="why" hidden>floor(25) = biggest ≤ 25 = 20. ceiling(25) = smallest ≥ 25 = 30. lower(20) is strict, so it skips 20 and gives 10.
+        Nothing is &gt; 40, so higher(40) is null, and string concatenation prints the word "null" (no exception).</p>
+    </div>
+    <div class="quiz" id="m6-q2">
+      <p class="q">On <code>s = [10, 20, 30, 40]</code>, what are <code>s.headSet(30)</code>, <code>s.tailSet(30)</code> and <code>s.subSet(20, 40)</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok><code>[10, 20]</code>, <code>[30, 40]</code>, <code>[20, 30]</code></button>
+        <button class="opt"><code>[10, 20, 30]</code>, <code>[30, 40]</code>, <code>[20, 30, 40]</code></button>
+        <button class="opt"><code>[10, 20]</code>, <code>[40]</code>, <code>[20, 30]</code></button>
+        <button class="opt"><code>[10, 20, 30]</code>, <code>[40]</code>, <code>[30]</code></button>
+      </div>
+      <p class="why" hidden>headSet(x) excludes x, tailSet(x) includes x, subSet(a, b) includes a and excludes b. It is the same rule as
+        substring(a, b): the start is in, the end is out.</p>
+    </div>
+    <div class="quiz" id="m6-q3">
+      <p class="q"><code>TreeMap&lt;Integer, Integer&gt; m = new TreeMap&lt;&gt;();</code> (empty). What do <code>m.firstKey()</code> and <code>m.firstEntry()</code> do?</p>
+      <div class="opts">
+        <button class="opt" data-ok>firstKey() throws NoSuchElementException; firstEntry() returns null</button>
+        <button class="opt">Both return null</button>
+        <button class="opt">Both throw NoSuchElementException</button>
+        <button class="opt">firstKey() returns null; firstEntry() throws NullPointerException</button>
+      </div>
+      <p class="why" hidden>firstKey / lastKey (and first / last on a TreeSet) throw on an empty collection. The Entry versions and the poll
+        versions return null instead. Check isEmpty() before calling firstKey().</p>
+    </div>
+    <div class="quiz" id="m6-q4">
+      <p class="q">The map has keys 10 and 20. What happens on this line?</p>
+      <pre class="code"><code>int f = map.floorKey(5);</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>NullPointerException, because null cannot become an int</button>
+        <button class="opt"><code>f</code> becomes 0, the default int value</button>
+        <button class="opt"><code>f</code> becomes 10, the nearest key</button>
+        <button class="opt">NoSuchElementException, because no key is ≤ 5</button>
+      </div>
+      <p class="why" hidden>floorKey(5) returns null (no key ≤ 5). Assigning null to an int means "unboxing" a null Integer, which throws
+        NullPointerException. Write <code>Integer f = map.floorKey(5); if (f != null) …</code></p>
+    </div>
+    <div class="quiz" id="m6-q5">
+      <p class="q">What is <code>bad.size()</code> at the end?</p>
+      <pre class="code"><code>TreeSet&lt;int[]&gt; bad = new TreeSet&lt;&gt;((p, q) -&gt; Integer.compare(q[0], p[0]));
+bad.add(new int[]{90, 1});
+bad.add(new int[]{90, 2});
+bad.add(new int[]{80, 3});</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>2</button>
+        <button class="opt">3</button>
+        <button class="opt">1</button>
+        <button class="opt">It throws ClassCastException</button>
+      </div>
+      <p class="why" hidden>The comparator looks only at the score. {90, 2} compares as 0 with {90, 1}, so the set treats it as a duplicate
+        and drops it. {80, 3} is different, so it stays: size 2. With a comparator given, there is no ClassCastException.</p>
+    </div>
+    <div class="quiz" id="m6-q6">
+      <p class="q">What does this print?</p>
+      <pre class="code"><code>TreeSet&lt;Integer&gt; q = new TreeSet&lt;&gt;();
+for (int x : new int[]{7, 2, 9, 2, 4}) q.add(x);
+System.out.println(q.size() + " " + q.ceiling(5) + " " + q.lower(2) + " " + q.headSet(7));</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok><code>4 7 null [2, 4]</code></button>
+        <button class="opt"><code>5 7 null [2, 2, 4]</code></button>
+        <button class="opt"><code>4 4 2 [2, 4, 7]</code></button>
+        <button class="opt"><code>4 7 2 [2, 4]</code></button>
+      </div>
+      <p class="why" hidden>The second 2 is ignored, so the set is [2, 4, 7, 9] (size 4). ceiling(5) = 7. Nothing is strictly below 2, so
+        lower(2) = null. headSet(7) excludes 7: [2, 4].</p>
+    </div>
+    <div class="quiz" id="m6-q7">
+      <p class="q">A <code>TreeMap&lt;String, Integer&gt;</code> gets the keys "9", "10", "100", "2". In which order does <code>keySet()</code> give them?</p>
+      <div class="opts">
+        <button class="opt" data-ok><code>[10, 100, 2, 9]</code></button>
+        <button class="opt"><code>[2, 9, 10, 100]</code></button>
+        <button class="opt"><code>[9, 10, 100, 2]</code></button>
+        <button class="opt"><code>[100, 10, 9, 2]</code></button>
+      </div>
+      <p class="why" hidden>The keys are Strings, so they are compared letter by letter, like words in a dictionary. '1' &lt; '2' &lt; '9', and
+        "10" is a prefix of "100", so it comes first. If you want number order, use Integer keys.</p>
+    </div>
+    <div class="quiz" id="m6-q8">
+      <p class="q">What does this print?</p>
+      <pre class="code"><code>TreeMap&lt;Integer, Integer&gt; cnt = new TreeMap&lt;&gt;();
+for (int x : new int[]{5, 3, 5, 8, 3, 5}) cnt.merge(x, 1, Integer::sum);
+Map.Entry&lt;Integer, Integer&gt; e = cnt.pollFirstEntry();
+System.out.println(e.getKey() + "=" + e.getValue() + " " + cnt.firstKey());</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok><code>3=2 5</code></button>
+        <button class="opt"><code>3=2 3</code></button>
+        <button class="opt"><code>5=3 3</code></button>
+        <button class="opt"><code>3=1 5</code></button>
+      </div>
+      <p class="why" hidden>merge counts: {3=2, 5=3, 8=1}. pollFirstEntry removes and returns the smallest key with its value, 3=2. The whole key
+        3 is gone (not just one copy), so the new firstKey is 5.</p>
+    </div>
+    <div class="quiz" id="m6-q9">
+      <p class="q">Numbers are inserted and deleted (any number, not only the smallest). After every change you must print the smallest number ≥ x. Best choice?</p>
+      <div class="opts">
+        <button class="opt" data-ok>TreeSet (or TreeMap of counts) and <code>ceiling(x)</code>, O(log n) each</button>
+        <button class="opt">PriorityQueue, then poll until a value ≥ x appears</button>
+        <button class="opt">HashSet, then try x, x+1, x+2, … until one is present</button>
+        <button class="opt">Sort the array once and binary search it after each change</button>
+      </div>
+      <p class="why" hidden>"Smallest ≥ x while the data changes" is exactly ceiling on a sorted, changing collection. A PQ only knows its top
+        and removing an arbitrary value is O(n). A sorted array needs O(n) to insert or delete. HashSet has no order.</p>
+    </div>
+    <div class="quiz" id="m6-q10">
+      <p class="q"><code>TreeSet&lt;Integer&gt; d = new TreeSet&lt;&gt;(Comparator.reverseOrder());</code> holds 1, 2, 3. What are <code>d.first()</code> and <code>d.higher(2)</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok>3 and 1</button>
+        <button class="opt">1 and 3</button>
+        <button class="opt">3 and 3</button>
+        <button class="opt">1 and null</button>
+      </div>
+      <p class="why" hidden>With reverse order the set is [3, 2, 1]. first() is the first in this order, 3. higher means "comes after in this
+        order", so higher(2) = 1. The words follow the comparator, not the size of the numbers.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>
+
+<section class="module" id="m7" data-nav="7 · Tries">
+  <div class="kicker">Module 7 · covers Tries 1, Tries 2</div>
+  <h2>Tries (prefix trees)</h2>
+  <p class="from">Any question about prefixes of many words (count, delete, shortest unique, autocomplete) is a trie question, and the code is short once the node is clear.</p>
+  <div class="meta"><span>Study time <b>50 min</b></span><span>Class problems <b>6</b></span><span>Exam weight <b>medium</b></span></div>
+
+  <div class="big">A <b>trie</b> stores words letter by letter in a tree, so words that start the same <b>share</b> the same path.
+    Think of the contacts search on your phone: type "r", the list shrinks to names starting with r; type "ra", it shrinks again.
+    Each letter you type moves one step down the trie.
+    <ul>
+      <li>Every node stands for a <b>prefix</b> (the letters on the path from the root). A flag <code>isEnd</code> says "a whole word ends here".</li>
+      <li>Insert and search cost <b>O(L)</b>, where L is the length of the word, no matter how many words are stored.</li>
+      <li>The trick that solves most exam problems: a counter <code>pass</code> on every node = how many words go through it = how many words have that prefix.</li>
+    </ul>
+  </div>
+
+  <h3 id="m7-what" data-nav="What a trie is">What a trie looks like</h3>
+  <p>Words: <b>car, cart, care, cat, dog</b>. Each edge is one letter; we write the letter on the node it leads to.
+    <code>*</code> = isEnd (a word ends here). The number is <code>pass</code> (words that go through this node).</p>
+  <pre class="diagram">                 (root)                 the root is the empty prefix ""
+                /      \
+             c:4        d:1             "c"  : 4 words start with c
+              |          |
+             a:4        o:1             "ca" : car, cart, care, cat
+            /   \        |
+         r:3*    t:1*   g:1*            "car" is a word (*) AND a prefix of cart, care
+         /  \
+      t:1*  e:1*                        9 nodes (not counting the root)</pre>
+  <div class="concept"><h4>Facts to know</h4><ul>
+    <li><b>A node = a prefix</b>, not a word. "ca" has a node but is not a word (no <code>*</code>).</li>
+    <li>A node has up to 26 children, one per letter: <code>child[c - 'a']</code>. A missing child is <code>null</code>.</li>
+    <li>Number of nodes ≤ total number of letters in all words (shared prefixes save nodes).</li>
+    <li>Words that are prefixes of other words (car / cart) are normal: car's node has <code>isEnd = true</code> and still has children.</li>
+  </ul></div>
+
+  <h3 id="m7-basic" data-nav="Insert, search, count">Insert, search, startsWith, count</h3>
+  <div class="tpl"><h4>Trie node + insert / search / startsWith / countPrefix</h4>
+    <p>Every operation walks one letter per step: <b>O(L)</b> time. Insert creates at most L new nodes.</p>
+    <pre class="code"><code>class Node {
+    Node[] child = new Node[26];   // child[c - 'a'] = node for the next letter c (null = no such word path)
+    boolean isEnd;                 // true if a whole word ends exactly here
+    int pass;                      // how many inserted words go THROUGH this node (= words with this prefix)
+    int endCount;                  // how many inserted words END here (handles duplicates)
+}
+
+void insert(Node root, String word) {
+    Node cur = root;
+    for (char ch : word.toCharArray()) {
+        int c = ch - 'a';
+        if (cur.child[c] == null) cur.child[c] = new Node();  // make the edge if missing
+        cur = cur.child[c];                                   // walk down one letter
+        cur.pass++;                                           // one more word passes here
+    }
+    cur.isEnd = true;                                         // mark the full word
+    cur.endCount++;
+}
+// walk the letters; return the node for the last letter, or null if the path breaks
+Node walk(Node root, String s) {
+    Node cur = root;
+    for (char ch : s.toCharArray()) {
+        cur = cur.child[ch - 'a'];
+        if (cur == null) return null;                         // no word has this prefix
+    }
+    return cur;
+}
+boolean search(Node root, String word) {               // is word itself inserted?
+    Node n = walk(root, word);
+    return n != null &amp;&amp; n.isEnd;                             // path exists AND a word ends here
+}
+boolean startsWith(Node root, String prefix) {         // does any word begin with prefix?
+    return walk(root, prefix) != null;                        // path exists is enough
+}
+int countPrefix(Node root, String prefix) {            // how many words begin with prefix?
+    Node n = walk(root, prefix);
+    return n == null ? 0 : n.pass;
+}</code></pre>
+    <p>How to adapt it: the root is <code>Node root = new Node();</code>. Need "how many times was this exact word added"? Read
+      <code>endCount</code>. Need only yes / no? Drop the counters. Uppercase or digits? Change the 26 and the <code>- 'a'</code>.</p>
+  </div>
+  <p>Dry run: insert "care" into the trie that already has car and cart.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Letter</th><th>Child exists?</th><th>Action</th><th>pass of that node after</th></tr></thead>
+    <tbody>
+      <tr><td>c</td><td>yes</td><td>move down</td><td>2 → 3</td></tr>
+      <tr><td>a</td><td>yes</td><td>move down</td><td>2 → 3</td></tr>
+      <tr><td>r</td><td>yes</td><td>move down</td><td>2 → 3</td></tr>
+      <tr><td>e</td><td>no</td><td>create node, move down</td><td>0 → 1</td></tr>
+      <tr><td>(end)</td><td>-</td><td>isEnd = true, endCount = 1</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Query (trie of the picture)</th><th>walk ends at</th><th>search</th><th>startsWith</th><th>countPrefix</th></tr></thead>
+    <tbody>
+      <tr><td>"ca"</td><td>node a (no *)</td><td>false</td><td>true</td><td>4</td></tr>
+      <tr><td>"car"</td><td>node r (*)</td><td>true</td><td>true</td><td>3</td></tr>
+      <tr><td>"cars"</td><td>null (no s under r)</td><td>false</td><td>false</td><td>0</td></tr>
+      <tr><td>"d"</td><td>node d (no *)</td><td>false</td><td>true</td><td>1</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Prefix counting</b> is free once <code>pass</code> is kept: every word that starts with p walked through p's node during
+    insert and added 1 there. So the answer is just the <code>pass</code> of the node at the end of p. No DFS needed.</p>
+
+  <h3 id="m7-delete" data-nav="Delete a word">Deleting a word</h3>
+  <p>Deleting must (1) make the word stop being a word, (2) remove nodes that no word uses any more, (3) keep every node that some other
+    word still needs, and (4) change <b>nothing</b> if the word was not there. This version works with the plain node (only
+    <code>children</code> and <code>isEnd</code>, no counters), which is what exam starter code usually gives you.</p>
+  <div class="tpl"><h4>Delete a word (recursive, no counters)</h4>
+    <p>Idea: go down to the last letter, then, on the way back up, each node tells its parent "you can unlink me" only if it is not the
+      end of a word and has no children left. O(26·L) time (the empty-children check), O(L) recursion depth.</p>
+    <pre class="code"><code>class TrieNode { TrieNode[] children = new TrieNode[26]; boolean isEnd; }
+
+void deleteWord(TrieNode root, String word) {
+    remove(root, word, 0);                 // the root itself is never unlinked
+}
+// returns true if the CALLER should unlink this node (it holds no word any more)
+boolean remove(TrieNode node, String word, int i) {
+    if (i == word.length()) {              // we are at the node of the last letter
+        if (!node.isEnd) return false;     // word not in the trie: change nothing
+        node.isEnd = false;                // word is gone
+        return hasNoChildren(node);        // unlink only if no longer word continues through here
+    }
+    int c = word.charAt(i) - 'a';
+    TrieNode next = node.children[c];
+    if (next == null) return false;        // path breaks: word not in the trie, change nothing
+    if (!remove(next, word, i + 1)) return false;  // child stays, so this node stays too
+    node.children[c] = null;               // unlink the empty child
+    return !node.isEnd &amp;&amp; hasNoChildren(node);  // am I empty now as well?
+}
+boolean hasNoChildren(TrieNode node) {
+    for (TrieNode ch : node.children) if (ch != null) return false;
+    return true;
+}</code></pre>
+    <p>Why the trie stays exactly the same when the word is missing: the only place that changes anything is after the recursive call
+      returned <code>true</code>, and <code>true</code> can only start at a node where <code>isEnd</code> was really set. If the path breaks
+      or the last node is not a word end, <code>false</code> travels all the way up and nothing is touched.</p>
+  </div>
+  <p>Dry run on the words <b>ten, tent, tea, to</b> (6 nodes):</p>
+  <pre class="diagram">        (root)             delete "tent":                     delete "tea" next:
+          |                  t(last): isEnd -&gt; false,           a: isEnd -&gt; false, no children
+          t                           no children: return true     -&gt; return true
+        /   \                n*: unlink t; n is a word end      e: unlink a; e still has n
+       e     o*                  -&gt; return false                   -&gt; return false
+      / \                    e, t: got false -&gt; return false    nodes left: t e n o = 4
+     n*  a*                  nodes left: 5
+     |                                                          delete "te" (not a word):
+     t*                                                           e: isEnd is false -&gt; return false
+                                                                  nothing changes, still 4</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Case</th><th>What happens</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Word is a prefix of another word</td><td>only <code>isEnd</code> becomes false; no node removed</td><td>delete "ten" when "tent" exists</td></tr>
+      <tr><td>Word has its own tail</td><td>the tail nodes are unlinked up to the first node that is a word end or has another child</td><td>delete "tent": only the last t goes</td></tr>
+      <tr><td>Word not present (path breaks, or last node not *)</td><td>returns false at once, trie unchanged</td><td>delete "te", delete "tx"</td></tr>
+      <tr><td>Last word in the trie</td><td>all its nodes go; the root stays (it is never unlinked)</td><td>{a}, delete "a" → 0 nodes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Variant: delete with counters (when your node has pass / endCount)</h4>
+    <p>First check the word is really there. Then walk down and lower <code>pass</code>; the first node whose <code>pass</code> becomes 0 is
+      used by nobody else, so cut it (and everything below goes with it). No recursion needed.</p>
+    <pre class="code"><code>// counter version (Node with pass / endCount): first make sure the word is there
+void deleteWithCounters(Node root, String word) {
+    Node end = walk(root, word);
+    if (end == null || end.endCount == 0) return;   // not present: change nothing
+    Node cur = root;
+    for (char ch : word.toCharArray()) {
+        int c = ch - 'a';
+        if (--cur.child[c].pass == 0) {             // nobody else uses this branch any more
+            cur.child[c] = null;                    // cut the whole branch at once
+            return;
+        }
+        cur = cur.child[c];
+    }
+    if (--cur.endCount == 0) cur.isEnd = false;     // one copy removed
+}</code></pre>
+  </div>
+  <p>Helper used to check deletes in tests (and asked in some problems, "how many nodes are left"):</p>
+  <pre class="code"><code>int countNodes(TrieNode node) {     // nodes below this one (the root itself not counted)
+    int total = 0;
+    for (TrieNode ch : node.children)
+        if (ch != null) total += 1 + countNodes(ch);
+    return total;
+}</code></pre>
+
+  <h3 id="m7-sup" data-nav="Shortest unique prefix">Shortest unique prefix</h3>
+  <p>The shortest prefix of a word that no other word shares = walk down the word and stop at the <b>first node with pass == 1</b>
+    (only this word goes through it). Words: <b>table, tank, tiger, zoo</b>:</p>
+  <pre class="diagram">          (root)
+         /      \
+       t:3      z:1     &lt;- pass 1: "z" is enough for zoo
+      /   \
+    a:2   i:1           &lt;- "ti" for tiger
+    /  \
+  b:1  n:1              &lt;- "tab" for table, "tan" for tank
+
+answers: tab, tan, ti, z</pre>
+  <div class="tpl"><h4>Shortest unique prefix with pass counts</h4>
+    <p>Build the trie with <code>pass</code>, then walk each word until <code>pass == 1</code>. O(total letters).</p>
+    <pre class="code"><code>String[] shortestUniquePrefix(String[] A) {
+    Node root = new Node();
+    for (String w : A) insert(root, w);          // every node now knows its pass count
+    String[] ans = new String[A.length];
+    for (int i = 0; i &lt; A.length; i++) {
+        Node cur = root;
+        int len = 0;
+        for (char ch : A[i].toCharArray()) {
+            cur = cur.child[ch - 'a'];
+            len++;
+            if (cur.pass == 1) break;              // only this word goes here: prefix is unique
+        }
+        ans[i] = A[i].substring(0, len);           // (if no break, the whole word is the answer)
+    }
+    return ans;
+}</code></pre>
+    <p>How to adapt it: "shortest prefix that identifies the word among k others" or "how many letters to type before autocomplete
+      is sure" are the same walk. If a word can be a prefix of another (car / cart), there may be no unique prefix; the loop then
+      returns the whole word, so read what the question wants in that case.</p>
+  </div>
+
+  <h3 id="m7-more" data-nav="Autocomplete &amp; cost">Autocomplete, cost, trie vs HashSet</h3>
+  <p><b>Autocomplete</b> = walk to the prefix node, then DFS below it and collect every node with <code>isEnd</code>. Visiting children
+    a → z gives the words in alphabetical order. (You saw a top-5 version in class as "Auto Complete".) For "top k by popularity"
+    the usual idea is to store, at every node, the best k words below it, updated during insert, so a query is just "walk + read".</p>
+  <pre class="code"><code>// all words that start with prefix, in alphabetical order (at most k of them)
+List&lt;String&gt; autocomplete(Node root, String prefix, int k) {
+    List&lt;String&gt; out = new ArrayList&lt;&gt;();
+    Node start = walk(root, prefix);               // jump to the prefix node
+    if (start != null) collect(start, new StringBuilder(prefix), out, k);
+    return out;
+}
+void collect(Node node, StringBuilder sb, List&lt;String&gt; out, int k) {
+    if (out.size() == k) return;                   // have enough already
+    if (node.isEnd) out.add(sb.toString());        // a word ends here
+    for (int c = 0; c &lt; 26; c++) {                 // a..z order = alphabetical output
+        if (node.child[c] == null) continue;
+        sb.append((char) ('a' + c));               // choose
+        collect(node.child[c], sb, out, k);        // explore
+        sb.deleteCharAt(sb.length() - 1);          // un-choose (backtrack)
+    }
+}</code></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Question</th><th>HashSet&lt;String&gt;</th><th>Trie</th></tr></thead>
+    <tbody>
+      <tr><td>Is word w present?</td><td>O(L) (hashing reads the word)</td><td>O(L)</td></tr>
+      <tr><td>How many words start with p?</td><td>O(n·L): check every word</td><td><b>O(|p|)</b> with pass</td></tr>
+      <tr><td>List words starting with p</td><td>O(n·L)</td><td>O(|p| + size of the answer part)</td></tr>
+      <tr><td>Shortest unique prefix, longest common prefix</td><td>awkward</td><td>one walk</td></tr>
+      <tr><td>Memory</td><td>the strings</td><td>up to (total letters) nodes × 26 references each</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Memory and alphabet size</h4><ul>
+    <li>Each node holds an array of 26 references even if it uses one. 10<sup>5</sup> nodes × 26 = 2.6 million references (roughly 10–20 MB). Fine in Java, but do not create nodes you do not need.</li>
+    <li>Big or unknown alphabet (any character, Unicode): use <code>HashMap&lt;Character, Node&gt; children</code> instead of the array. Same code, <code>get</code> / <code>put</code> instead of indexing.</li>
+    <li>Recursion depth = word length, which is small (≤ 20 in most problems), so recursive delete / DFS is safe.</li>
+  </ul></div>
+
+  <div class="concept"><h4>Bonus, only if you have time: binary trie for maximum XOR (out of scope for this exam)</h4>
+    <p>This is taught later in "Tries 3", which is <b>not</b> in this exam. Skip it if time is short. Store each number as its bits from the
+      highest (bit 30) to the lowest: a trie with only 2 children (0 and 1). To get the biggest XOR with x, at each bit try to go to the
+      <b>opposite</b> bit (that makes the XOR bit 1); if that child is missing, go the same way. O(31) per number.</p>
+    <details><summary>Show code <span class="cx">O(31·n) time · O(31·n) space</span></summary>
+      <pre class="code"><code>int maxXorPair(int[] a) {                    // values are &gt;= 0
+    int[][] next = new int[a.length * 31 + 1][2];  // node -&gt; child for bit 0 / bit 1 (0 = none)
+    int nodes = 1;                                  // node 0 is the root
+    int best = 0;
+    for (int idx = 0; idx &lt; a.length; idx++) {
+        int x = a[idx];
+        if (idx &gt; 0) {                              // query: best partner already inserted
+            int cur = 0, val = 0;
+            for (int b = 30; b &gt;= 0; b--) {
+                int bit = (x &gt;&gt; b) &amp; 1;
+                if (next[cur][1 - bit] != 0) { val |= 1 &lt;&lt; b; cur = next[cur][1 - bit]; } // go opposite: XOR bit = 1
+                else cur = next[cur][bit];
+            }
+            best = Math.max(best, val);
+        }
+        int cur = 0;                                // insert x, high bit first
+        for (int b = 30; b &gt;= 0; b--) {
+            int bit = (x &gt;&gt; b) &amp; 1;
+            if (next[cur][bit] == 0) next[cur][bit] = nodes++;
+            cur = next[cur][bit];
+        }
+    }
+    return best;
+}</code></pre></details>
+  </div>
+
+  <h3 id="m7-class" data-nav="Tries 2, solved">Tries 2 assignment, solved</h3>
+  <div class="concept"><h4>The three problems from the latest class</h4>
+    <p>All three use the templates above. In Scaler, put <code>Node</code> / <code>insert</code> / <code>walk</code> / <code>countPrefix</code> inside your <code>Solution</code> class (without <code>static</code> it still works) and rename the method to the given signature.</p>
+    <ul>
+      <li><b>Shortest Unique Prefix</b> (<code>public String[] prefix(String[] A)</code>). Insert all words with <code>pass</code>. For each word walk down and stop at the first node with <code>pass == 1</code>; the letters walked so far are the answer. No word is a prefix of another, so such a node always exists.</li>
+      <li><b>Contact Finder</b> (<code>public int[] solve(int[] A, String[] B)</code>). Type 0 → insert B[i]. Type 1 → <code>pass</code> of the node at the end of B[i] (0 if the path breaks). Collect only the type-1 answers.</li>
+      <li><b>Delete a Word from a Trie</b> (<code>public void deleteWord(TrieNode root, String word)</code>). The node has no counters, so use the recursive ★ delete: unlink a child only if it returned "I am empty and not a word end". Missing word → nothing changes; the root is never removed; "app" inside "apple" only clears <code>isEnd</code>. Checked on all three samples: <code>0 1 1 8</code>, <code>0 1 1 1 6</code>, <code>1 0 0 0 3</code>.</li>
+    </ul>
+    <details><summary>Shortest Unique Prefix: full code (uses Node + insert from above)</summary>
+      <pre class="code"><code>String[] shortestUniquePrefix(String[] A) {
+    Node root = new Node();
+    for (String w : A) insert(root, w);          // every node now knows its pass count
+    String[] ans = new String[A.length];
+    for (int i = 0; i &lt; A.length; i++) {
+        Node cur = root;
+        int len = 0;
+        for (char ch : A[i].toCharArray()) {
+            cur = cur.child[ch - 'a'];
+            len++;
+            if (cur.pass == 1) break;              // only this word goes here: prefix is unique
+        }
+        ans[i] = A[i].substring(0, len);           // (if no break, the whole word is the answer)
+    }
+    return ans;
+}</code></pre></details>
+    <details><summary>Contact Finder: full code (uses Node + insert + walk + countPrefix from above)</summary>
+      <pre class="code"><code>int[] contactFinder(int[] A, String[] B) {
+    Node root = new Node();
+    ArrayList&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; A.length; i++) {
+        if (A[i] == 0) insert(root, B[i]);          // type 0: add a contact
+        else out.add(countPrefix(root, B[i]));      // type 1: how many start with B[i]
+    }
+    int[] ans = new int[out.size()];
+    for (int i = 0; i &lt; ans.length; i++) ans[i] = out.get(i);
+    return ans;
+}</code></pre></details>
+    <details><summary>Delete a Word from a Trie: full code (fixed TrieNode)</summary>
+      <pre class="code"><code>void deleteWord(TrieNode root, String word) {
+    remove(root, word, 0);                 // the root itself is never unlinked
+}
+// returns true if the CALLER should unlink this node (it holds no word any more)
+boolean remove(TrieNode node, String word, int i) {
+    if (i == word.length()) {              // we are at the node of the last letter
+        if (!node.isEnd) return false;     // word not in the trie: change nothing
+        node.isEnd = false;                // word is gone
+        return hasNoChildren(node);        // unlink only if no longer word continues through here
+    }
+    int c = word.charAt(i) - 'a';
+    TrieNode next = node.children[c];
+    if (next == null) return false;        // path breaks: word not in the trie, change nothing
+    if (!remove(next, word, i + 1)) return false;  // child stays, so this node stays too
+    node.children[c] = null;               // unlink the empty child
+    return !node.isEnd &amp;&amp; hasNoChildren(node);  // am I empty now as well?
+}
+boolean hasNoChildren(TrieNode node) {
+    for (TrieNode ch : node.children) if (ch != null) return false;
+    return true;
+}</code></pre></details>
+  </div>
+
+  <div class="spot"><ul>
+    <li>"<b>starts with</b>", "<b>prefix</b>", "how many names begin with", "as the user types" → trie with <code>pass</code>.</li>
+    <li>"shortest prefix that identifies", "abbreviate each word uniquely" → walk until <code>pass == 1</code>.</li>
+    <li>"replace by root / stem", "first dictionary word that is a prefix of …" → walk the word and stop at the first <code>isEnd</code>.</li>
+    <li>"<code>.</code> matches any letter", "pattern with wildcards" → DFS over all children at a <code>.</code>.</li>
+    <li>"remove a contact / word" → recursive delete (plain node) or counter delete (node with pass).</li>
+    <li>"maximum XOR of two numbers" → binary trie (bonus, Tries 3, not in this exam).</li>
+  </ul></div>
+  <div class="trap"><ul>
+    <li><b>search vs startsWith:</b> after inserting "car", <code>search("ca")</code> is false (no <code>isEnd</code>) but <code>startsWith("ca")</code> is true. Forgetting the <code>isEnd</code> check is the most common bug.</li>
+    <li><code>pass</code> must be increased on the <b>child</b> after moving down, not on the root. Then <code>countPrefix("")</code> returns <code>root.pass</code> = 0; if empty prefixes can be asked, keep a separate total.</li>
+    <li>Deleting a word that is not present must not touch anything. Never set <code>isEnd = false</code> or unlink nodes before you know the word is there.</li>
+    <li>Do not unlink a node that is the end of another word (app inside apple) or that still has other children.</li>
+    <li><code>ch - 'a'</code> breaks for uppercase letters, digits or spaces (negative index → ArrayIndexOutOfBoundsException). Check the constraints.</li>
+    <li>Deleting the same word twice: the second call must do nothing. The recursive template handles this because <code>isEnd</code> is already false.</li>
+  </ul></div>
+  <div class="tip">When a trie question looks new, ask two things: <b>what do I store at each node</b> (isEnd, pass, endCount, best-k, an index) and
+    <b>where do I stop walking</b> (end of word, first <code>pass == 1</code>, first <code>isEnd</code>, a broken path). Almost every trie
+    problem is a different answer to those two questions.</div>
+
+  <h3 id="m7-examples" data-nav="Worked examples">Worked examples</h3>
+
+  <article class="ex" id="m7-ex1">
+    <header><h3>Phone directory with add, remove and prefix count</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Process operations in order: <code>add name</code>, <code>remove name</code> (ignore it if the name is not stored), and
+      <code>count p</code> = how many stored names start with p. Return the answers of all <code>count</code> operations.</p>
+    <div class="io">Input:  add priya, add pooja, add rahul, count p, remove priya, count p, remove neha, count pr, count r
+Output: [2, 1, 0, 1]</div>
+    <ol class="think">
+      <li><b>Ask:</b> a contact finder (Tries 2) that can also forget names.</li>
+      <li><b>Brute force:</b> a list of names, check <code>startsWith</code> on each for every count: O(n·L) per query.</li>
+      <li><b>Key observation:</b> <code>pass</code> answers count in O(|p|). When a name is removed, every node on its path loses one word, so <code>pass</code> drops by 1 along the path.</li>
+      <li><b>Template:</b> trie with counters + the counter-based delete. It first checks the name exists, so "remove neha" changes nothing.</li>
+      <li><b>Edge cases:</b> removing a name that was never added (no change), the same name added twice (endCount 2, remove one copy), a prefix that is longer than every name (path breaks → 0).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(L) per operation · O(total letters) space</span></summary>
+      <pre class="code"><code>// op[i] is "add", "remove" or "count"; name[i] is the name / prefix. Return the answers of "count".
+int[] phoneDirectory(String[] op, String[] name) {
+    Node root = new Node();
+    ArrayList&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; op.length; i++) {
+        if (op[i].equals("add")) insert(root, name[i]);
+        else if (op[i].equals("remove")) deleteWithCounters(root, name[i]);
+        else out.add(countPrefix(root, name[i]));
+    }
+    int[] ans = new int[out.size()];
+    for (int i = 0; i &lt; ans.length; i++) ans[i] = out.get(i);
+    return ans;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m7-ex2">
+    <header><h3>Shorten words to their root</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given a list of roots and a sentence (lowercase words separated by single spaces), replace every word that starts with
+      some root by the <b>shortest</b> such root. Words with no root stay as they are.</p>
+    <div class="io">roots = [cat, bat, rat], sentence = "the cattle was rattled by the battery"
+Output: "the cat was rat by the bat"</div>
+    <ol class="think">
+      <li><b>Ask:</b> for each word, find the shortest root that is a prefix of the word.</li>
+      <li><b>Brute force:</b> for each word, try every root with <code>startsWith</code>: O(words × roots × L).</li>
+      <li><b>Key observation:</b> put the roots in a trie. Walking the word down the trie visits its prefixes from shortest to longest, so the <b>first</b> <code>isEnd</code> we meet is the shortest root.</li>
+      <li><b>Template:</b> trie insert + a walk that stops at the first <code>isEnd</code> or when the path breaks.</li>
+      <li><b>Edge cases:</b> roots that are prefixes of each other (a, aa, aaa → "a" wins because we stop first), a word shorter than every root, a word that equals a root.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(total letters) time · O(letters in roots) space</span></summary>
+      <pre class="code"><code>String replaceWithRoots(String[] roots, String sentence) {
+    Node trie = new Node();
+    for (String r : roots) insert(trie, r);
+    StringBuilder out = new StringBuilder();
+    for (String w : sentence.split(" ")) {
+        if (out.length() &gt; 0) out.append(' ');
+        Node cur = trie;
+        int len = 0, rootLen = -1;
+        for (char ch : w.toCharArray()) {
+            cur = cur.child[ch - 'a'];
+            if (cur == null) break;                 // no root continues this way
+            len++;
+            if (cur.isEnd) { rootLen = len; break; } // FIRST word-end = shortest root
+        }
+        out.append(rootLen == -1 ? w : w.substring(0, rootLen));
+    }
+    return out.toString();
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m7-ex3">
+    <header><h3>Dictionary lookup with blanks</h3><span class="tag med">medium</span></header>
+    <p class="stmt">A crossword helper stores words. A query is a pattern of lowercase letters and <code>.</code>, where <code>.</code> can be any
+      one letter. Return true if some stored word matches the whole pattern (same length).</p>
+    <div class="io">words = [bad, dad, mad]
+"pad" → false    "bad" → true    ".ad" → true    "b.." → true    "b." → false</div>
+    <ol class="think">
+      <li><b>Ask:</b> search, but some letters are "any letter".</li>
+      <li><b>Brute force:</b> compare the pattern with every word letter by letter: O(n·L) per query.</li>
+      <li><b>Key observation:</b> a normal letter follows one child. A <code>.</code> must try <b>every</b> child, so the walk becomes a DFS that branches only at dots. At the end, the node must be a word end (same length, whole word).</li>
+      <li><b>Template:</b> trie insert + recursive search with an index i into the pattern.</li>
+      <li><b>Edge cases:</b> pattern longer or shorter than every word (path breaks / not isEnd), all dots (worst case visits every node at that depth), empty pattern (true only if the empty word was inserted).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(L) without dots · at most O(number of nodes) with dots</span></summary>
+      <pre class="code"><code>// does any inserted word match pattern? '.' matches any one letter. Lengths must be equal.
+boolean matches(Node node, String pattern, int i) {
+    if (node == null) return false;                // fell off the trie
+    if (i == pattern.length()) return node.isEnd;  // used all letters: is a word ending here?
+    char ch = pattern.charAt(i);
+    if (ch != '.') return matches(node.child[ch - 'a'], pattern, i + 1);  // one fixed path
+    for (Node next : node.child)                   // '.': try every child
+        if (matches(next, pattern, i + 1)) return true;
+    return false;
+}
+// call: matches(root, pattern, 0)</code></pre></details>
+  </article>
+
+  <div class="concept"><h4>Two more quick trie uses</h4><ul>
+    <li><b>Count distinct substrings</b> of a short string: insert every suffix. Every node created is one new distinct substring, so the answer is the number of nodes. "aba" → a, b, ab, ba, aba = 5. O(n²).</li>
+    <li><b>Longest common prefix</b> of all words: walk from the root while there is a child that <b>all</b> words pass through (<code>pass == number of words</code>).</li>
+  </ul>
+    <details><summary>Show code for both</summary>
+      <pre class="code"><code>int distinctSubstrings(String s) {          // non-empty substrings, O(n^2) nodes at most
+    Node root = new Node();
+    int nodes = 0;
+    for (int i = 0; i &lt; s.length(); i++) {         // insert every suffix s[i..]
+        Node cur = root;
+        for (int j = i; j &lt; s.length(); j++) {
+            int c = s.charAt(j) - 'a';
+            if (cur.child[c] == null) { cur.child[c] = new Node(); nodes++; }  // new node = new substring
+            cur = cur.child[c];
+        }
+    }
+    return nodes;                                  // each node = one distinct substring
+}
+
+String longestCommonPrefix(String[] words) {
+    Node root = new Node();
+    for (String w : words) insert(root, w);
+    StringBuilder sb = new StringBuilder();
+    Node cur = root;
+    while (true) {
+        int only = -1;
+        for (int c = 0; c &lt; 26; c++) {
+            if (cur.child[c] != null &amp;&amp; cur.child[c].pass == words.length) only = c;  // every word goes here
+        }
+        if (only == -1) break;                      // the words split (or one ended)
+        sb.append((char) ('a' + only));
+        cur = cur.child[only];
+    }
+    return sb.toString();
+}</code></pre></details>
+  </div>
+
+  <details class="recall"><summary>What does one trie node stand for?</summary><div>A prefix: the letters on the path from the root to it. It is a whole word only if its isEnd is true.</div></details>
+  <details class="recall"><summary>search(w) vs startsWith(p): what is the only difference in the code?</summary><div>Both walk the letters and fail if the path breaks. search also needs the final node's isEnd to be true; startsWith does not.</div></details>
+  <details class="recall"><summary>What is pass, and where exactly is it increased?</summary><div>The number of inserted words going through the node (= words with that prefix). During insert, after moving down into the child, do child.pass++. The root's pass is not used.</div></details>
+  <details class="recall"><summary>Recursive delete: when does a node tell its parent "unlink me"?</summary><div>When, after the deletion below it, it is not the end of a word and has no children left. The root is never unlinked.</div></details>
+  <details class="recall"><summary>How does the recursive delete guarantee "word missing → trie unchanged"?</summary><div>If the path breaks or the last node is not isEnd, it returns false before changing anything, and every parent returns false as soon as its child returns false. Changes only happen after a true.</div></details>
+  <details class="recall"><summary>Shortest unique prefix: where do you stop?</summary><div>At the first node on the word's path with pass == 1. The letters up to and including that node are the answer.</div></details>
+  <details class="recall"><summary>Why use a trie instead of a HashSet of words?</summary><div>Prefix questions. "How many words start with p" is O(|p|) with pass counts, but O(n·L) with a HashSet, which must check every word.</div></details>
+  <details class="recall"><summary>Cost of insert and memory of a trie?</summary><div>Insert / search / count: O(L). Memory: up to one node per letter inserted, and each node has 26 references. For a big alphabet use a HashMap for children.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <div class="quiz" id="m7-q1">
+      <p class="q">You insert tea, ten, to, in, inn into an empty trie. How many nodes does it have, not counting the root?</p>
+      <div class="opts">
+        <button class="opt" data-ok>8</button>
+        <button class="opt">13</button>
+        <button class="opt">9</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>t, e, a, n (under e), o, i, n (under i), n (under in) = 8. The 13 letters in total share prefixes: "te" is shared by
+        tea and ten, "in" is shared by in and inn.</p>
+    </div>
+    <div class="quiz" id="m7-q2">
+      <p class="q">Same trie (tea, ten, to, in, inn). What is <code>pass</code> on the node for "t"?</p>
+      <div class="opts">
+        <button class="opt" data-ok>3</button>
+        <button class="opt">2</button>
+        <button class="opt">5</button>
+        <button class="opt">1</button>
+      </div>
+      <p class="why" hidden>pass = number of words with that prefix. tea, ten and to start with t, so 3. That is exactly the answer to
+        "how many words start with t".</p>
+    </div>
+    <div class="quiz" id="m7-q3">
+      <p class="q">The trie holds only "car" and "cat". What do <code>search("ca")</code> and <code>startsWith("ca")</code> return?</p>
+      <div class="opts">
+        <button class="opt" data-ok>false and true</button>
+        <button class="opt">true and true</button>
+        <button class="opt">false and false</button>
+        <button class="opt">true and false</button>
+      </div>
+      <p class="why" hidden>The path c → a exists, so startsWith is true. But no word ends at "ca" (isEnd is false there), so search is false.</p>
+    </div>
+    <div class="quiz" id="m7-q4">
+      <p class="q">A trie holds n words with pass counters. What is the time to answer "how many words start with p", where p has length P?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(P)</button>
+        <button class="opt">O(n·P)</button>
+        <button class="opt">O(P + number of matching words)</button>
+        <button class="opt">O(log n)</button>
+      </div>
+      <p class="why" hidden>Walk P letters, then read pass at that node. No DFS below it is needed because pass already counts the words.
+        Without pass you would need a DFS, which is where the "plus matching words" cost comes from.</p>
+    </div>
+    <div class="quiz" id="m7-q5">
+      <p class="q">The trie (plain node: children + isEnd) has apple, app, bat. You delete "apple" with the recursive template. How many nodes remain, not counting the root?</p>
+      <div class="opts">
+        <button class="opt" data-ok>6</button>
+        <button class="opt">8</button>
+        <button class="opt">3</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>The trie had a, p, p, l, e, b, a, t = 8 nodes. e and l are unlinked (no word ends there, no other child). The second p
+        is the end of "app", so it stops there: a, p, p, b, a, t = 6 remain.</p>
+    </div>
+    <div class="quiz" id="m7-q6">
+      <p class="q">The trie holds only "app". You call the recursive delete with "ap". What happens?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Nothing changes: the node for "ap" is not a word end, so false goes back up</button>
+        <button class="opt">The node for the second p is removed, because it is below "ap"</button>
+        <button class="opt">"app" is also deleted, because "ap" is its prefix</button>
+        <button class="opt">All three nodes are removed and the trie becomes empty</button>
+      </div>
+      <p class="why" hidden>At i == 2 the node for "ap" has isEnd = false, so remove returns false without touching it. Every parent then returns
+        false too. A missing word must leave the trie exactly as it was.</p>
+    </div>
+    <div class="quiz" id="m7-q7">
+      <p class="q">Shortest unique prefixes for <code>["tank", "table", "zoo"]</code>?</p>
+      <div class="opts">
+        <button class="opt" data-ok><code>["tan", "tab", "z"]</code></button>
+        <button class="opt"><code>["ta", "ta", "z"]</code></button>
+        <button class="opt"><code>["t", "t", "z"]</code></button>
+        <button class="opt"><code>["tank", "table", "zo"]</code></button>
+      </div>
+      <p class="why" hidden>pass: t = 2, a = 2, then n = 1 and b = 1, z = 1. Stop at the first node with pass 1: "tan", "tab", "z". "ta" is shared, so it is not unique.</p>
+    </div>
+    <div class="quiz" id="m7-q8">
+      <p class="q">In "shorten words to their root", why does the walk stop at the <b>first</b> node with isEnd?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Prefixes are visited shortest first, so the first root found is the shortest</button>
+        <button class="opt">Because a word can only start with one root at a time</button>
+        <button class="opt">Because nodes after an isEnd node cannot have children</button>
+        <button class="opt">To make the walk O(1) instead of O(L)</button>
+      </div>
+      <p class="why" hidden>Walking a word down the trie visits its prefixes in increasing length. With roots a, aa, aaa and the word "aab", the
+        node for "a" is met first, so "a" is the shortest root. A word can start with several roots, and isEnd nodes can still have children.</p>
+    </div>
+    <div class="quiz" id="m7-q9">
+      <p class="q">Which task really needs a trie (a HashSet of words is not enough to be fast)?</p>
+      <div class="opts">
+        <button class="opt" data-ok>After each new word, report how many words start with a given prefix</button>
+        <button class="opt">After each new word, report whether that exact word was seen before</button>
+        <button class="opt">Count how many times each word appears in a list of words</button>
+        <button class="opt">Check whether two given words are anagrams of each other</button>
+      </div>
+      <p class="why" hidden>Exact lookups and counts are O(L) with a HashSet / HashMap. Prefix counting with a HashSet means checking every word,
+        while a trie with pass answers in O(|prefix|).</p>
+    </div>
+    <div class="quiz" id="m7-q10">
+      <p class="q">You insert every suffix of "aba" into an empty trie (aba, ba, a). How many nodes are created (= distinct non-empty substrings)?</p>
+      <div class="opts">
+        <button class="opt" data-ok>5</button>
+        <button class="opt">6</button>
+        <button class="opt">3</button>
+        <button class="opt">4</button>
+      </div>
+      <p class="why" hidden>"aba" creates a, ab, aba (3 nodes). "ba" creates b, ba (2 more). "a" already exists. Total 5: a, b, ab, ba, aba.
+        6 is the count with repeats (a appears twice).</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>

@@ -1,0 +1,1245 @@
+<section class="module" id="m4" data-nav="4 · BST">
+  <div class="kicker">Module 4 · covers BST 1, BST 2, BST 3, LAB 3</div>
+  <h2>Binary Search Trees</h2>
+  <p class="from">6 of the 16 classes were BST or LCA. This is the module most likely to decide your score.</p>
+  <div class="meta"><span>Study time <b>80 min</b></span><span>Class problems <b>15</b></span><span>Exam weight <b>highest</b></span></div>
+
+  <div class="big">A BST is a binary tree that keeps its values in order: everything on the left of a node is smaller,
+    everything on the right is bigger. Think of looking up a word in a dictionary: you open the middle, see whether your
+    word comes before or after, and throw away half the book. A BST lets you do that at every node.
+    <ul>
+      <li>Almost every BST question is one of three moves: <b>walk down</b> by comparing (search, floor, ceil, closest),
+        <b>walk in sorted order</b> (inorder: k-th smallest, two pointers, compare two trees), or <b>check / build with bounds</b>.</li>
+      <li>The cost is <b>O(h)</b>, where h is the height. A balanced tree has h ≈ log n. A tree built from sorted input is a chain with h = n.</li>
+    </ul>
+  </div>
+
+  <h3 id="m4-basics" data-nav="What a BST is">What a BST is</h3>
+  <div class="concept"><h4>Tree recap (Module 1 has the full story)</h4><ul>
+    <li><code>TreeNode</code> has <code>val</code>, <code>left</code>, <code>right</code>. A missing child is <code>null</code>.</li>
+    <li><b>Height h</b> = number of nodes on the longest root-to-leaf path. Recursion on a tree uses h stack frames.</li>
+    <li>Preorder = node, left, right. <b>Inorder = left, node, right.</b> Postorder = left, right, node ("ask children, combine at node").</li>
+  </ul></div>
+  <p><b>The BST rule:</b> for every node, <b>all</b> values in its left subtree are smaller than it, and <b>all</b> values in
+    its right subtree are bigger. It is about the whole subtree, not only the two children. Here is the tree we will use most:</p>
+  <pre class="diagram">          50
+        /    \
+      30      70          every value under 30 is &lt; 50
+     /  \    /  \         every value under 70 is &gt; 50
+   20   40  60   80       and the same rule again at 30 and at 70</pre>
+  <p>The classic mistake is to check only "left child &lt; node &lt; right child". This tree passes that check but is
+    <b>not</b> a BST:</p>
+  <pre class="diagram">        10
+       /  \
+      5    15             6 &lt; 15, so 15's children look fine...
+          /  \
+         6    20          ...but 6 is in the RIGHT subtree of 10, and 6 &lt; 10.  Not a BST.
+                          (Search for 6: at 10 we go left, find 5, and miss the 6.)</pre>
+  <pre class="code"><code>// WRONG: only compares a node with its own children
+boolean childrenOnlyCheck(TreeNode n) {
+    if (n == null) return true;
+    if (n.left != null &amp;&amp; n.left.val &gt;= n.val) return false;
+    if (n.right != null &amp;&amp; n.right.val &lt;= n.val) return false;
+    return childrenOnlyCheck(n.left) &amp;&amp; childrenOnlyCheck(n.right);
+}</code></pre>
+  <p>On the tree above, <code>childrenOnlyCheck</code> returns <code>true</code>. That is a wrong answer. The correct check
+    (with bounds) is further down.</p>
+  <div class="concept"><h4>Duplicates: decide a policy</h4><ul>
+    <li>A textbook BST has no duplicates. If a question allows them, it will say where equal values go
+      (usually "equal goes right", so the rule becomes left &lt; node ≤ right).</li>
+    <li>Read the statement for this. A wrong policy breaks search, validate and counting.</li>
+  </ul></div>
+
+  <h3 id="m4-inorder" data-nav="Inorder = sorted">Inorder of a BST is sorted</h3>
+  <p>This is the most useful fact in the whole module. Inorder visits <b>left subtree, then node, then right subtree</b>.
+    In a BST the left subtree holds exactly the values smaller than the node, and the right subtree holds the bigger ones.
+    So the node is printed after everything smaller and before everything bigger. The same is true inside each subtree, so
+    the whole output is in increasing order.</p>
+  <pre class="diagram">          50
+        /    \
+      30      70
+     /  \    /  \
+   20   40  60   80
+
+inorder:  (20 30 40)  50  (60 70 80)
+           left part  node right part     = 20 30 40 50 60 70 80, sorted</pre>
+  <div class="concept"><h4>What this fact buys you</h4><ul>
+    <li><b>k-th smallest</b> = the k-th value inorder visits. <b>k-th largest</b> = reverse inorder (right, node, left).</li>
+    <li><b>Is it a BST?</b> = is the inorder strictly increasing? (Keep the previous value, compare.)</li>
+    <li><b>Any "sorted array" trick works on a BST:</b> two pointers (Two Sum BST), merging two sorted lists (common nodes of two BSTs),
+      finding two swapped values (Recover BST: the places where inorder goes down).</li>
+    <li>Reverse: a sorted array can be turned into a balanced BST (middle element = root).</li>
+  </ul></div>
+
+  <h3 id="m4-ops" data-nav="Search, insert, delete">Search, insert, min, max, delete</h3>
+  <p>Search compares the key with the current node and goes left or right. Each step goes one level down, so it takes
+    at most h steps: <b>O(h) time</b>. The loop version uses <b>O(1) space</b>.</p>
+  <div class="concept"><h4>Search and insert in a BST (loop versions)</h4>
+    <p>O(h) time, O(1) extra space. Insert is "search until you fall off the tree, then hang the new node there".</p>
+    <pre class="code"><code>TreeNode search(TreeNode root, int key) {
+    TreeNode cur = root;
+    while (cur != null &amp;&amp; cur.val != key) {
+        cur = (key &lt; cur.val) ? cur.left : cur.right;  // throw away the other half
+    }
+    return cur;                                        // null means "not in the tree"
+}</code></pre>
+    <pre class="code"><code>TreeNode insert(TreeNode root, int val) {
+    TreeNode node = new TreeNode(val);
+    if (root == null) return node;                     // empty tree: new node is the root
+    TreeNode cur = root;
+    while (true) {
+        if (val &lt; cur.val) {                           // belongs on the left
+            if (cur.left == null) { cur.left = node; break; }
+            cur = cur.left;
+        } else if (val &gt; cur.val) {                    // belongs on the right
+            if (cur.right == null) { cur.right = node; break; }
+            cur = cur.right;
+        } else break;                                  // duplicate: ignore (state your policy!)
+    }
+    return root;
+}</code></pre>
+    <p>How to adapt it: anything that only needs <b>one root-to-leaf path</b> (min, max, floor, ceil, LCA in a BST) is this same loop
+      with a different rule for "what to remember" and "which way to go".</p>
+  </div>
+  <pre class="code"><code>int minValue(TreeNode root) {                   // root must not be null
+    TreeNode cur = root;
+    while (cur.left != null) cur = cur.left;           // keep going left
+    return cur.val;
+}
+int maxValue(TreeNode root) {
+    TreeNode cur = root;
+    while (cur.right != null) cur = cur.right;         // keep going right
+    return cur.val;
+}</code></pre>
+  <p><b>Why h matters.</b> The same values, inserted in a different order, give very different heights:</p>
+  <pre class="diagram">insert 30 20 40 10 25 35 50          insert 10 20 30 40 50 (sorted!)
+
+          30                          10
+        /    \                          \
+      20      40                         20
+     /  \    /  \                          \
+   10   25  35   50                         30
+                                              \
+   h = 3  (about log2 n)                       40
+   search = O(log n)                             \
+                                                  50
+                                       h = 5 = n,  search = O(n)</pre>
+  <p><b>Delete</b> has three cases. Find the node first (same walk as search), then:</p>
+  <pre class="diagram">case 1: leaf (delete 20)              case 2: one child (delete 30, its only child is 40)
+     30               30                   50                  50
+    /  \     -&gt;        \                 /  \       -&gt;       /  \
+  20    40              40              30    70             40    70
+                                          \
+just remove it                             40
+                                      the child moves up into 30's place
+
+case 3: two children (delete 50)
+        50                          60
+      /    \                      /    \
+    30      70        -&gt;        30      70
+   /  \    /  \                 /  \       \
+  20  40  60   80              20   40      80
+successor of 50 = smallest value on its right = 60.
+Copy 60 into the root, then delete the old 60 (a leaf) from the right subtree.</pre>
+  <pre class="code"><code>TreeNode delete(TreeNode root, int key) {
+    if (root == null) return null;                     // key not found: nothing changes
+    if (key &lt; root.val) root.left = delete(root.left, key);
+    else if (key &gt; root.val) root.right = delete(root.right, key);
+    else {                                             // this is the node to remove
+        if (root.left == null) return root.right;      // case 1 and 2: 0 or 1 child,
+        if (root.right == null) return root.left;      //   the child takes my place
+        TreeNode succ = root.right;                    // case 3: two children
+        while (succ.left != null) succ = succ.left;    //   successor = smallest on my right
+        root.val = succ.val;                           //   copy its value into me
+        root.right = delete(root.right, succ.val);     //   delete it (it has no left child)
+    }
+    return root;
+}</code></pre>
+  <p>Why the successor? It is the smallest value bigger than the node, so putting it in the node's place keeps
+    "left &lt; node &lt; right" true. The predecessor (largest on the left) works just as well.</p>
+
+  <h3 id="m4-walk" data-nav="★ BST walk">★ The BST walk: go down, remember the best</h3>
+  <p>Many questions ask for "the value in the BST that is closest to / just below / just above x". Brute force: do
+    inorder, put everything in a list, scan it: O(n). Better: walk one path from the root. At each node, two questions:</p>
+  <ol>
+    <li><b>Could this node be the answer?</b> If yes, save it in <code>best</code>.</li>
+    <li><b>Where could a better answer be?</b> Compare with x and go left or right. The other side can never be better.</li>
+  </ol>
+  <div class="tpl"><h4>BST walk (closest value)</h4>
+    <p>Use for: closest, floor, ceil, successor, predecessor, "first value ≥ x". O(h) time, O(1) space.</p>
+    <pre class="code"><code>int closest(TreeNode root, int x) {             // root must not be null
+    int best = root.val;                               // best answer seen so far
+    TreeNode cur = root;
+    while (cur != null) {
+        long d = Math.abs((long) cur.val - x);         // long: no overflow on big gaps
+        long bd = Math.abs((long) best - x);
+        if (d &lt; bd || (d == bd &amp;&amp; cur.val &lt; best)) best = cur.val;  // tie: smaller wins
+        if (x &lt; cur.val) cur = cur.left;               // answer can only improve on the left
+        else if (x &gt; cur.val) cur = cur.right;         // ... or on the right
+        else return cur.val;                           // exact match: cannot do better
+    }
+    return best;
+}</code></pre>
+    <p>How to adapt it: change only the two decisions. Everything else stays.</p>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Question</th><th>Save <code>best = cur</code> when</th><th>Then go</th><th>Else go</th></tr></thead>
+    <tbody>
+      <tr><td>floor: largest ≤ x</td><td><code>cur.val ≤ x</code></td><td>right (try a bigger one)</td><td>left</td></tr>
+      <tr><td>ceil: smallest ≥ x</td><td><code>cur.val ≥ x</code></td><td>left (try a smaller one)</td><td>right</td></tr>
+      <tr><td>successor: smallest &gt; x</td><td><code>cur.val &gt; x</code></td><td>left</td><td>right</td></tr>
+      <tr><td>predecessor: largest &lt; x</td><td><code>cur.val &lt; x</code></td><td>right</td><td>left</td></tr>
+      <tr><td>closest to x</td><td>distance is smaller</td><td>towards x</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dry run: <code>closest(root, 44)</code> on the 50 / 30 / 70 tree.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>cur</th><th>|cur − 44|</th><th>best after</th><th>44 vs cur</th><th>next</th></tr></thead>
+    <tbody>
+      <tr><td>50</td><td>6</td><td>50</td><td>44 &lt; 50</td><td>left → 30</td></tr>
+      <tr><td>30</td><td>14</td><td>50 (14 is worse)</td><td>44 &gt; 30</td><td>right → 40</td></tr>
+      <tr><td>40</td><td>4</td><td>40</td><td>44 &gt; 40</td><td>right → null, stop</td></tr>
+    </tbody>
+  </table></div>
+  <p>Answer 40, after visiting only 3 of 7 nodes.</p>
+
+  <h3 id="m4-validate" data-nav="★ Validate (bounds)">★ Validate a BST with (lo, hi) bounds</h3>
+  <p>Each node gets a <b>window</b> (lo, hi) that its value must lie in. The root may be anything. Going left, the node's value
+    becomes the new upper limit; going right, it becomes the new lower limit. This carries the rule from every ancestor down,
+    which the children-only check forgets.</p>
+  <div class="tpl"><h4>Validate with bounds</h4>
+    <p>O(n) time, O(h) stack. Top-down: pass limits down to children.</p>
+    <pre class="code"><code>boolean isValidBST(TreeNode root) {
+    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);   // long, so Integer.MIN/MAX values still fit
+}
+// every value in this subtree must lie strictly between lo and hi
+boolean valid(TreeNode node, long lo, long hi) {
+    if (node == null) return true;                     // empty tree is a BST
+    if (node.val &lt;= lo || node.val &gt;= hi) return false;
+    return valid(node.left, lo, node.val)              // left side: new upper bound = my value
+        &amp;&amp; valid(node.right, node.val, hi);            // right side: new lower bound = my value
+}</code></pre>
+    <p>How to adapt it: if duplicates are allowed on the right, use <code>node.val &lt; lo</code> for the lower side.
+      The same "pass a window down" idea works for "build a BST from preorder" and for range pruning.
+      The other way (bottom-up, used in class) returns min and max from each subtree: see the tuple pattern below.</p>
+  </div>
+  <p>Dry run on the bad tree (10, 5, 15, 6, 20):</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>node</th><th>window (lo, hi)</th><th>inside?</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>(−∞, +∞)</td><td>yes</td></tr>
+      <tr><td>5</td><td>(−∞, 10)</td><td>yes</td></tr>
+      <tr><td>15</td><td>(10, +∞)</td><td>yes</td></tr>
+      <tr><td>6</td><td>(10, 15)</td><td><b>no: 6 ≤ 10 → return false</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Why <code>long</code>? If a node holds <code>Integer.MIN_VALUE</code> and you start with <code>lo = Integer.MIN_VALUE</code>,
+    the check <code>val &lt;= lo</code> wrongly fails. <code>Long.MIN_VALUE</code> is smaller than every int, so the window is
+    really "open".</p>
+
+  <h3 id="m4-stack" data-nav="★ Iterative inorder">★ Iterative inorder with your own stack</h3>
+  <p>Recursive inorder is three lines, but it cannot be paused, and on a chain of about 20 000 nodes Java can already throw
+    <code>StackOverflowError</code> (we measured: 10 000 deep was fine, 20 000 crashed). The stack version fixes both: you can stop
+    after k values, run two of them side by side, and the depth only costs heap memory.</p>
+  <div class="tpl"><h4>Iterative inorder</h4>
+    <p>O(n) time for all values, O(h) space. Stopping after k values costs O(h + k).</p>
+    <pre class="code"><code>List&lt;Integer&gt; inorderIterative(TreeNode root) {
+    List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    ArrayDeque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();      // our own stack, no recursion
+    TreeNode cur = root;
+    while (cur != null || !st.isEmpty()) {
+        while (cur != null) { st.push(cur); cur = cur.left; }  // 1. go left as far as possible
+        cur = st.pop();                                // 2. smallest node not yet visited
+        out.add(cur.val);                              // 3. VISIT it (do your work here)
+        cur = cur.right;                               // 4. then handle its right subtree
+    }
+    return out;
+}</code></pre>
+    <p>Memory hook: <b>"push all the way left, pop, visit, step right"</b>.</p>
+  </div>
+  <pre class="diagram">      4
+     / \          tree for the dry run
+    2   6
+   / \
+  1   3</pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>step</th><th>what happens</th><th>stack (top on the right)</th><th>output</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>push left chain from 4</td><td>4 2 1</td><td></td></tr>
+      <tr><td>2</td><td>pop 1, visit, cur = 1.right = null</td><td>4 2</td><td>1</td></tr>
+      <tr><td>3</td><td>pop 2, visit, cur = 3</td><td>4</td><td>1 2</td></tr>
+      <tr><td>4</td><td>push left chain from 3</td><td>4 3</td><td>1 2</td></tr>
+      <tr><td>5</td><td>pop 3, visit, cur = null</td><td>4</td><td>1 2 3</td></tr>
+      <tr><td>6</td><td>pop 4, visit, cur = 6; push 6</td><td>6</td><td>1 2 3 4</td></tr>
+      <tr><td>7</td><td>pop 6, visit, cur = null; stack empty → stop</td><td></td><td>1 2 3 4 6</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Adaptations you should recognise</h4><ul>
+    <li><b>k-th smallest</b>: count visits, return at the k-th (class: Kth Smallest). <b>k-th largest</b>: mirror it:</li>
+  </ul>
+    <pre class="code"><code>int kthLargest(TreeNode root, int k) {
+    ArrayDeque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null || !st.isEmpty()) {
+        while (cur != null) { st.push(cur); cur = cur.right; }  // mirror: go RIGHT first
+        cur = st.pop();                                // values now come out largest first
+        if (--k == 0) return cur.val;                  // the k-th one popped is the answer
+        cur = cur.left;
+    }
+    return -1;                                         // tree has fewer than k nodes
+}</code></pre>
+    <ul>
+      <li><b>BST iterator</b>: the same template cut into pieces. <code>next()</code> is O(1) on average, space O(h):</li>
+    </ul>
+    <pre class="code"><code>class BSTIterator {
+    private final ArrayDeque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
+    BSTIterator(TreeNode root) { pushLeft(root); }
+    private void pushLeft(TreeNode n) {                // step 1 of the template
+        while (n != null) { st.push(n); n = n.left; }
+    }
+    boolean hasNext() { return !st.isEmpty(); }
+    int next() {                                       // steps 2-4 of the template
+        TreeNode n = st.pop();
+        pushLeft(n.right);
+        return n.val;
+    }
+}</code></pre>
+    <ul>
+      <li><b>Two sum in a BST</b>: one forward iterator (small to big) and one backward (big to small) = two pointers on a sorted array, O(h) space.</li>
+      <li><b>Compare / merge two BSTs</b>: run two iterators side by side (worked example 5).</li>
+    </ul>
+  </div>
+  <div class="concept"><h4>Morris inorder: recognise it, do not panic</h4>
+    <p>O(n) time and <b>O(1) extra space</b>: no stack at all. Idea: before going left, make the rightmost node of the left subtree
+      (the node visited just before <code>cur</code>) point back to <code>cur</code> with a temporary "thread". When you arrive at
+      <code>cur</code> again through that thread, you know the left side is done: remove the thread, visit, go right. The tree is
+      restored at the end. If a question says "O(1) extra space" for an inorder job, this is the answer.</p>
+    <pre class="code"><code>List&lt;Integer&gt; morrisInorder(TreeNode root) {
+    List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.left == null) {                        // nothing on the left:
+            out.add(cur.val);                          //   visit, then go right
+            cur = cur.right;
+        } else {
+            TreeNode pre = cur.left;                   // inorder predecessor of cur =
+            while (pre.right != null &amp;&amp; pre.right != cur) pre = pre.right;  // rightmost on the left
+            if (pre.right == null) {                   // first time here:
+                pre.right = cur;                       //   build a thread back to cur
+                cur = cur.left;
+            } else {                                   // second time (came back by the thread):
+                pre.right = null;                      //   remove the thread (tree restored)
+                out.add(cur.val);
+                cur = cur.right;
+            }
+        }
+    }
+    return out;
+}</code></pre>
+  </div>
+
+  <h3 id="m4-more" data-nav="Build, prune, tuple">Build from sorted, range pruning, return a tuple</h3>
+  <p><b>Sorted array → balanced BST.</b> The middle element has half the values on each side, so it is the root. Do the same for
+    each half. Height is about log n. O(n) time.</p>
+  <pre class="code"><code>TreeNode fromSorted(int[] a, int lo, int hi) {  // call fromSorted(a, 0, a.length - 1)
+    if (lo &gt; hi) return null;
+    int mid = lo + (hi - lo) / 2;                      // middle element becomes the root
+    TreeNode node = new TreeNode(a[mid]);
+    node.left = fromSorted(a, lo, mid - 1);            // smaller half on the left
+    node.right = fromSorted(a, mid + 1, hi);           // bigger half on the right
+    return node;
+}</code></pre>
+  <div class="tpl"><h4>Range pruning</h4>
+    <p>"Count / sum / list the values in [lo, hi]". Brute force visits all n nodes. With pruning you skip whole subtrees that are
+      surely outside. O(h + k), where k = how many values are inside the range.</p>
+    <pre class="code"><code>int countInRange(TreeNode node, int lo, int hi) {
+    if (node == null) return 0;
+    if (node.val &lt; lo) return countInRange(node.right, lo, hi);  // me + my left side too small
+    if (node.val &gt; hi) return countInRange(node.left, lo, hi);   // me + my right side too big
+    return 1 + countInRange(node.left, lo, hi)                   // I am inside: count me,
+             + countInRange(node.right, lo, hi);                 //   both sides may have more
+}</code></pre>
+    <p>How to adapt it: replace <code>1 +</code> with <code>node.val +</code> for a sum, or add to a list (left first, then me,
+      then right) for the sorted values in range. Worked example 3 uses the same three cases to trim a tree.</p>
+  </div>
+  <p><b>Postorder "return a tuple".</b> Some questions ask about every subtree: "largest subtree that is a BST", "max sum of a
+    BST subtree". A node can only decide after hearing from both children, so this is Module 1's postorder pattern. Each child
+    returns several facts at once (in an array or a small class):</p>
+  <pre class="code"><code>long bestSum;
+long maxSumBST(TreeNode root) {
+    bestSum = 0;                                       // empty subtree counts as sum 0
+    info(root);
+    return bestSum;
+}
+// returns {isBST (1/0), min value, max value, sum} for the subtree at node
+long[] info(TreeNode node) {
+    if (node == null) return new long[]{1, Long.MAX_VALUE, Long.MIN_VALUE, 0};
+    long[] L = info(node.left), R = info(node.right); // ask the children first (postorder)
+    if (L[0] == 1 &amp;&amp; R[0] == 1 &amp;&amp; L[2] &lt; node.val &amp;&amp; node.val &lt; R[1]) {
+        long sum = L[3] + R[3] + node.val;             // whole subtree is a BST
+        bestSum = Math.max(bestSum, sum);
+        return new long[]{1, Math.min(L[1], node.val), Math.max(R[2], node.val), sum};
+    }
+    return new long[]{0, 0, 0, 0};                     // not a BST, so no ancestor is either
+}</code></pre>
+  <p>A node is the root of a BST subtree when: both children are BSTs, the left max &lt; node &lt; the right min. Using
+    <code>MAX</code> as the min of an empty tree and <code>MIN</code> as its max makes the check pass for null children without
+    extra ifs. Class: Largest BST Subtree is this with <code>size</code> instead of <code>sum</code>.</p>
+
+  <div class="spot"><ul>
+    <li>"sorted order", "k-th smallest / largest", "two values that add up to", "in increasing order" → <b>inorder</b> (iterative if you need to stop early or run two at once).</li>
+    <li>"closest", "floor", "ceil", "just bigger", "next larger", "smallest ≥ x" → <b>BST walk</b> with a <code>best</code> variable.</li>
+    <li>"is it a BST", "check", "valid" → <b>(lo, hi) bounds</b> with <code>long</code>.</li>
+    <li>"in the range [L, R]", "between", "remove all values outside" → <b>range pruning</b>.</li>
+    <li>"largest / best subtree that is a BST", "for every subtree" → <b>postorder, return a tuple</b>.</li>
+    <li>"O(1) extra space" + traversal → <b>Morris</b>. "sorted array → tree" → <b>middle = root</b>.</li>
+  </ul></div>
+  <div class="trap"><ul>
+    <li><b>Children-only check</b> for validity. Use bounds passed down, or min/max returned up.</li>
+    <li><b>int overflow in bounds</b>: node values can be <code>Integer.MIN_VALUE</code> / <code>MAX_VALUE</code>. Use <code>long</code>.</li>
+    <li><b>Stack overflow</b>: a BST from sorted input is a chain. Recursion 20 000 deep can crash. Prefer loops for search/insert/walk, and the explicit stack for inorder.</li>
+    <li><b>Duplicates</b>: read the policy. Strict (&lt;) vs non-strict (≤) changes validate, floor/ceil and counting.</li>
+    <li><b>Null checks</b>: <code>minValue(null)</code> crashes. Return the "not found" value (often −1) for an empty tree.</li>
+    <li><b>"O(log n)" is only for balanced trees.</b> For a general BST say O(h); worst case O(n).</li>
+  </ul></div>
+  <div class="tip">When you are stuck on a BST question, write the inorder (sorted) list on paper first. Solve it on the sorted
+    list, then ask: "can I do the same thing while walking the tree?" That usually gives the inorder or the walk template.</div>
+
+  <h3 id="m4-examples" data-nav="Worked examples">Worked examples (new problems)</h3>
+
+  <article class="ex" id="m4-ex1">
+    <header><h3>Floor and ceil in a BST</h3><span class="tag easy">easy</span></header>
+    <p class="stmt">Given a BST (values ≥ 0) and x, return the floor (largest value ≤ x) and the ceil (smallest value ≥ x).
+      Use −1 when one does not exist.</p>
+    <pre class="diagram">        8
+      /   \
+     4     12
+    / \   /  \
+   2   6 10   14</pre>
+    <div class="io">x = 5   →  floor 4,  ceil 6
+x = 11  →  floor 10, ceil 12
+x = 1   →  floor -1, ceil 2</div>
+    <ol class="think">
+      <li><b>Ask:</b> in the sorted list 2 4 6 8 10 12 14, which neighbours does x fall between?</li>
+      <li><b>Brute force:</b> inorder into a list, then scan or binary search. O(n) time and space.</li>
+      <li><b>Key observation:</b> if <code>cur.val ≤ x</code>, cur is a possible floor, and anything better must be bigger, so it is on the right. If <code>cur.val &gt; x</code>, cur and its whole right side are too big, go left.</li>
+      <li><b>Template:</b> BST walk. Only the "save" rule and the direction change; ceil is the mirror image.</li>
+      <li><b>Edge cases:</b> empty tree (return −1), x equal to a node (return x at once), x smaller than every value (floor stays −1).</li>
+    </ol>
+    <p>Dry run floor(11): 8 ≤ 11 → best 8, go right · 12 &gt; 11 → go left · 10 ≤ 11 → best 10, go right · null → answer 10.</p>
+    <details><summary>Show code <span class="cx">O(h) time · O(1) space</span></summary>
+      <pre class="code"><code>// largest value &lt;= x, or -1 if there is none
+int floorBST(TreeNode root, int x) {
+    int best = -1;
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.val == x) return x;                    // exact hit
+        if (cur.val &lt; x) { best = cur.val; cur = cur.right; }  // fits: remember, try bigger
+        else cur = cur.left;                           // too big: go smaller
+    }
+    return best;
+}
+// smallest value &gt;= x, or -1 if there is none
+int ceilBST(TreeNode root, int x) {
+    int best = -1;
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.val == x) return x;
+        if (cur.val &gt; x) { best = cur.val; cur = cur.left; }   // fits: remember, try smaller
+        else cur = cur.right;                          // too small: go bigger
+    }
+    return best;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m4-ex2">
+    <header><h3>Inorder successor of a value</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given a BST and a value x, return the value that comes right after x in sorted order (smallest value &gt; x),
+      or −1 if x is the largest.</p>
+    <div class="io">Tree: the 8 / 4 / 12 tree above
+x = 6   →  8     (6 has no right child: answer is an ancestor)
+x = 8   →  10    (8 has a right child: answer is the leftmost node there)
+x = 14  →  -1</div>
+    <ol class="think">
+      <li><b>Ask:</b> the next value in the inorder list.</li>
+      <li><b>Brute force:</b> full inorder, find x, return the next one. O(n).</li>
+      <li><b>Key observation:</b> the textbook answer has two cases (right subtree exists → leftmost there; else the nearest ancestor where we turned left). The walk covers both cases with one loop: every time we go left from a node, that node is bigger than x and is a candidate.</li>
+      <li><b>Template:</b> BST walk with "save when <code>cur.val &gt; x</code>, then go left". This also works if x is not in the tree.</li>
+      <li><b>Edge cases:</b> x is the maximum (best never set, −1), single node, duplicates (strict &gt; skips equal values).</li>
+    </ol>
+    <p>Dry run x = 6: 8 &gt; 6 → best 8, go left · 4 ≤ 6 → right · 6 ≤ 6 → right · null → answer 8.</p>
+    <details><summary>Show code <span class="cx">O(h) time · O(1) space</span></summary>
+      <pre class="code"><code>// smallest value strictly greater than x (x need not be in the tree), -1 if none
+int inorderSuccessor(TreeNode root, int x) {
+    int best = -1;
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.val &gt; x) { best = cur.val; cur = cur.left; }   // candidate; look for a smaller one
+        else cur = cur.right;                          // &lt;= x is never the answer
+    }
+    return best;
+}</code></pre>
+      <p>Predecessor is the mirror:</p>
+      <pre class="code"><code>int inorderPredecessor(TreeNode root, int x) {  // largest value strictly less than x
+    int best = -1;
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.val &lt; x) { best = cur.val; cur = cur.right; }
+        else cur = cur.left;
+    }
+    return best;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m4-ex3">
+    <header><h3>Trim a BST to [L, R]</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Remove every node whose value is outside [L, R]. The result must still be a BST. Return the new root.</p>
+    <pre class="diagram">L = 5, R = 11
+
+        8                    8
+      /   \                /   \
+     4     12     -&gt;      6     10
+    / \   /  \
+   2   6 10   14</pre>
+    <ol class="think">
+      <li><b>Ask:</b> keep only nodes in [5, 11] and reconnect the tree.</li>
+      <li><b>Brute force:</b> inorder, filter, rebuild a balanced BST from the filtered sorted list. O(n) time and O(n) extra space, and the shape changes.</li>
+      <li><b>Key observation:</b> if <code>node.val &lt; L</code>, the node and its <b>whole left subtree</b> are too small. The answer for this spot is the trimmed right subtree. Same for <code>&gt; R</code> with the left side.</li>
+      <li><b>Template:</b> range pruning, but it <b>returns a node</b> instead of a count (like delete: <code>node.left = trim(node.left)</code>).</li>
+      <li><b>Edge cases:</b> the root itself is removed (the new root comes from a subtree), everything is removed (null), L = R.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) stack</span></summary>
+      <pre class="code"><code>TreeNode trim(TreeNode node, int L, int R) {
+    if (node == null) return null;
+    if (node.val &lt; L) return trim(node.right, L, R);   // drop me and my left side
+    if (node.val &gt; R) return trim(node.left, L, R);    // drop me and my right side
+    node.left = trim(node.left, L, R);                 // I stay: fix both sides
+    node.right = trim(node.right, L, R);
+    return node;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m4-ex4">
+    <header><h3>Greater sum tree</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Replace every value with the sum of all values in the BST that are greater than or equal to it.</p>
+    <pre class="diagram">        4                       30
+      /   \                   /    \
+     1     6                36      21
+    / \   / \       -&gt;     /  \    /  \
+   0   2 5   7            36  35  26   15
+        \     \                 \        \
+         3     8                33        8
+
+sorted: 0  1  2  3  4  5  6  7  8
+new:   36 36 35 33 30 26 21 15  8      (suffix sums of the sorted list)</pre>
+    <ol class="think">
+      <li><b>Ask:</b> on the sorted list, each value becomes "me + everything to my right".</li>
+      <li><b>Brute force:</b> for each node, sum all nodes ≥ it: O(n²).</li>
+      <li><b>Key observation:</b> visit values from largest to smallest and keep a running sum. Largest to smallest = <b>reverse inorder</b> (right, node, left).</li>
+      <li><b>Template:</b> inorder with the sides swapped, plus one variable that lives across calls.</li>
+      <li><b>Edge cases:</b> empty tree, single node (unchanged), large sums (keep the running sum in <code>long</code>).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) stack</span></summary>
+      <pre class="code"><code>long running;                                   // sum of everything visited so far
+TreeNode greaterSumTree(TreeNode root) {
+    running = 0;
+    reverseInorder(root);
+    return root;
+}
+void reverseInorder(TreeNode node) {            // right, node, left = big to small
+    if (node == null) return;
+    reverseInorder(node.right);                        // all bigger values first
+    running += node.val;                               // add my original value
+    node.val = (int) running;                          // my new value = sum of all &gt;= me
+    reverseInorder(node.left);
+}</code></pre>
+      <p>Variant "sum of strictly greater values": set <code>node.val = running</code> <b>before</b> adding the node's value.</p></details>
+  </article>
+
+  <article class="ex" id="m4-ex5">
+    <header><h3>Do two BSTs hold the same values?</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Two BSTs may have different shapes. Return true if they contain exactly the same set of values. Use less than O(n) extra space.</p>
+    <pre class="diagram">   5          3
+  / \          \           both hold {3, 5, 8}  →  true
+ 3   8          5
+                 \
+                  8</pre>
+    <ol class="think">
+      <li><b>Ask:</b> are the two sorted lists equal?</li>
+      <li><b>Brute force:</b> inorder both into lists and compare: O(n + m) time, O(n + m) space. Fine, but the space limit forbids it.</li>
+      <li><b>Key observation:</b> you never need the whole list, only "the next value" of each tree. That is exactly what a BST iterator gives, using O(h) space.</li>
+      <li><b>Template:</b> iterative inorder, as an iterator, two copies side by side (like merging two sorted arrays).</li>
+      <li><b>Edge cases:</b> one tree runs out first (sizes differ → false), both empty (true), one empty.</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n + m) time · O(h1 + h2) space</span></summary>
+      <pre class="code"><code>boolean sameValues(TreeNode a, TreeNode b) {
+    BSTIterator x = new BSTIterator(a), y = new BSTIterator(b);
+    while (x.hasNext() &amp;&amp; y.hasNext()) {
+        if (x.next() != y.next()) return false;        // first difference in sorted order
+    }
+    return !x.hasNext() &amp;&amp; !y.hasNext();               // both must run out together
+}</code></pre>
+      <p>Same skeleton, other questions: "common values of two BSTs" (advance the smaller one), "merge two BSTs into one sorted list",
+        "k-th smallest in the union of two BSTs".</p></details>
+  </article>
+
+  <details class="recall"><summary>Why is the inorder of a BST sorted?</summary><div>Inorder prints the left subtree, then the node,
+    then the right subtree. In a BST the left subtree holds exactly the smaller values and the right subtree the bigger ones, so the node
+    comes after all smaller values and before all bigger ones. The same holds inside each subtree.</div></details>
+  <details class="recall"><summary>Draw a tree that passes "left child &lt; node &lt; right child" everywhere but is not a BST.</summary><div>
+    10 with left 5 and right 15; 15 has left child 6. 6 &lt; 15 is fine locally, but 6 sits in the right subtree of 10 and 6 &lt; 10.</div></details>
+  <details class="recall"><summary>Search in a BST: time on a balanced tree vs on a tree built by inserting 1, 2, 3, …, n?</summary><div>
+    O(h) in both cases. Balanced: h ≈ log n. Sorted insertion makes a chain: h = n, so O(n).</div></details>
+  <details class="recall"><summary>Floor of x with the BST walk: when do you save, and which way do you go?</summary><div>
+    If <code>cur.val ≤ x</code>: save it, go right (look for a bigger one that still fits). Else go left.</div></details>
+  <details class="recall"><summary>Validate: what window does the right child of a node with value v get, if the node's window is (lo, hi)?</summary><div>
+    (v, hi). The left child gets (lo, v). Start with (Long.MIN_VALUE, Long.MAX_VALUE).</div></details>
+  <details class="recall"><summary>Delete a node with two children: what do you do?</summary><div>Find the successor (leftmost node of the right
+    subtree), copy its value into the node, then delete that value from the right subtree. The successor has no left child, so that
+    second delete is case 1 or 2.</div></details>
+  <details class="recall"><summary>The four steps of iterative inorder?</summary><div>While cur is not null, push it and go left. Pop. Visit.
+    Set cur to the popped node's right child. Repeat while cur is not null or the stack is not empty.</div></details>
+  <details class="recall"><summary>Range count: what do you do when node.val &lt; lo?</summary><div>The node and its whole left subtree are too
+    small, so return the answer for the right subtree only. Mirror for node.val &gt; hi.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <div class="quiz" id="m4-q1">
+      <p class="q">Values are inserted into an empty BST in this order: 40, 20, 60, 10, 30, 50, 70, 25. What is the inorder traversal?</p>
+      <div class="opts">
+        <button class="opt" data-ok>10 20 25 30 40 50 60 70</button>
+        <button class="opt">40 20 10 30 25 60 50 70</button>
+        <button class="opt">40 20 60 10 30 50 70 25</button>
+        <button class="opt">10 25 30 20 50 70 60 40</button>
+      </div>
+      <p class="why" hidden>Inorder of any BST is the values in sorted order, whatever the insertion order. The second option is preorder,
+        the third is level order (here the same as the insertion order), the last is postorder.</p>
+    </div>
+    <div class="quiz" id="m4-q2">
+      <p class="q">Which of these trees is a valid BST?</p>
+      <pre class="diagram">   A: 8           B: 8           C: 8           D: 8
+     / \            / \            / \            / \
+    4   12         4   12         4   12         4   12
+   / \  / \       / \  / \       / \  / \       / \  / \
+  2  9 10 14     2  6 10 14     2  6 7  14     5  6 10 14</pre>
+      <div class="opts">
+        <button class="opt" data-ok>Only B</button>
+        <button class="opt">B and C</button>
+        <button class="opt">A and B</button>
+        <button class="opt">All four</button>
+      </div>
+      <p class="why" hidden>A: 9 is in the left subtree of 8 (9 &gt; 8). C: 7 is in the right subtree of 8 (7 &lt; 8). D: 5 is the left child
+        of 4 (5 &gt; 4). A and C pass the children-only check, which is exactly why that check is wrong.</p>
+    </div>
+    <div class="quiz" id="m4-q3">
+      <p class="q">What does <code>g(root, 45)</code> return on the tree 50 / 30, 70 / 20, 40, 60, 80?</p>
+      <pre class="code"><code>int g(TreeNode n, int x) {
+    int ans = -1;
+    while (n != null) {
+        if (n.val &gt; x) { ans = n.val; n = n.left; }
+        else n = n.right;
+    }
+    return ans;
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>50</button>
+        <button class="opt">40</button>
+        <button class="opt">60</button>
+        <button class="opt">-1</button>
+      </div>
+      <p class="why" hidden>This is the successor walk: save when <code>n.val &gt; x</code> and go left. 50 &gt; 45: save 50, go to 30.
+        30 ≤ 45: go right to 40. 40 ≤ 45: go right, null. Answer 50, the smallest value greater than 45.</p>
+    </div>
+    <div class="quiz" id="m4-q4">
+      <p class="q">You insert 1, 2, 3, …, n (in this order) into an empty BST, then search for n. Time taken?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(n), the tree is a chain</button>
+        <button class="opt">O(log n), it is a BST</button>
+        <button class="opt">O(1), n is the last value inserted</button>
+        <button class="opt">O(n log n), each step halves the tree</button>
+      </div>
+      <p class="why" hidden>Each new value is bigger than all before it, so it always goes right: the tree is a straight line of height n.
+        Search is O(h) = O(n). O(log n) needs a balanced tree.</p>
+    </div>
+    <div class="quiz" id="m4-q5">
+      <p class="q">In the bounds check, why is <code>valid(root, Long.MIN_VALUE, Long.MAX_VALUE)</code> used instead of the int limits?</p>
+      <div class="opts">
+        <button class="opt" data-ok>A node equal to Integer.MIN_VALUE would wrongly fail val &lt;= lo</button>
+        <button class="opt">Because adding 1 to the bounds may overflow an int</button>
+        <button class="opt">long comparisons are faster than int comparisons in Java</button>
+        <button class="opt">Because the tree can have more than 2^31 nodes</button>
+      </div>
+      <p class="why" hidden>The check is strict: <code>val &lt;= lo</code> means "not allowed". With <code>lo = Integer.MIN_VALUE</code> a
+        node holding that exact value is rejected even though it is a valid BST. Long limits are strictly outside every int.</p>
+    </div>
+    <div class="quiz" id="m4-q6">
+      <p class="q">You delete 50 from the tree 50 / 30, 70 / 20, 40, 60, 80 using the successor method. What is the new root?</p>
+      <div class="opts">
+        <button class="opt" data-ok>60</button>
+        <button class="opt">40</button>
+        <button class="opt">70</button>
+        <button class="opt">30</button>
+      </div>
+      <p class="why" hidden>50 has two children. Its successor is the leftmost node of the right subtree: 70 → 60. 60 is copied into the
+        root and then removed from the right subtree. (With the predecessor method it would be 40.)</p>
+    </div>
+    <div class="quiz" id="m4-q7">
+      <p class="q">Best way to find the k-th smallest value in a BST of height h, without extra arrays?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Iterative inorder, stop at the k-th pop: O(h + k)</button>
+        <button class="opt">Full inorder into a list, then list.get(k - 1): O(1)</button>
+        <button class="opt">Walk left k times from the root: O(k)</button>
+        <button class="opt">Find the minimum k times and delete it: O(k)</button>
+      </div>
+      <p class="why" hidden>Inorder gives values in sorted order, so the k-th visit is the answer. The stack version can stop early: it goes
+        down one path (h) and pops k nodes. The list version works but costs O(n) time and space. Walking left k times is wrong because
+        the next value may be in a right subtree.</p>
+    </div>
+    <div class="quiz" id="m4-q8">
+      <p class="q">Floor of 13 in the BST 8 / 4, 12 / 2, 6, 10, 14?</p>
+      <div class="opts">
+        <button class="opt" data-ok>12</button>
+        <button class="opt">14</button>
+        <button class="opt">10</button>
+        <button class="opt">-1</button>
+      </div>
+      <p class="why" hidden>Floor = largest value ≤ 13. Walk: 8 ≤ 13 save, go right. 12 ≤ 13 save, go right. 14 &gt; 13 go left: null.
+        Answer 12. (14 is the ceil.)</p>
+    </div>
+    <div class="quiz" id="m4-q9">
+      <p class="q">Which traversal of a BST gives the values in <b>decreasing</b> order?</p>
+      <div class="opts">
+        <button class="opt" data-ok>right, node, left</button>
+        <button class="opt">node, right, left</button>
+        <button class="opt">left, right, node</button>
+        <button class="opt">right, left, node</button>
+      </div>
+      <p class="why" hidden>Reverse inorder: everything bigger (right) first, then the node, then everything smaller (left). Used for
+        k-th largest and the greater sum tree.</p>
+    </div>
+    <div class="quiz" id="m4-q10">
+      <p class="q">A BST is built by inserting 100 000 sorted values. A recursive inorder is then run on it in Java. Most likely result?</p>
+      <div class="opts">
+        <button class="opt" data-ok>StackOverflowError: recursion depth is 100 000</button>
+        <button class="opt">Correct output in O(log n) time</button>
+        <button class="opt">OutOfMemoryError from the ArrayList</button>
+        <button class="opt">Correct output; recursion depth is only log n</button>
+      </div>
+      <p class="why" hidden>Sorted insertion makes a chain, so the recursion goes 100 000 calls deep. We tested it: Java crashes at around
+        20 000. Use the explicit-stack inorder (or Morris) for such inputs.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>
+
+<section class="module" id="m5" data-nav="5 · LCA">
+  <div class="kicker">Module 5 · covers LCA, LAB 4</div>
+  <h2>Lowest Common Ancestor (LCA)</h2>
+  <p class="from">LCA is the tool behind "distance between two nodes", "path between two nodes" and "count pairs" questions.</p>
+  <div class="meta"><span>Study time <b>50 min</b></span><span>Class problems <b>7</b></span><span>Exam weight <b>high</b></span></div>
+
+  <div class="big">The LCA of two nodes a and b is the <b>deepest node that has both a and b in its subtree</b>. In a family tree,
+    the LCA of two cousins is their grandparent: the closest person both of them descend from. Every path between a and b goes up to
+    the LCA and then down, so once you have the LCA, distances and path sums become simple formulas.
+    <ul>
+      <li>Binary tree: one postorder pass, O(n).</li>
+      <li>BST: walk down until a and b go to different sides, O(h).</li>
+    </ul>
+  </div>
+
+  <h3 id="m5-what" data-nav="What LCA is">What LCA is</h3>
+  <pre class="diagram">          3
+        /   \
+       5     1                 LCA(7, 4) = 2    first node both are under
+      / \   / \                LCA(6, 4) = 5
+     6   2 0   8               LCA(5, 4) = 5    a node is its own ancestor:
+        / \                                     4 is under 5, so 5 is the answer
+       7   4                   LCA(7, 8) = 3
+
+root → 7 :  3  5  2  7
+root → 4 :  3  5  2  4          the paths agree up to 2, then split.  LCA = last common node = 2</pre>
+  <p>We use this tree (call it <b>T</b>) for the whole module. Values are unique.</p>
+
+  <h3 id="m5-bt" data-nav="★ LCA in a binary tree">★ LCA in a binary tree (postorder)</h3>
+  <p>Each call answers one question for its subtree: <b>"did you find a or b down there? If yes, give me the node."</b>
+    Then the node decides (Module 1's "ask children, combine at node"):</p>
+  <ul>
+    <li>I am a or b → return myself. (If the other one is below me, I am the LCA anyway.)</li>
+    <li>Both children returned something → a is on one side and b on the other: <b>I am the LCA</b>.</li>
+    <li>Only one child returned something → pass it up. (It is either the LCA found lower down, or a / b waiting for its partner.)</li>
+  </ul>
+  <div class="tpl"><h4>LCA in a binary tree</h4>
+    <p>O(n) time, O(h) stack. Assumes both a and b are in the tree.</p>
+    <pre class="code"><code>TreeNode lca(TreeNode node, int a, int b) {    // assumes a and b BOTH exist
+    if (node == null) return null;                     // fell off the tree: nothing here
+    if (node.val == a || node.val == b) return node;   // found one of them: report it up
+    TreeNode left = lca(node.left, a, b);              // ask the left child
+    TreeNode right = lca(node.right, a, b);            // ask the right child
+    if (left != null &amp;&amp; right != null) return node;    // one on each side: I am the LCA
+    return (left != null) ? left : right;              // pass up whatever was found (or null)
+}</code></pre>
+    <p>How to adapt it: for a <b>set</b> of targets, replace the "is it a or b" test with <code>set.contains(node.val)</code> (example 3).
+      If the question gives <code>TreeNode p, q</code>, compare references: <code>node == p || node == q</code>.</p>
+  </div>
+  <p>Dry run of <code>lca(T, 7, 4)</code>. Rows are in the order the calls <b>finish</b> (postorder):</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>node</th><th>left returned</th><th>right returned</th><th>rule</th><th>returns</th></tr></thead>
+    <tbody>
+      <tr><td>6</td><td>null</td><td>null</td><td>nothing found</td><td>null</td></tr>
+      <tr><td>7</td><td>-</td><td>-</td><td>I am a target (children not asked)</td><td>7</td></tr>
+      <tr><td>4</td><td>-</td><td>-</td><td>I am a target</td><td>4</td></tr>
+      <tr><td>2</td><td>7</td><td>4</td><td>both sides found something</td><td><b>2</b></td></tr>
+      <tr><td>5</td><td>null</td><td>2</td><td>pass up the non-null one</td><td>2</td></tr>
+      <tr><td>0, 8, 1</td><td>null</td><td>null</td><td>nothing found</td><td>null</td></tr>
+      <tr><td>3</td><td>2</td><td>null</td><td>pass up the non-null one</td><td><b>2</b> = answer</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="m5-missing" data-nav="When a node may be missing">When a or b may not be in the tree</h3>
+  <p>The template above <b>trusts</b> that both exist. If b is missing, it still returns a's node: <code>lca(T, 4, 99)</code> returns
+    node 4, not "none". If the statement says "return −1 if either value is not present", fix it in one of two ways:</p>
+  <ol>
+    <li><b>Check first:</b> search for a and for b (one extra O(n) pass each). If both exist, run the normal template.</li>
+    <li><b>Count while searching:</b> ask the children <b>before</b> checking the node itself, so the search never stops early and
+      every target is counted. Return the answer only if the count is right.</li>
+  </ol>
+  <pre class="code"><code>int found;                                      // how many of a, b we have seen
+TreeNode lcaCount(TreeNode node, int a, int b) {
+    if (node == null) return null;
+    TreeNode left = lcaCount(node.left, a, b);         // children FIRST: never stop early,
+    TreeNode right = lcaCount(node.right, a, b);       //   so every node gets checked
+    if (node.val == a || node.val == b) { found++; return node; }
+    if (left != null &amp;&amp; right != null) return node;
+    return (left != null) ? left : right;
+}
+int lcaOrMinusOne(TreeNode root, int a, int b) {
+    found = 0;
+    TreeNode ans = lcaCount(root, a, b);
+    int need = (a == b) ? 1 : 2;                       // a == b: only one node to find
+    return (found == need) ? ans.val : -1;             // -1 if a or b is missing
+}</code></pre>
+
+  <h3 id="m5-bst" data-nav="★ LCA in a BST">★ LCA in a BST: the split point</h3>
+  <p>In a BST you know where a and b are without searching: smaller values are left, bigger are right. Start at the root. If both
+    are smaller, the LCA is in the left subtree. If both are bigger, it is in the right subtree. Otherwise they go to different sides
+    (or one of them is the current node), and <b>the current node is the LCA</b>.</p>
+  <pre class="diagram">          6
+        /   \
+       2     8           LCA(3, 5): 6 → both smaller, left → 2 → both bigger, right → 4 → split.  Answer 4
+      / \   / \          LCA(2, 8): 6 → 2 is smaller, 8 is bigger: split at once.               Answer 6
+     0   4 7   9         LCA(2, 4): 6 → left → 2 is one of them.                                Answer 2
+        / \
+       3   5</pre>
+  <div class="tpl"><h4>LCA in a BST</h4>
+    <p>O(h) time, O(1) space (a loop, no recursion). Order of a and b does not matter.</p>
+    <pre class="code"><code>TreeNode lcaBST(TreeNode root, int a, int b) {
+    TreeNode cur = root;
+    while (cur != null) {
+        if (a &lt; cur.val &amp;&amp; b &lt; cur.val) cur = cur.left;         // both on the left
+        else if (a &gt; cur.val &amp;&amp; b &gt; cur.val) cur = cur.right;   // both on the right
+        else return cur;                               // they split here (or cur is one of them)
+    }
+    return null;                                       // empty tree
+}</code></pre>
+    <p>How to adapt it: if a or b might be missing, first check both with the BST search (O(h) each).
+      Distance between two nodes of a BST = depth below the LCA of each, found with the same walk (class: Distance between Nodes of BST).</p>
+  </div>
+
+  <h3 id="m5-paths" data-nav="Paths and distance">Root-to-node paths and distance</h3>
+  <p>If you cannot remember the postorder template under pressure, this one is easy to invent: get the path from the root to a and
+    to b, then walk both lists together. The last node they share is the LCA. It costs O(n) time and O(h) extra lists, and it also gives
+    you the actual path (class: Path to Given Node).</p>
+  <pre class="code"><code>// fills path with root..target; returns false if target is not in the tree
+boolean pathTo(TreeNode node, int target, List&lt;TreeNode&gt; path) {
+    if (node == null) return false;
+    path.add(node);                                    // choose: put me on the path
+    if (node.val == target) return true;
+    if (pathTo(node.left, target, path) || pathTo(node.right, target, path)) return true;
+    path.remove(path.size() - 1);                      // un-choose: target is not below me
+    return false;
+}
+int lcaByPaths(TreeNode root, int a, int b) {
+    List&lt;TreeNode&gt; pa = new ArrayList&lt;&gt;(), pb = new ArrayList&lt;&gt;();
+    if (!pathTo(root, a, pa) || !pathTo(root, b, pb)) return -1;   // one is missing
+    int i = 0;
+    while (i &lt; pa.size() &amp;&amp; i &lt; pb.size() &amp;&amp; pa.get(i) == pb.get(i)) i++;  // common prefix
+    return pa.get(i - 1).val;                          // last node both paths share
+}</code></pre>
+  <p><b>Distance between a and b</b> (number of edges): the path goes up from a to the LCA, then down to b.</p>
+  <pre class="diagram">distance(a, b) = depth(a) + depth(b) − 2 · depth(lca)
+
+T:  depth(7) = 3,  depth(8) = 2,  lca(7, 8) = 3 with depth 0   →   3 + 2 − 0 = 5
+    path 7 → 2 → 5 → 3 → 1 → 8   (5 edges)</pre>
+  <pre class="code"><code>int depth(TreeNode node, int target, int d) {  // call depth(root, x, 0); -1 if absent
+    if (node == null) return -1;
+    if (node.val == target) return d;
+    int l = depth(node.left, target, d + 1);
+    if (l != -1) return l;                             // found on the left: done
+    return depth(node.right, target, d + 1);
+}</code></pre>
+  <p>The same trick works for any value you can add up along a path. "Sum of values on the path a…b"
+    = sum(root…a) + sum(root…b) − 2 · sum(root…lca) + lca.val (the LCA was subtracted twice, add it back once).</p>
+
+  <h3 id="m5-more" data-nav="Parent pointers, pairs">Parent pointers and counting pairs</h3>
+  <p><b>If every node knows its parent</b>, LCA is the same problem as "where do two linked lists meet": from a and from b, the
+    lists going up to the root join at the LCA. Walk up from both; when one walker passes the root, restart it at the other start node.
+    Both walkers then cover the same total length and meet exactly at the LCA. (Simpler alternative: put all ancestors of a in a
+    HashSet, then walk up from b until you hit one.)</p>
+  <pre class="diagram">a = 7:  7 → 2 → 5 → 3 → (null) → 6 → 5          (after the root, restart at b)
+b = 6:  6 → 5 → 3 → (null) → 7 → 2 → 5          (after the root, restart at a)
+both take 6 steps and meet at 5 = LCA(7, 6)</pre>
+  <pre class="code"><code>void fillParents(TreeNode node, TreeNode par, Map&lt;TreeNode, TreeNode&gt; parent) {
+    if (node == null) return;
+    parent.put(node, par);                             // root gets parent null
+    fillParents(node.left, node, parent);
+    fillParents(node.right, node, parent);
+}
+// same idea as "where do two linked lists meet": walk up, then swap starts
+TreeNode lcaWithParents(TreeNode p, TreeNode q, Map&lt;TreeNode, TreeNode&gt; parent) {
+    TreeNode x = p, y = q;
+    while (x != y) {
+        x = (x == null) ? q : parent.get(x);           // past the root? restart from the other node
+        y = (y == null) ? p : parent.get(y);
+    }
+    return x;                                          // both walked the same total length
+}</code></pre>
+  <p><b>"For how many pairs is u the LCA?"</b> A pair {x, y} has LCA u when both are in u's subtree but not both inside the same child's
+    subtree. So: count all pairs in the subtree, subtract pairs that stay inside one child.</p>
+  <pre class="diagram">pairs(u) = C(size(u), 2) − C(size(left), 2) − C(size(right), 2)        C(s, 2) = s·(s−1)/2
+         = l·r + l + r          (one from each side, or u with anyone below)
+
+T, u = root 3:  left size 5, right size 3, size 9  →  36 − 10 − 3 = 23 = 5·3 + 5 + 3</pre>
+  <pre class="code"><code>long c2(long s) { return s * (s - 1) / 2; }    // ways to pick 2 from s
+// pairs.get(u) = number of pairs {x, y}, x != y, whose LCA is u
+long sizeAndPairs(TreeNode node, Map&lt;TreeNode, Long&gt; pairs) {
+    if (node == null) return 0;
+    long l = sizeAndPairs(node.left, pairs);           // size of left subtree
+    long r = sizeAndPairs(node.right, pairs);          // size of right subtree
+    long size = l + r + 1;
+    pairs.put(node, c2(size) - c2(l) - c2(r));         // all pairs here minus pairs fully inside a child
+    return size;
+}</code></pre>
+  <p>This "contribution" idea is how class problem Tree Trouble sums something over all pairs in O(n) instead of O(n²): for each node,
+    multiply its value by how many pairs have it as LCA.</p>
+
+  <h3 id="m5-prefix" data-nav="Prefix sums on paths">Prefix sums on root-to-node paths</h3>
+  <p>For arrays, sum(i..j) = P[j] − P[i−1]. A root-to-node path is just an array that grows as you go down. Keep a HashMap of the prefix
+    sums <b>on the current path</b>. At a node with prefix sum S, the number of downward paths ending here with sum K is "how many
+    earlier prefixes equal S − K". When you leave a node, <b>remove</b> its prefix (undo), because the sibling branch must not see it.</p>
+  <pre class="code"><code>int countPaths(TreeNode root, long K) {        // downward paths with sum K
+    Map&lt;Long, Integer&gt; seen = new HashMap&lt;&gt;();         // prefix sum -&gt; how many times on current path
+    seen.put(0L, 1);                                   // empty prefix: lets a path start at the root
+    return countFrom(root, 0, K, seen);
+}
+int countFrom(TreeNode node, long sum, long K, Map&lt;Long, Integer&gt; seen) {
+    if (node == null) return 0;
+    sum += node.val;                                   // sum of root..node
+    int count = seen.getOrDefault(sum - K, 0);         // paths ending at node with sum K
+    seen.merge(sum, 1, Integer::sum);                  // add me for my descendants
+    count += countFrom(node.left, sum, K, seen) + countFrom(node.right, sum, K, seen);
+    seen.merge(sum, -1, Integer::sum);                 // UNDO before going back up
+    return count;
+}</code></pre>
+  <p>Dry run on the chain 1 → 2 → 3 with K = 3:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>node</th><th>S</th><th>look for S − 3</th><th>found</th><th>map after adding S</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>−2</td><td>0</td><td>{0:1, 1:1}</td></tr>
+      <tr><td>2</td><td>3</td><td>0</td><td>1 (path 1+2)</td><td>{0:1, 1:1, 3:1}</td></tr>
+      <tr><td>3</td><td>6</td><td>3</td><td>1 (path 3)</td><td>{0:1, 1:1, 3:1, 6:1}</td></tr>
+    </tbody>
+  </table></div>
+  <p>Total 2. Class: Path Sum III. Use <code>long</code> sums: three values of 10<sup>9</sup> already overflow an int.</p>
+
+  <div class="spot"><ul>
+    <li>"common ancestor", "lowest node containing both", "meeting point" → <b>LCA</b> (BST? use the split walk).</li>
+    <li>"distance / number of edges between two nodes", "path between u and v", "sum on the path" → <b>LCA + depth (or root sums) formula</b>.</li>
+    <li>"for all pairs of nodes …", "sum over pairs" → <b>contribution: pairs with LCA u</b> from subtree sizes.</li>
+    <li>"nodes at distance K", "spread / burn / infect from a node" → <b>parent map + BFS</b> (example 4).</li>
+    <li>"paths with sum K" (going downward) → <b>prefix sums + HashMap + undo</b>.</li>
+    <li>"the node that contains all deepest leaves" → postorder returning a tuple (depth, candidate LCA) (class: LCA of Deepest Leaves).</li>
+  </ul></div>
+  <div class="trap"><ul>
+    <li><b>Missing nodes</b>: the basic template returns a's node when b is absent. If −1 is required, check existence or count.</li>
+    <li><b>a == b</b>: the answer is that node (distance 0). Make sure your existence count expects 1, not 2.</li>
+    <li><b>Values vs references</b>: if the signature gives values, compare <code>node.val</code>; if it gives <code>TreeNode</code>, compare with <code>==</code>.</li>
+    <li><b>Stack overflow</b> on skewed trees (all recursions here are O(h) deep). For a BST, the LCA loop has no recursion at all.</li>
+    <li><b>Forgetting to undo</b> in prefix-sum DFS (or <code>path.remove</code> in path DFS) silently gives wrong counts.</li>
+    <li><b>int overflow</b> in sums and in C(n, 2) = n·(n−1)/2: use <code>long</code>, and take <code>% MOD</code> if asked.</li>
+  </ul></div>
+  <div class="tip">If you forget the postorder LCA in the exam, write the path method (pathTo + compare lists). It is a little slower to code
+    but easy to get right, and it passes the same tests (O(n) time).</div>
+
+  <h3 id="m5-examples" data-nav="Worked examples">Worked examples (new problems)</h3>
+
+  <article class="ex" id="m5-ex1">
+    <header><h3>Distance between two nodes of a binary tree</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given a binary tree (not a BST) with unique values and two values a, b, return the number of edges on the path
+      between them, or −1 if either is missing.</p>
+    <div class="io">Tree T
+a = 7, b = 4   →  2      (7 → 2 → 4)
+a = 7, b = 8   →  5
+a = 4, b = 42  →  -1</div>
+    <ol class="think">
+      <li><b>Ask:</b> walk from a to b: up to their meeting point, then down. Count edges.</li>
+      <li><b>Brute force:</b> turn the tree into a graph and BFS from a. O(n) time but O(n) extra map and more code.</li>
+      <li><b>Key observation:</b> the meeting point is the LCA. Up-part = depth(a) − depth(lca), down-part = depth(b) − depth(lca).</li>
+      <li><b>Template:</b> LCA (binary tree) + depth search. Check existence first, because the LCA template trusts both exist.</li>
+      <li><b>Edge cases:</b> a == b (0), a is an ancestor of b (LCA = a), missing value (−1).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) stack</span></summary>
+      <pre class="code"><code>int distance(TreeNode root, int a, int b) {
+    int da = depth(root, a, 0), db = depth(root, b, 0);
+    if (da == -1 || db == -1) return -1;               // check existence first
+    TreeNode m = lca(root, a, b);                      // safe now: both exist
+    return da + db - 2 * depth(root, m.val, 0);
+}</code></pre>
+      <p>Variant "sum of values on the path": same shape with root sums instead of depths.</p>
+      <pre class="code"><code>// sum of values on the path root..target, or Long.MIN_VALUE if target is absent
+long rootSum(TreeNode node, int target, long acc) {
+    if (node == null) return Long.MIN_VALUE;
+    acc += node.val;
+    if (node.val == target) return acc;
+    long l = rootSum(node.left, target, acc);
+    if (l != Long.MIN_VALUE) return l;
+    return rootSum(node.right, target, acc);
+}
+long pathSumBetween(TreeNode root, int a, int b) {  // both must exist
+    TreeNode m = lca(root, a, b);
+    return rootSum(root, a, 0) + rootSum(root, b, 0) - 2 * rootSum(root, m.val, 0) + m.val;
+}</code></pre></details>
+  </article>
+
+  <article class="ex" id="m5-ex2">
+    <header><h3>Maximum difference between a node and its ancestor</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Find the largest |ancestor.val − node.val| over all pairs where one node is an ancestor of the other.</p>
+    <pre class="diagram">        8
+      /   \
+     3     10
+    / \      \
+   1   6      14
+      / \     /
+     4   7   13          answer 7  =  |8 − 1|</pre>
+    <ol class="think">
+      <li><b>Ask:</b> on every root-to-leaf path, what is the biggest gap between two values on it?</li>
+      <li><b>Brute force:</b> for each node, walk all its descendants: O(n²) on a chain.</li>
+      <li><b>Key observation:</b> for a node, the best ancestor to pair with is either the smallest or the largest value above it. So carry just two numbers down: the min and max seen on the path so far.</li>
+      <li><b>Template:</b> pass information <b>down</b> (like the (lo, hi) window in validate), and take the best of both children when coming back.</li>
+      <li><b>Edge cases:</b> empty tree or single node (0), negative values (the gap is still max − min).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) stack</span></summary>
+      <pre class="code"><code>int maxAncestorDiff(TreeNode root) {
+    if (root == null) return 0;
+    return walk(root, root.val, root.val);
+}
+// lo / hi = smallest / largest value on the path from the root down to here
+int walk(TreeNode node, int lo, int hi) {
+    if (node == null) return hi - lo;                  // path ended: its best gap
+    lo = Math.min(lo, node.val);
+    hi = Math.max(hi, node.val);
+    return Math.max(walk(node.left, lo, hi), walk(node.right, lo, hi));
+}</code></pre>
+      <p>Variant "largest ancestor.val − node.val" (direction matters): carry only the max, and return <code>max − node.val</code> at each node.</p></details>
+  </article>
+
+  <article class="ex" id="m5-ex3">
+    <header><h3>LCA of three (or more) nodes</h3><span class="tag med">medium</span></header>
+    <p class="stmt">Given values a, b, c (all present), return their lowest common ancestor. Then do it for a whole list.</p>
+    <div class="io">Tree T
+(7, 4, 6)  →  5
+(7, 4, 8)  →  3
+(7, 4, 2)  →  2</div>
+    <ol class="think">
+      <li><b>Ask:</b> the deepest node with all three in its subtree.</li>
+      <li><b>Brute force:</b> for each node, check if all three are below it: O(n²).</li>
+      <li><b>Key observation:</b> LCA can be applied step by step: LCA(a, b, c) = LCA(LCA(a, b), c). The LCA of a and b "stands for" both of them. For a list, the postorder template also works directly if "is a target" means "is in the set".</li>
+      <li><b>Template:</b> LCA (binary tree), called twice, or with a HashSet.</li>
+      <li><b>Edge cases:</b> repeated values in the list, one value is an ancestor of the others, a single value (answer is itself).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(h) stack</span></summary>
+      <pre class="code"><code>int lcaOfThree(TreeNode root, int a, int b, int c) {    // all three exist
+    TreeNode ab = lca(root, a, b);
+    return lca(root, ab.val, c).val;                   // LCA(a, b, c) = LCA(LCA(a, b), c)
+}
+// one pass for any number of targets (all must exist)
+TreeNode lcaOfSet(TreeNode node, Set&lt;Integer&gt; targets) {
+    if (node == null || targets.contains(node.val)) return node;
+    TreeNode left = lcaOfSet(node.left, targets);
+    TreeNode right = lcaOfSet(node.right, targets);
+    if (left != null &amp;&amp; right != null) return node;
+    return (left != null) ? left : right;
+}</code></pre>
+      <p>You saw the list version in class as LCA of a Binary Tree IV.</p></details>
+  </article>
+
+  <article class="ex" id="m5-ex4">
+    <header><h3>All nodes at distance K from a target</h3><span class="tag hard">hard</span></header>
+    <p class="stmt">Return the values of all nodes exactly K edges away from the node with value target, in increasing order.</p>
+    <div class="io">Tree T, target = 5, K = 2  →  [1, 4, 7]
+   (1 is up-then-down: 5 → 3 → 1;  7 and 4 are below 2)
+Tree T, target = 5, K = 0  →  [5]</div>
+    <ol class="think">
+      <li><b>Ask:</b> distance can go up through the parent and down into the other side, not only down.</li>
+      <li><b>Brute force:</b> for every node, compute distance(target, node) with the LCA formula: O(n) each, O(n²) total.</li>
+      <li><b>Key observation:</b> a tree is a graph where each node has up to 3 neighbours: left, right, parent. Only the parent link is missing, so store it in a HashMap. Then "all nodes at distance K" is plain BFS for K levels.</li>
+      <li><b>Template:</b> parent map (same as the parent-pointer LCA) + level-by-level BFS with a visited set.</li>
+      <li><b>Edge cases:</b> K = 0 (just the target), K larger than the tree (empty), target missing (empty).</li>
+    </ol>
+    <details><summary>Show code <span class="cx">O(n) time · O(n) space</span></summary>
+      <pre class="code"><code>List&lt;Integer&gt; distanceK(TreeNode root, int target, int K) {
+    Map&lt;TreeNode, TreeNode&gt; parent = new HashMap&lt;&gt;();
+    fillParents(root, null, parent);                   // now every node knows its parent
+    TreeNode start = null;
+    for (TreeNode n : parent.keySet()) if (n.val == target) start = n;
+    List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+    if (start == null) return out;                     // target not in tree
+    ArrayDeque&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+    Set&lt;TreeNode&gt; seen = new HashSet&lt;&gt;();
+    q.add(start); seen.add(start);
+    for (int d = 0; d &lt; K &amp;&amp; !q.isEmpty(); d++) {      // BFS one level (one step) at a time
+        for (int s = q.size(); s &gt; 0; s--) {
+            TreeNode n = q.poll();
+            for (TreeNode nb : new TreeNode[]{n.left, n.right, parent.get(n)}) {  // 3 neighbours
+                if (nb != null &amp;&amp; seen.add(nb)) q.add(nb);  // add() is false if already seen
+            }
+        }
+    }
+    for (TreeNode n : q) out.add(n.val);               // what is left = exactly K steps away
+    Collections.sort(out);
+    return out;
+}</code></pre></details>
+  </article>
+
+  <details class="recall"><summary>In the postorder LCA, what does the node return when only one child returned non-null?</summary><div>That
+    non-null result. It is either the LCA already found lower down, or one of the targets waiting for its partner.</div></details>
+  <details class="recall"><summary>What does the basic LCA return if b is not in the tree? How do you fix it?</summary><div>It returns a's node
+    (or null if neither exists). Fix: check that both exist first, or count found targets in a full postorder pass and return −1 unless the count is right.</div></details>
+  <details class="recall"><summary>LCA in a BST: the rule at each node?</summary><div>Both smaller → go left. Both bigger → go right. Otherwise
+    (they split, or one equals the node) → this node is the LCA. O(h) time, O(1) space.</div></details>
+  <details class="recall"><summary>Formula for the distance between a and b?</summary><div>depth(a) + depth(b) − 2 · depth(lca(a, b)).</div></details>
+  <details class="recall"><summary>LCA when each node has a parent pointer?</summary><div>It is the meeting point of two linked lists (a up to the
+    root, b up to the root). Use two walkers that restart at the other start, or a HashSet of a's ancestors.</div></details>
+  <details class="recall"><summary>How many pairs {x, y} have LCA u, if u's children subtrees have sizes l and r?</summary><div>
+    C(l + r + 1, 2) − C(l, 2) − C(r, 2) = l·r + l + r.</div></details>
+  <details class="recall"><summary>Path sum K with prefix sums: why put 0 → 1 in the map first, and why undo?</summary><div>0 → 1 allows paths
+    that start at the root (S − K = 0). Undo removes the node's prefix when you leave it, so a sibling branch never pairs with a node that is not its ancestor.</div></details>
+
+  <div class="quizbox"><h4>Check yourself <span class="qs"></span> <button data-redo="wrong">redo wrong</button> <button data-redo="all">reset</button></h4>
+    <p class="small muted">Questions use tree T: 3 / 5, 1 / 6, 2, 0, 8 / 7, 4 under 2.</p>
+    <div class="quiz" id="m5-q1">
+      <p class="q">In tree T, what is LCA(7, 4)?</p>
+      <div class="opts">
+        <button class="opt" data-ok>2</button>
+        <button class="opt">5</button>
+        <button class="opt">3</button>
+        <button class="opt">7</button>
+      </div>
+      <p class="why" hidden>Paths: 3 5 2 7 and 3 5 2 4. The last shared node is 2. 5 and 3 are common ancestors too, but not the lowest.</p>
+    </div>
+    <div class="quiz" id="m5-q2">
+      <p class="q">In tree T, what is LCA(5, 4)?</p>
+      <div class="opts">
+        <button class="opt" data-ok>5</button>
+        <button class="opt">3</button>
+        <button class="opt">2</button>
+        <button class="opt">No LCA: 5 is above 4</button>
+      </div>
+      <p class="why" hidden>A node counts as its own ancestor. 4 is inside 5's subtree, and 5 is inside its own, so the deepest node containing both is 5.</p>
+    </div>
+    <div class="quiz" id="m5-q3">
+      <p class="q">This is a wrong attempt at LCA. What does <code>h(T, 7, 8)</code> return?</p>
+      <pre class="code"><code>int h(TreeNode node, int a, int b) {
+    if (node == null) return -1;
+    if (node.val == a || node.val == b) return node.val;
+    int l = h(node.left, a, b);
+    if (l != -1) return l;
+    return h(node.right, a, b);
+}</code></pre>
+      <div class="opts">
+        <button class="opt" data-ok>7</button>
+        <button class="opt">3</button>
+        <button class="opt">8</button>
+        <button class="opt">-1</button>
+      </div>
+      <p class="why" hidden>It never combines the two sides: it returns the first target found in preorder. From 3 it goes left to 5, then
+        6 (nothing), then 2, then 7: found, returned all the way up. The right side (where 8 is) is never searched. The correct LCA is 3.</p>
+    </div>
+    <div class="quiz" id="m5-q4">
+      <p class="q">The basic postorder <code>lca(T, 4, 99)</code> is called. 99 is not in the tree. What comes back?</p>
+      <div class="opts">
+        <button class="opt" data-ok>The node with value 4</button>
+        <button class="opt">null, because 99 is missing</button>
+        <button class="opt">The root, 3</button>
+        <button class="opt">The node with value 2</button>
+      </div>
+      <p class="why" hidden>Node 4 returns itself; every ancestor has only one non-null side, so 4 is passed up to the top. The template cannot tell
+        "b is below a" from "b does not exist". That is why the existence check or the counter is needed.</p>
+    </div>
+    <div class="quiz" id="m5-q5">
+      <p class="q">Iterative LCA in a BST with n nodes. Worst-case time on a balanced BST and on a BST that is a chain?</p>
+      <div class="opts">
+        <button class="opt" data-ok>O(log n) balanced, O(n) chain, O(1) space</button>
+        <button class="opt">O(log n) in both cases, it is a BST</button>
+        <button class="opt">O(n) in both cases, like the binary-tree LCA</button>
+        <button class="opt">O(1) balanced, O(log n) chain</button>
+      </div>
+      <p class="why" hidden>The walk goes down one path, so it is O(h). h is about log n when balanced and n for a chain. No recursion, so O(1) extra space.</p>
+    </div>
+    <div class="quiz" id="m5-q6">
+      <p class="q">In tree T, what is the distance (number of edges) between 6 and 0?</p>
+      <div class="opts">
+        <button class="opt" data-ok>4</button>
+        <button class="opt">2</button>
+        <button class="opt">3</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>depth(6) = 2, depth(0) = 2, LCA = 3 with depth 0. 2 + 2 − 0 = 4. Path: 6 → 5 → 3 → 1 → 0.</p>
+    </div>
+    <div class="quiz" id="m5-q7">
+      <p class="q">Node u has a left subtree of 3 nodes and a right subtree of 2 nodes. For how many pairs {x, y} (x ≠ y) is u the LCA?</p>
+      <div class="opts">
+        <button class="opt" data-ok>11</button>
+        <button class="opt">6</button>
+        <button class="opt">15</button>
+        <button class="opt">5</button>
+      </div>
+      <p class="why" hidden>Subtree size 6: C(6, 2) = 15 pairs. Pairs fully inside the left: C(3, 2) = 3, inside the right: C(2, 2) = 1. 15 − 3 − 1 = 11.
+        Check: 3·2 (one on each side) + 3 + 2 (u with a node below) = 11.</p>
+    </div>
+    <div class="quiz" id="m5-q8">
+      <p class="q">In the prefix-sum DFS for "count downward paths with sum K", what goes wrong if you forget the undo step?</p>
+      <div class="opts">
+        <button class="opt" data-ok>Prefixes from a finished branch are counted for its sibling branch</button>
+        <button class="opt">Nothing: the HashMap only grows, counts are the same</button>
+        <button class="opt">Paths that start at the root are no longer counted</button>
+        <button class="opt">The DFS runs forever because nodes are revisited</button>
+      </div>
+      <p class="why" hidden>The map must hold only the prefixes of the current root-to-node path (the ancestors). Without undo, a node in the right
+        subtree can pair with a prefix from the left subtree, which is not a real downward path.</p>
+    </div>
+    <div class="quiz" id="m5-q9">
+      <p class="q">For "all nodes at distance K from target", why do we first build a parent map?</p>
+      <div class="opts">
+        <button class="opt" data-ok>So BFS can also move up from a node, not only down</button>
+        <button class="opt">So the answer comes out in sorted order</button>
+        <button class="opt">To find the LCA of the target and the root</button>
+        <button class="opt">Because BFS on a tree needs a HashMap to stop</button>
+      </div>
+      <p class="why" hidden>TreeNode only has links to children. Nodes at distance K may be reached by going up through ancestors and down another
+        side. The parent map adds the missing "up" edge so the tree becomes an ordinary graph.</p>
+    </div>
+    <div class="quiz" id="m5-q10">
+      <p class="q">The binary-tree <code>lca</code> template (not the BST one) is run on the BST 6 / 2, 8 / 0, 4, 7, 9 / 3, 5 under 4, with a = 3, b = 7. Result?</p>
+      <div class="opts">
+        <button class="opt" data-ok>6, it works on any binary tree</button>
+        <button class="opt">4, the parent of 3</button>
+        <button class="opt">8, the parent of 7</button>
+        <button class="opt">Wrong answer: it needs the BST version</button>
+      </div>
+      <p class="why" hidden>A BST is still a binary tree, so the general template is correct; it is just O(n) instead of O(h). 3 is in 6's left subtree and 7 in its right, so 6.</p>
+    </div>
+  </div>
+
+  <div class="mastery"><label><input type="checkbox"> I can write every ★ template from memory and got ≥ 80% on the quiz</label></div>
+</section>
+

@@ -1,0 +1,182 @@
+<section class="module" id="start" data-nav="Start|Start here">
+  <div class="kicker">ADSA 1 · DSA III · Zero to Exam</div>
+  <h1>Learn it once, recognise it anywhere</h1>
+  <p class="from">A guide for someone starting from zero. The exam questions will be new, so this guide teaches the few ideas behind all of them, how to spot which idea a question needs, and how to collect marks even when you are stuck.</p>
+
+  <div class="cards">
+    <div><span>Assignment Test 2</span><b>Thu 10 Dec · 2:30 PM</b>60 min · batch A+B</div>
+    <div><span>Mid Term</span><b>Thu 10 Dec · 3:30 PM</b>120 min · right after the test</div>
+    <div><span>Syllabus</span><b>Up to Tries 2 + LAB 5</b>16 classes · 64 class problems</div>
+    <div><span>Rules</span><b>Closed book, no IDE</b>Scaler editor only (Java 8), Chrome, proctored</div>
+  </div>
+  <p class="small muted">Source: the SST "Mid-Term Examinations &amp; Assignment Test 2" announcement (2 Dec) and its schedule document, and the Scaler class list, both checked on 7 Dec. Batch C writes at 5:45 PM and 6:45 PM instead.</p>
+
+  <div class="tip"><ul>
+    <li><b>Test your laptop before Thursday.</b> The exam needs Chrome with webcam permission. The official note says Linux "is supported, but a user may encounter issues". Open the sample contest <a href="https://www.scaler.com/test/a/sample-contest-for-proctoring-setup--sst">scaler.com/test/a/sample-contest-for-proctoring-setup--sst</a> once in the same Chrome you will use.</li>
+    <li><b>No IDE means no autocomplete.</b> You must type method names like <code>ceilingKey</code>, <code>pollFirst</code> and <code>getOrDefault</code> from memory. The "Java without an IDE" box below lists every one you need.</li>
+    <li><b>No questions are answered during the exam.</b> If a statement is unclear, pick the assumption that matches the sample output and move on.</li>
+  </ul></div>
+
+  <h3 id="start-how" data-nav="How to use this guide">How to use this guide</h3>
+  <p>Two pages work together:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Page</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td><b>This page</b> (Zero to Exam)</td><td>Learning. Seven modules explain each idea from scratch, give you a few ★ templates to memorise, show how new questions disguise them, and test you with quizzes that give instant feedback.</td></tr>
+      <tr><td><a href="index.html">Problem bank</a> (index.html)</td><td>Every class assignment problem with its solution, in Scaler order. Use it to check you can still solve the problems from class.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="concept"><h4>Each module works the same way</h4><ul>
+    <li><b>Read</b> the big idea and the pictures. Do not memorise yet, just understand.</li>
+    <li><b>Memorise the ★ boxes</b>: read one, close your eyes, say what each line does, then write it on paper without looking. Templates are the only code you need to know by heart.</li>
+    <li><b>Do the worked examples as puzzles.</b> Read the statement, stop, and guess the template before opening the steps. Guessing (even wrongly) is what trains recognition.</li>
+    <li><b>Answer the recall cards and the quiz from memory.</b> Getting something wrong now is useful: it shows you what to fix. "redo wrong" lets you try only the questions you missed.</li>
+    <li><b>Tick the mastery box</b> only when you can write every ★ template from memory. The sidebar shows your quiz score and a ✓ per module. Progress is saved in this browser.</li>
+  </ul></div>
+  <p class="small muted">The method follows two open-source learning skills that were checked for this guide (mattpocock/skills "teach" and "memory-retrieval-learning"). Their advice, and the research behind it: recalling something from memory builds it into long-term memory, while re-reading only makes it feel familiar. Mixing topics in practice trains you to tell them apart, which is exactly what a new question tests.</p>
+
+  <h3 id="start-plan" data-nav="Study plan">Study plan</h3>
+  <p>The core is a one-day sprint (about 9 hours). You have until Thursday, so after the sprint, use the spare days for spaced review: coming back after a gap makes it stick much better than one long session.</p>
+  <div class="tablewrap"><table class="plan">
+    <thead><tr><th>Block</th><th>Do this</th><th>Why in this order</th></tr></thead>
+    <tbody>
+      <tr><td>0:00–0:30</td><td>This page: the playbook, the constraints table, the pattern table.</td><td>You need the method before the content.</td></tr>
+      <tr><td>0:30–1:40</td><td><a href="#m1">Module 1 · Recursion</a></td><td>Trees, BST, LCA and backtracking are all recursion. Output-tracing questions are free marks.</td></tr>
+      <tr><td>1:40–3:00</td><td><a href="#m4">Module 4 · BST</a></td><td>The biggest topic: 6 of the 16 classes are BST or LCA.</td></tr>
+      <tr><td>3:00–3:50</td><td><a href="#m5">Module 5 · LCA</a></td><td>Builds directly on BST and tree recursion.</td></tr>
+      <tr><td>3:50–4:50</td><td><a href="#m6">Module 6 · TreeMap &amp; TreeSet</a></td><td>API questions are quick, fixed-answer marks. The templates are short.</td></tr>
+      <tr><td>4:50–5:40</td><td><a href="#m7">Module 7 · Tries</a></td><td>The newest topic, with a small, very regular template.</td></tr>
+      <tr><td>5:40–7:10</td><td><a href="#m2">Module 2 · Counting</a> and <a href="#m3">Module 3 · Modular &amp; Fermat</a></td><td>Independent of the rest. Learn the formulas and the fast-power code exactly.</td></tr>
+      <tr><td>7:10–8:40</td><td><a href="#mock">Mock test</a>, timed, no notes.</td><td>Mixed topics: this is the real skill, recognising which idea a question needs.</td></tr>
+      <tr><td>8:40–9:00</td><td><a href="#cheat">Cheat sheet</a> plus your list of misses.</td><td>The last thing you read before sleep is remembered best.</td></tr>
+      <tr><td>Day 2</td><td>Redo every quiz with "redo wrong". Write all ★ templates on paper from memory. Solve 10 problems from the <a href="index.html">problem bank</a> without opening the solutions.</td><td>Spaced retrieval.</td></tr>
+      <tr><td>Exam morning</td><td>Cheat sheet only, then the Java box below. No new topics.</td><td>Calm recall, not cramming.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip">Take 5 minutes off every 50 minutes. If a module drags, do its ★ templates and quiz anyway and move on: breadth beats perfection in a test with partial marks.</div>
+
+  <h3 id="start-playbook" data-nav="Playbook for a new question">The playbook for a question you have never seen</h3>
+  <p>When you have not seen a question before, do not start typing. Do these steps in order. They take 3–5 minutes and save you from writing the wrong solution.</p>
+  <ol class="steps">
+    <li><b>Read the input and output twice, then the samples.</b> Write in one plain sentence what is asked: "for each query, the smallest stored value that is ≥ x". If a sample does not match your understanding, your understanding is wrong. Re-read before coding.</li>
+    <li><b>Read the constraints and decide the target complexity</b> using the table below. This alone rules out most wrong ideas.</li>
+    <li><b>Find the shape of the data.</b> A tree? Is it a BST (sorted)? A set of numbers that keeps changing? Strings and prefixes? Counting "how many ways"? Answer "mod 1e9+7"? Each shape points to one module.</li>
+    <li><b>Match it to a template</b> with the pattern table below. Say it out loud: "this is a BST walk with a best-so-far", "this is backtracking with i+1".</li>
+    <li><b>Write the brute force first if you are unsure.</b> A slow but correct solution passes the small test cases, and those marks count. Then improve it if time allows.</li>
+    <li><b>Adapt the template.</b> Copy its skeleton from memory, then change only what this question needs: the value you return, the condition, what you store.</li>
+    <li><b>Dry-run the sample by hand</b> before submitting, then try one edge case with "Test with custom input": one element, an empty tree, all equal values, the largest values.</li>
+  </ol>
+
+  <h3 id="start-constraints" data-nav="Constraints → complexity">Constraints tell you the algorithm</h3>
+  <p>A judge does about 10<sup>8</sup> simple operations per second. Compare the size of N with this table and you know what kind of solution is allowed.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Largest N</th><th>Allowed time</th><th>What that usually means here</th></tr></thead>
+    <tbody>
+      <tr><td>N ≤ 10–20</td><td>O(2<sup>N</sup>), O(N!)</td><td>Backtracking: try all subsets or permutations (Module 1).</td></tr>
+      <tr><td>N ≤ 500</td><td>O(N<sup>3</sup>)</td><td>Three nested loops are fine.</td></tr>
+      <tr><td>N ≤ 5 000</td><td>O(N<sup>2</sup>)</td><td>Pairs of elements; Pascal table nCr (Module 2).</td></tr>
+      <tr><td>N ≤ 10<sup>5</sup>–10<sup>6</sup></td><td>O(N log N) or O(N)</td><td>Sorting, TreeMap/TreeSet, one tree traversal, a trie, factorial tables.</td></tr>
+      <tr><td>N ≤ 10<sup>9</sup>–10<sup>18</sup></td><td>O(log N) or O(√N)</td><td>Fast power, binary search on the answer, a formula, divisors up to √N (Module 3).</td></tr>
+      <tr><td>Tree with N nodes</td><td>O(N) or O(h)</td><td>Visit each node once. A BST search is O(h): log N if balanced, N if skewed.</td></tr>
+      <tr><td>Sum of string lengths S</td><td>O(S)</td><td>A trie: insert and search cost the length of the word (Module 7).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="trap"><ul>
+    <li><code>int</code> holds up to about 2.1 × 10<sup>9</sup>. If two values up to 10<sup>5</sup> are multiplied, or anything is summed over 10<sup>5</sup> elements, use <code>long</code>.</li>
+    <li>With "mod 1e9+7", take <code>% M</code> after every multiplication, and write <code>(a - b + M) % M</code> for subtraction.</li>
+    <li>Recursion deeper than about 10<sup>4</sup> levels can crash Java with StackOverflowError. A tree with 10<sup>5</sup> nodes in a straight line is exactly that. If only the big tests fail with a runtime error, this is why: use the iterative version.</li>
+  </ul></div>
+
+  <h3 id="start-patterns" data-nav="If the question says… → use…">If the question says… → use…</h3>
+  <p>This is the recognition table. In the mock test, for every problem, find its row before you write any code.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>The question says / looks like</th><th>Reach for</th><th>Module</th></tr></thead>
+    <tbody>
+      <tr><td>"what is the output", recursive code given</td><td>Draw the call tree; code before the call runs going down, after the call coming back up</td><td><a href="#m1">1</a></td></tr>
+      <tr><td>"all possible", "every arrangement", "generate", N ≤ 20</td><td>Backtracking: choose → recurse → undo; i+1 for combinations, used[] for permutations</td><td><a href="#m1">1</a></td></tr>
+      <tr><td>Something about a binary tree's height, size, sum, diameter, "for every node"</td><td>Postorder: ask the left and right children, combine at the node</td><td><a href="#m1">1</a></td></tr>
+      <tr><td>"number of ways", "how many arrangements / teams / paths"</td><td>Rule of product, nCr, n!/(a!b!…), stars and bars</td><td><a href="#m2">2</a></td></tr>
+      <tr><td>"at least one", "divisible by A or B"</td><td>Total − none; inclusion–exclusion with lcm</td><td><a href="#m2">2</a></td></tr>
+      <tr><td>"sum over all subarrays / pairs / subsets"</td><td>Contribution technique: how many times does each element count?</td><td><a href="#m2">2</a></td></tr>
+      <tr><td>"modulo 10<sup>9</sup>+7", huge power</td><td>Fast power; mod after every multiplication</td><td><a href="#m3">3</a></td></tr>
+      <tr><td>Division under mod, nCr mod a prime, "P·Q<sup>−1</sup>"</td><td>Fermat inverse a<sup>p−2</sup>; fact[] + invFact[] tables</td><td><a href="#m3">3</a></td></tr>
+      <tr><td>nCr mod a number that is NOT prime</td><td>Pascal table (no inverses exist)</td><td><a href="#m2">2</a></td></tr>
+      <tr><td>"k-th smallest number such that…", answer up to 10<sup>18</sup></td><td>Binary search on the answer with a count(x) function</td><td><a href="#m3">3</a></td></tr>
+      <tr><td>BST + "closest", "floor", "ceil", "successor"</td><td>BST walk: go left or right, remember the best so far</td><td><a href="#m4">4</a></td></tr>
+      <tr><td>BST + "sorted", "k-th", "pairs with sum", "two BSTs"</td><td>Inorder is sorted: iterative inorder with a stack</td><td><a href="#m4">4</a></td></tr>
+      <tr><td>"is it a valid BST", "fix the BST"</td><td>(lo, hi) bounds with long; inorder dips</td><td><a href="#m4">4</a></td></tr>
+      <tr><td>BST + "values in [L, R]"</td><td>Range pruning: skip subtrees that cannot contain the range</td><td><a href="#m4">4</a></td></tr>
+      <tr><td>"common ancestor", "distance between two nodes", "path between u and v"</td><td>LCA: postorder in a tree, split point in a BST; dist = d(a) + d(b) − 2·d(lca)</td><td><a href="#m5">5</a></td></tr>
+      <tr><td>"paths with sum K" going downwards</td><td>Prefix sums on the root path + HashMap, undo on the way back</td><td><a href="#m5">5</a></td></tr>
+      <tr><td>A set that changes + "nearest", "smallest ≥ x", "largest ≤ x"</td><td>TreeSet / TreeMap: floor, ceiling, lower, higher</td><td><a href="#m6">6</a></td></tr>
+      <tr><td>Duplicates allowed + sorted + removals</td><td>Multiset: TreeMap&lt;value, count&gt;</td><td><a href="#m6">6</a></td></tr>
+      <tr><td>Intervals, bookings, "covered points"</td><td>TreeMap&lt;start, end&gt; of disjoint intervals; floorEntry for the left neighbour</td><td><a href="#m6">6</a></td></tr>
+      <tr><td>"starts with", "prefix", dictionary of words, autocomplete</td><td>Trie insert/search; a pass counter per node for prefix counts</td><td><a href="#m7">7</a></td></tr>
+      <tr><td>"shortest unique prefix", "delete a word from the dictionary"</td><td>Trie with pass counters; recursive delete that unlinks empty nodes</td><td><a href="#m7">7</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="start-java" data-nav="Java without an IDE">Java without an IDE (Java 8)</h3>
+  <p>The Scaler editor runs <b>Java 8</b> and has no autocomplete. These are the exact lines you need. Avoid newer features: <code>var</code>, <code>List.of</code>, <code>Map.of</code>, <code>String.repeat</code> and records do not compile in Java 8.</p>
+  <div class="cheat">
+    <div><h4>Lists and arrays</h4>
+<pre class="code"><code>ArrayList&lt;Integer&gt; a = new ArrayList&lt;&gt;();
+a.add(5); a.get(0); a.set(0, 7); a.size();
+a.remove(a.size() - 1);            // remove last (by index)
+a.remove(Integer.valueOf(7));      // remove the value 7
+Collections.sort(a); Collections.reverse(a);
+int[] arr = new int[n]; Arrays.sort(arr); Arrays.fill(arr, -1);
+ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+res.add(new ArrayList&lt;&gt;(cur));     // COPY when saving</code></pre></div>
+    <div><h4>HashMap / HashSet</h4>
+<pre class="code"><code>HashMap&lt;Integer, Integer&gt; m = new HashMap&lt;&gt;();
+m.put(k, m.getOrDefault(k, 0) + 1);
+m.merge(k, 1, Integer::sum);       // same thing
+m.containsKey(k); m.remove(k);
+for (Map.Entry&lt;Integer, Integer&gt; e : m.entrySet())
+    e.getKey(); e.getValue();
+HashSet&lt;String&gt; s = new HashSet&lt;&gt;(); s.add("x"); s.contains("x");</code></pre></div>
+    <div><h4>TreeMap / TreeSet (return null if none)</h4>
+<pre class="code"><code>TreeSet&lt;Integer&gt; t = new TreeSet&lt;&gt;();
+t.floor(x); t.ceiling(x);   // ≤ x, ≥ x
+t.lower(x); t.higher(x);    // &lt; x, &gt; x
+t.first(); t.last(); t.pollFirst(); t.pollLast();
+TreeMap&lt;Integer, Integer&gt; tm = new TreeMap&lt;&gt;();
+tm.floorKey(x); tm.ceilingKey(x); tm.firstKey();
+tm.floorEntry(x).getValue();
+Integer c = t.ceiling(x); if (c != null) { ... }</code></pre></div>
+    <div><h4>Stack, queue, strings</h4>
+<pre class="code"><code>ArrayDeque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
+st.push(x); st.pop(); st.peek(); st.isEmpty();
+ArrayDeque&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+q.offer(x); q.poll(); q.size();
+StringBuilder sb = new StringBuilder();
+sb.append(c); sb.deleteCharAt(sb.length() - 1); sb.toString();
+int idx = ch - 'a';  char c = (char) ('a' + idx);
+s.charAt(i); s.substring(l, r); s.toCharArray();</code></pre></div>
+    <div><h4>Numbers</h4>
+<pre class="code"><code>final long M = 1_000_000_007L;
+long x = (long) a * b % M;           // cast BEFORE multiplying
+long d = ((a - b) % M + M) % M;      // safe subtraction
+Integer p = 1000, q = 1000;
+p.equals(q);  // true;  p == q can be false above 127
+Math.max(a, b); Math.abs(a); Long.MAX_VALUE; Integer.MIN_VALUE;</code></pre></div>
+    <div><h4>Sorting with a rule</h4>
+<pre class="code"><code>Arrays.sort(pairs, (x, y) -&gt; x[0] - y[0]);   // int[][] by first
+// safer when values can be huge or negative:
+Arrays.sort(pairs, (x, y) -&gt; Integer.compare(x[0], y[0]));
+Collections.sort(list, Collections.reverseOrder());
+TreeSet&lt;int[]&gt; ts = new TreeSet&lt;&gt;((x, y) -&gt;
+    x[0] != y[0] ? Integer.compare(x[0], y[0]) : Integer.compare(x[1], y[1]));</code></pre></div>
+  </div>
+
+  <h3 id="start-marks" data-nav="Collecting marks">Collecting marks under time pressure</h3>
+  <div class="concept"><ul>
+    <li><b>First 5 minutes: read every question</b> and put each into one of three piles: "I know the template", "I know a brute force", "no idea". Solve them in that order.</li>
+    <li><b>Objective questions first</b> (output, API behaviour, complexity). Each takes about 2 minutes and has a fixed answer.</li>
+    <li><b>A brute force that passes some test cases is worth marks.</b> Scaler gives partial credit per test case. Submit it, then improve it.</li>
+    <li><b>Time box:</b> in the 60-minute test, do not spend more than 20 minutes on one problem before moving on; in the 120-minute mid term, 35 minutes. Come back later with fresh eyes.</li>
+    <li><b>Runtime error only on big tests</b> → stack overflow (make it iterative) or an array that is too small. <b>Wrong answer only on big tests</b> → overflow (use long) or a missing <code>% M</code>. <b>Time limit exceeded</b> → your complexity is too high for the constraints, or you build a substring inside a loop.</li>
+    <li><b>Before submitting, check:</b> an empty input or null root, one element, all values equal, the largest values, negative numbers if they are allowed, and whether the output must be sorted or 1-indexed.</li>
+  </ul></div>
+</section>

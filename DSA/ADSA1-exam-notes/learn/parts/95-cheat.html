@@ -1,0 +1,211 @@
+<section class="module" id="cheat" data-nav="Cheat sheet">
+  <div class="kicker">The night before and the morning of</div>
+  <h2>One-page cheat sheet</h2>
+  <p class="from">Read this, then cover it and say each box out loud. If a box does not bring the whole idea back, open its module. Every code line here is tested and compiles as Java 8. It prints on two pages.</p>
+
+  <div class="cheat">
+    <div><h4>Recursion · Module 1</h4><ul>
+      <li>3 steps: say what f returns → trust it on smaller input → base case.</li>
+      <li>Code before the call runs going down; code after runs coming back up, in reverse.</li>
+      <li>Time = calls × work per call. Space = max depth. 2 calls of n−1 → 2<sup>n</sup>−1 calls.</li>
+      <li><code>a &amp;&amp; f()</code> skips f when a is false; <code>a || f()</code> skips f when a is true.</li>
+    </ul>
+<pre class="code"><code>void bt(int[] a, int start, ArrayList&lt;Integer&gt; cur, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; res) {
+    res.add(new ArrayList&lt;&gt;(cur));                 // save a COPY
+    for (int i = start; i &lt; a.length; i++) {
+        if (i &gt; start &amp;&amp; a[i] == a[i - 1]) continue; // skip duplicates (a sorted)
+        cur.add(a[i]);                             // choose
+        bt(a, i + 1, cur, res);                    // explore (i: reuse allowed)
+        cur.remove(cur.size() - 1);                // un-choose
+    }
+}</code></pre>
+      <p class="small">Permutations: loop i from 0 with a <code>used[]</code> array instead of <code>start</code>.</p></div>
+
+    <div><h4>Tree recursion · Module 1</h4>
+<pre class="code"><code>int height(TreeNode n) {
+    if (n == null) return 0;
+    return 1 + Math.max(height(n.left), height(n.right));
+}</code></pre><ul>
+      <li><b>Up</b> (postorder): ask both children, combine at the node: height, size, sum, diameter, LCA.</li>
+      <li><b>Down</b> (parameters): pass depth, path sum, (lo, hi) bounds to the children.</li>
+      <li>Preorder = node first (copy, path). Inorder = middle (BST sorted). Postorder = node last (combine).</li>
+      <li>Depth ~10<sup>4</sup>+ → StackOverflowError. A skewed 10<sup>5</sup> tree needs an iterative version.</li>
+    </ul></div>
+
+    <div><h4>Counting · Module 2</h4><ul>
+      <li>OR → add. AND / then → multiply.</li>
+      <li>nPr = n!/(n−r)!. nCr = n!/(r!(n−r)!). Arrangements with repeats = n!/(a!·b!·…).</li>
+      <li>C(n,r) = C(n,n−r) = C(n−1,r−1) + C(n−1,r). ΣC(n,r) = 2<sup>n</sup>.</li>
+      <li>Pick independently per group → Π(1 + choices), minus 1 if empty is not allowed.</li>
+      <li>Grid right/down a×b moves → C(a+b, a). n identical items into k boxes → C(n+k−1, k−1).</li>
+      <li>"At least one" = total − none. |A∪B| = |A| + |B| − |A∩B|; numbers ≤ N divisible by a or b = N/a + N/b − N/lcm.</li>
+      <li>Contribution: a[i] is in (i+1)(n−i) subarrays; in 2<sup>n−1</sup> subsets. For XOR/AND over pairs, count per bit.</li>
+      <li>nCr mod a NON-prime → Pascal table, O(n<sup>2</sup>).</li>
+    </ul></div>
+
+    <div><h4>Mod and Fermat · Module 3</h4>
+<pre class="code"><code>long power(long a, long b, long m) {
+    long r = 1 % m; a %= m; if (a &lt; 0) a += m;
+    while (b &gt; 0) {
+        if ((b &amp; 1) == 1) r = r * a % m;
+        a = a * a % m; b &gt;&gt;= 1;
+    }
+    return r;
+}</code></pre><ul>
+      <li>+, −, × are fine mod M. ÷ is not: multiply by the inverse <code>power(x, M - 2, M)</code> (M prime, x not a multiple of M).</li>
+      <li>Fermat: a<sup>p−1</sup> ≡ 1 (mod p), so reduce a huge exponent mod (p−1). If a % p == 0 the answer is 0.</li>
+      <li>gcd(a,b) = gcd(b, a%b). lcm = a / gcd · b (divide first).</li>
+      <li>Excel / 1-indexed base: <code>n--</code> before <code>n % 26</code>.</li>
+    </ul></div>
+
+    <div><h4>nCr mod a prime · Module 3</h4>
+<pre class="code"><code>void pre(int n) {
+    fact = new long[n + 1]; inv = new long[n + 1]; fact[0] = 1;
+    for (int i = 1; i &lt;= n; i++) fact[i] = fact[i - 1] * i % M;
+    inv[n] = power(fact[n], M - 2, M);
+    for (int i = n; i &gt;= 1; i--) inv[i - 1] = inv[i] * i % M;
+}
+long nCr(int n, int r) {
+    if (r &lt; 0 || r &gt; n) return 0;
+    return fact[n] * inv[r] % M * inv[n - r] % M;
+}</code></pre></div>
+
+    <div><h4>Binary search on the answer · Module 3</h4>
+<pre class="code"><code>long kthDivisible(long A, long B, long K) {
+    long L = A / gcd(A, B) * B;
+    long lo = 1, hi = K * Math.min(A, B);
+    while (lo &lt; hi) {
+        long mid = lo + (hi - lo) / 2;
+        if (mid / A + mid / B - mid / L &gt;= K) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+}</code></pre>
+      <p class="small">Shape: smallest x where count(x) ≥ K. Write count(x), keep <code>hi = mid</code> / <code>lo = mid + 1</code>.</p></div>
+
+    <div><h4>BST · Module 4</h4><ul>
+      <li>Left subtree &lt; node &lt; right subtree (whole subtrees). Inorder = sorted. Search/insert O(h).</li>
+      <li>Floor/ceil/closest/successor: walk down, remember the best so far.</li>
+      <li>Delete: leaf → null; one child → that child; two → copy the inorder successor (or predecessor), delete it there.</li>
+      <li>Range [L, R]: if val &lt; L go right only; if val &gt; R go left only.</li>
+    </ul>
+<pre class="code"><code>Integer floorBST(TreeNode root, int x) {    // largest value &lt;= x, or null
+    Integer best = null;
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.val == x) return x;
+        if (cur.val &lt; x) { best = cur.val; cur = cur.right; }
+        else cur = cur.left;
+    }
+    return best;
+}
+boolean valid(TreeNode n, long lo, long hi) {     // call with Long.MIN_VALUE, Long.MAX_VALUE
+    if (n == null) return true;
+    if (n.val &lt;= lo || n.val &gt;= hi) return false;
+    return valid(n.left, lo, n.val) &amp;&amp; valid(n.right, n.val, hi);
+}</code></pre></div>
+
+    <div><h4>Iterative inorder · Module 4</h4>
+<pre class="code"><code>int kthSmallest(TreeNode root, int k) {
+    ArrayDeque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null || !st.isEmpty()) {
+        while (cur != null) { st.push(cur); cur = cur.left; }
+        cur = st.pop();
+        if (--k == 0) return cur.val;              // visit
+        cur = cur.right;
+    }
+    return -1;
+}</code></pre>
+      <p class="small">Same loop for: BST iterator, pairs with sum K (one forward and one reverse iterator), merging two BSTs, swapped nodes (look for dips).</p></div>
+
+    <div><h4>LCA · Module 5</h4>
+<pre class="code"><code>TreeNode lca(TreeNode n, int a, int b) {          // any binary tree
+    if (n == null || n.val == a || n.val == b) return n;
+    TreeNode l = lca(n.left, a, b), r = lca(n.right, a, b);
+    if (l != null &amp;&amp; r != null) return n;
+    return l != null ? l : r;
+}
+TreeNode lcaBST(TreeNode n, int a, int b) {       // BST: split point
+    while (n != null) {
+        if (a &lt; n.val &amp;&amp; b &lt; n.val) n = n.left;
+        else if (a &gt; n.val &amp;&amp; b &gt; n.val) n = n.right;
+        else return n;
+    }
+    return null;
+}</code></pre><ul>
+      <li>dist(a, b) = depth(a) + depth(b) − 2·depth(lca).</li>
+      <li>The tree version assumes both nodes exist. If they might not, check that each exists first.</li>
+      <li>Paths with sum K: HashMap of prefix sums on the root path, start with {0:1}, undo on the way back.</li>
+    </ul></div>
+
+    <div><h4>TreeSet / TreeMap · Module 6</h4>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Call</th><th>Gives</th></tr></thead>
+        <tbody>
+          <tr><td><code>floor(x)</code> / <code>ceiling(x)</code></td><td>≤ x / ≥ x, or null</td></tr>
+          <tr><td><code>lower(x)</code> / <code>higher(x)</code></td><td>&lt; x / &gt; x, or null</td></tr>
+          <tr><td><code>headSet(x)</code> / <code>tailSet(x)</code></td><td>&lt; x / ≥ x</td></tr>
+          <tr><td><code>subSet(a, b)</code></td><td>[a, b): a included, b excluded</td></tr>
+          <tr><td><code>add(dup)</code></td><td>false, nothing changes</td></tr>
+          <tr><td><code>first()</code>, <code>firstKey()</code> on empty</td><td>NoSuchElementException</td></tr>
+          <tr><td><code>pollFirst()</code>, <code>firstEntry()</code> on empty</td><td>null</td></tr>
+          <tr><td><code>put(null, v)</code></td><td>NullPointerException</td></tr>
+          <tr><td>every operation</td><td>O(log n); iteration is in sorted key order</td></tr>
+        </tbody>
+      </table></div>
+<pre class="code"><code>void addOne(TreeMap&lt;Integer, Integer&gt; ms, int x) { ms.merge(x, 1, Integer::sum); }
+void removeOne(TreeMap&lt;Integer, Integer&gt; ms, int x) {
+    if (ms.merge(x, -1, Integer::sum) == 0) ms.remove(x);
+}</code></pre>
+      <p class="small">Nearest: compare floor and ceiling, handle null, apply the tie rule. Comparator that says "equal" drops elements: tie-break by id.</p></div>
+
+    <div><h4>Trie · Module 7</h4>
+<pre class="code"><code>void insert(TrieNode root, String w) {
+    TrieNode cur = root;
+    for (char ch : w.toCharArray()) {
+        int c = ch - 'a';
+        if (cur.children[c] == null) cur.children[c] = new TrieNode();
+        cur = cur.children[c];
+        cur.pass++;                                // words through this node
+    }
+    cur.isEnd = true;
+}
+TrieNode walk(TrieNode root, String s) {          // node for prefix s, or null
+    TrieNode cur = root;
+    for (char ch : s.toCharArray()) {
+        cur = cur.children[ch - 'a'];
+        if (cur == null) return null;
+    }
+    return cur;
+}</code></pre><ul>
+      <li>search(w): <code>walk</code> ≠ null and <code>isEnd</code>. startsWith(p): <code>walk</code> ≠ null. Count of words with prefix p: <code>walk(p).pass</code>.</li>
+      <li>Shortest unique prefix: walk the word, stop at the first node with <code>pass == 1</code>.</li>
+    </ul></div>
+
+    <div><h4>Trie delete (no counters) · Module 7</h4>
+<pre class="code"><code>// returns true when this node is now useless (caller unlinks it)
+boolean del(TrieNode node, String w, int i) {
+    if (i == w.length()) {
+        if (!node.isEnd) return false;             // word not stored: change nothing
+        node.isEnd = false;
+    } else {
+        int c = w.charAt(i) - 'a';
+        TrieNode child = node.children[c];
+        if (child == null || !del(child, w, i + 1)) return false;
+        node.children[c] = null;                   // child became useless: unlink
+    }
+    if (node.isEnd) return false;
+    for (TrieNode ch : node.children) if (ch != null) return false;
+    return true;
+}</code></pre>
+      <p class="small">Call <code>del(root, word, 0)</code> and ignore the result: the root is never removed.</p></div>
+
+    <div><h4>Before you press Submit</h4><ul>
+      <li>Ran both samples? One custom edge case (empty / one node / all equal / max values)?</li>
+      <li><code>long</code> where products or sums can pass 2·10<sup>9</sup>? <code>% M</code> after every multiply?</li>
+      <li>null checks on floor/ceiling and on tree children?</li>
+      <li>Saved a COPY of the list in backtracking? Output order as asked (sorted, 1-indexed)?</li>
+      <li>Only the big tests fail → overflow, recursion depth, or the complexity is too high.</li>
+    </ul></div>
+  </div>
+</section>
